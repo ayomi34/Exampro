@@ -1,12 +1,52 @@
 import os
 
 from PySide6.QtCore import Qt, Signal, QSize
-from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame
+from PySide6.QtGui import QPainter, QPainterPath, QPixmap
+from PySide6.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame, QSizePolicy,
+)
 
 from app.config import APP_NAME, APP_SUBTITLE, APP_TAGLINE, ASSETS_DIR
 from app.ui.components.buttons import PrimaryButton, SecondaryButton
 from app.utils.icons import icon as get_icon
+
+
+class _AuthStudentImage(QLabel):
+    """Responsive, rounded image banner for the welcome panel."""
+
+    def __init__(self, image_path, parent=None):
+        super().__init__(parent)
+        self._source = QPixmap(image_path)
+        self.setObjectName("AuthStudentImage")
+        self.setAlignment(Qt.AlignCenter)
+        self.setFixedHeight(172)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+
+        if self._source.isNull():
+            self.setText("Students preparing for their examinations")
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self._source.isNull() or self.width() <= 0:
+            return
+
+        size = self.size()
+        scaled = self._source.scaled(
+            size, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+        x = max(0, (scaled.width() - size.width()) // 2)
+        y = max(0, (scaled.height() - size.height()) // 2)
+        cropped = scaled.copy(x, y, size.width(), size.height())
+
+        rounded = QPixmap(size)
+        rounded.fill(Qt.transparent)
+        painter = QPainter(rounded)
+        painter.setRenderHint(QPainter.Antialiasing)
+        clip = QPainterPath()
+        clip.addRoundedRect(0, 0, size.width(), size.height(), 16, 16)
+        painter.setClipPath(clip)
+        painter.drawPixmap(0, 0, cropped)
+        painter.end()
+        self.setPixmap(rounded)
 
 
 class WelcomePage(QWidget):
@@ -73,6 +113,11 @@ class WelcomePage(QWidget):
             row.addWidget(lbl)
             row.addStretch()
             left_layout.addLayout(row)
+
+        student_image = _AuthStudentImage(
+            os.path.join(ASSETS_DIR, "auth", "student-exam.png"))
+        left_layout.addSpacing(12)
+        left_layout.addWidget(student_image)
 
         logos_title = QLabel("EXAMINATIONS YOU CAN PREPARE FOR")
         logos_title.setObjectName("AuthExamLogosTitle")
