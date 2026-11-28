@@ -465,6 +465,11 @@ QSlider::handle:horizontal {{
     font-weight: 700;
     letter-spacing: 1.2px;
 }}
+#AuthStudentImage {{
+    background-color: {c['deep_navy']};
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 16px;
+}}
 #AuthExamLogoTile {{
     background-color: rgba(255, 255, 255, 0.96);
     border: 1px solid rgba(255, 255, 255, 0.38);
