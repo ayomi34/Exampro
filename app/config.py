@@ -57,15 +57,60 @@ ALL_SUBJECTS = [s for subs in SUBJECT_CATEGORIES.values() for s in subs]
 # student's active-subject profile.
 MANDATORY_SUBJECTS = ["English Language", "Mathematics"]
 
+# Mock-exam rules are deliberately kept in configuration rather than in
+# the widgets. This makes each examination's timing and scoring policy
+# visible on the instruction screen and easy to change without changing the
+# CBT engine. ``negative_mark_ratio`` is the fraction of a question's marks
+# deducted for a wrong (not an unanswered) response.
 MOCK_EXAM_BLUEPRINTS = {
-    "UTME": {"duration_minutes": 120, "questions": 180,
-             "subjects": ["English Language", "Mathematics", "Physics", "Chemistry"]},
-    "WAEC": {"duration_minutes": 150, "questions": 100,
-             "subjects": ["Mathematics", "English Language", "Biology", "Chemistry"]},
-    "NECO": {"duration_minutes": 150, "questions": 100,
-             "subjects": ["Mathematics", "English Language", "Physics", "Economics"]},
-    "Mixed Practice": {"duration_minutes": 90, "questions": 60,
-                        "subjects": ["Mathematics", "English Language", "Biology"]},
+    "UTME": {
+        "duration_minutes": 120,
+        "questions": 180,
+        "subjects": ["English Language", "Mathematics", "Physics", "Chemistry"],
+        "timing": {"auto_submit_on_timeout": True, "resume_on_exit": True},
+        "scoring": {
+            "correct_mark": 1.0,
+            "negative_marking": True,
+            "negative_mark_ratio": 0.25,
+            "floor_at_zero": True,
+        },
+    },
+    "WAEC": {
+        "duration_minutes": 150,
+        "questions": 100,
+        "subjects": ["Mathematics", "English Language", "Biology", "Chemistry"],
+        "timing": {"auto_submit_on_timeout": True, "resume_on_exit": True},
+        "scoring": {
+            "correct_mark": 1.0,
+            "negative_marking": False,
+            "negative_mark_ratio": 0.0,
+            "floor_at_zero": True,
+        },
+    },
+    "NECO": {
+        "duration_minutes": 150,
+        "questions": 100,
+        "subjects": ["Mathematics", "English Language", "Physics", "Economics"],
+        "timing": {"auto_submit_on_timeout": True, "resume_on_exit": True},
+        "scoring": {
+            "correct_mark": 1.0,
+            "negative_marking": False,
+            "negative_mark_ratio": 0.0,
+            "floor_at_zero": True,
+        },
+    },
+    "Mixed Practice": {
+        "duration_minutes": 90,
+        "questions": 60,
+        "subjects": ["Mathematics", "English Language", "Biology"],
+        "timing": {"auto_submit_on_timeout": True, "resume_on_exit": True},
+        "scoring": {
+            "correct_mark": 1.0,
+            "negative_marking": False,
+            "negative_mark_ratio": 0.0,
+            "floor_at_zero": True,
+        },
+    },
 }
 
 WINDOW_MIN_WIDTH = 1180

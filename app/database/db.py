@@ -58,6 +58,20 @@ def _migrate_schema():
         session_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(practice_sessions)")}
         if "resume_state" not in session_cols:
             conn.exec_driver_sql("ALTER TABLE practice_sessions ADD COLUMN resume_state TEXT")
+
+        attempt_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(exam_attempts)")}
+        attempt_migrations = {
+            "resume_state": "ALTER TABLE exam_attempts ADD COLUMN resume_state TEXT",
+            "score": "ALTER TABLE exam_attempts ADD COLUMN score FLOAT DEFAULT 0.0",
+            "max_score": "ALTER TABLE exam_attempts ADD COLUMN max_score FLOAT DEFAULT 0.0",
+            "negative_marks": "ALTER TABLE exam_attempts ADD COLUMN negative_marks FLOAT DEFAULT 0.0",
+            "scoring_rules": "ALTER TABLE exam_attempts ADD COLUMN scoring_rules TEXT",
+            "timing_rules": "ALTER TABLE exam_attempts ADD COLUMN timing_rules TEXT",
+            "timed_out": "ALTER TABLE exam_attempts ADD COLUMN timed_out BOOLEAN DEFAULT 0",
+        }
+        for column, ddl in attempt_migrations.items():
+            if column not in attempt_cols:
+                conn.exec_driver_sql(ddl)
         conn.commit()
 
 

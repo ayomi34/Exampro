@@ -233,6 +233,7 @@ class MainWindow(QMainWindow):
         self.practice_instruction_page.quit_requested.connect(lambda: self._navigate("practice"))
 
         self.mock_exam_intro_page.continue_to_instructions.connect(self._show_mock_exam_instructions)
+        self.mock_exam_intro_page.resume_requested.connect(self._resume_mock_exam)
         self.mock_exam_intro_page.cancel.connect(lambda: self._navigate("overview"))
         self.mock_exam_instruction_page.start_requested.connect(self._begin_mock_exam)
         self.mock_exam_instruction_page.cancel_requested.connect(lambda: self._navigate("mock_exam"))
@@ -268,6 +269,7 @@ class MainWindow(QMainWindow):
         # sidebar explicitly — so unconditionally showing it here is safe
         # and keeps this the single place that restores it.
         self.sidebar.setVisible(True)
+        self.header.setVisible(True)
         self.page_stack.setCurrentIndex(APP_PAGE_INDEX[key])
         if key in self.sidebar.nav_buttons:
             self.sidebar.set_active(key)
@@ -418,16 +420,23 @@ class MainWindow(QMainWindow):
 
     def _begin_mock_exam(self, examination):
         self.sidebar.setVisible(False)   # focused, exam-like environment — no sidebar navigation while active
+        self.header.setVisible(False)
         self.page_stack.setCurrentIndex(APP_PAGE_INDEX["mock_exam_run"])
         self.mock_exam_page.start(state.current_user.id)
         self.mock_exam_page.start_exam(examination)
+
+    def _resume_mock_exam(self, attempt_id):
+        self.sidebar.setVisible(False)
+        self.header.setVisible(False)
+        self.page_stack.setCurrentIndex(APP_PAGE_INDEX["mock_exam_run"])
+        self.mock_exam_page.resume(state.current_user.id, attempt_id)
 
     def _on_exam_submitted(self, attempt_id):
         self.mock_exam_result_page.load_attempt(attempt_id)
         self._navigate("mock_exam_result")
 
     def _on_exam_quit(self):
-        show_toast(self, "Your exam attempt was saved as incomplete.", "info")
+        show_toast(self, "Your examination was saved. You can resume it from Mock Exam.", "info")
         self._navigate("mock_exam")
 
     def _retry_mock_exam(self, examination):
@@ -519,8 +528,8 @@ class MainWindow(QMainWindow):
         elif current_key == "mock_exam":
             ok = ConfirmDialog.ask(
                 self, "Leave ExamPro?",
-                "You have an examination in progress. Leaving now will save the attempt "
-                "as incomplete. Are you sure you want to leave?",
+                "You have an examination in progress. Your position and answers will be "
+                "saved so you can resume later. Are you sure you want to leave?",
                 confirm_text="Save and Leave", cancel_text="Stay")
             if not ok:
                 event.ignore()
@@ -528,10 +537,19 @@ class MainWindow(QMainWindow):
             mep = self.mock_exam_page
             if mep.attempt_id:
                 from app.services import exam_service
-                time_used = mep.duration_seconds - max(0, mep.remaining_seconds)
-                exam_service.quit_attempt(
-                    mep.attempt_id, mep.user_id, mep.questions, mep.answers, time_used,
-                    marked_questions=mep.marked)
+                if mep.timing_rules.get("resume_on_exit", True):
+                    exam_service.save_resume_state(
+                        mep.attempt_id, mep.index, mep.answers, mep.marked,
+                        mep.remaining_seconds,
+                        [question.id for question in mep.questions])
+                else:
+                    time_used = min(
+                        mep.duration_seconds,
+                        max(0, mep.duration_seconds - mep.remaining_seconds),
+                    )
+                    exam_service.quit_attempt(
+                        mep.attempt_id, mep.user_id, mep.questions, mep.answers,
+                        time_used, marked_questions=mep.marked)
             event.accept()
         else:
             event.accept()

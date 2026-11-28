@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
 from app.config import APP_NAME
 from app.services import exam_service
 from app.ui.components.buttons import PrimaryButton, SecondaryButton
+from app.ui.components.calculator import CalculatorDialog
 from app.ui.components.modal import ConfirmDialog
 from app.ui.components.toast import show_toast
 from app.ui.practice.practice_session_page import OptionButton
@@ -66,6 +67,13 @@ class MockExamPage(QWidget):
         self.duration_seconds = 0
         self.remaining_seconds = 0
         self.examination = "UTME"
+        self.autosave_ticks = 0
+        self.nav_filter = "all"
+        self.calculator = None
+        self.timed_out = False
+        self.submitted = False
+        self.focus_mode = False
+        self.timing_rules = {"auto_submit_on_timeout": True, "resume_on_exit": True}
 
         self.timer = QTimer(self)
         self.timer.setInterval(1000)
@@ -81,7 +89,7 @@ class MockExamPage(QWidget):
 
         # ---- Top bar ----
         top_bar = QFrame()
-        top_bar.setStyleSheet("background-color: #0B1F3A;")
+        top_bar.setObjectName("ExamTopBar")
         top_bar.setFixedHeight(58)
         top_layout = QHBoxLayout(top_bar)
         top_layout.setContentsMargins(24, 0, 24, 0)
@@ -100,6 +108,22 @@ class MockExamPage(QWidget):
         self.qcounter_lbl.setStyleSheet("color: #C9D3E0; font-weight: 600; font-size: 12.5px;")
         top_layout.addWidget(self.qcounter_lbl)
         top_layout.addSpacing(20)
+
+        calculator_btn = QPushButton("Calculator")
+        calculator_btn.setObjectName("ExamToolBtn")
+        calculator_btn.setCursor(Qt.PointingHandCursor)
+        calculator_btn.setToolTip("Open the exam calculator")
+        calculator_btn.clicked.connect(self._open_calculator)
+        top_layout.addWidget(calculator_btn)
+        top_layout.addSpacing(8)
+
+        self.focus_btn = QPushButton("Focus Mode")
+        self.focus_btn.setObjectName("ExamToolBtn")
+        self.focus_btn.setCursor(Qt.PointingHandCursor)
+        self.focus_btn.setToolTip("Toggle a distraction-free full-screen examination window")
+        self.focus_btn.clicked.connect(self._toggle_focus_mode)
+        top_layout.addWidget(self.focus_btn)
+        top_layout.addSpacing(10)
 
         quit_btn = QPushButton("Quit Exam")
         quit_btn.setCursor(Qt.PointingHandCursor)
@@ -210,6 +234,26 @@ class MockExamPage(QWidget):
         legend.addStretch()
         nav_layout.addLayout(legend)
 
+        filter_row = QHBoxLayout()
+        filter_row.setSpacing(6)
+        filter_group = QButtonGroup(self)
+        filter_group.setExclusive(True)
+        self.filter_buttons = {}
+        for label, key in [
+            ("All", "all"), ("Unanswered", "unanswered"),
+            ("Answered", "answered"), ("Marked", "marked"),
+        ]:
+            button = QPushButton(label)
+            button.setObjectName("ExamFilterBtn")
+            button.setCheckable(True)
+            button.setProperty("filterKey", key)
+            button.clicked.connect(lambda checked=False, value=key: self._set_nav_filter(value))
+            filter_group.addButton(button)
+            filter_row.addWidget(button, 1)
+            self.filter_buttons[key] = button
+        self.filter_buttons["all"].setChecked(True)
+        nav_layout.addLayout(filter_row)
+
         nav_scroll = QScrollArea()
         nav_scroll.setWidgetResizable(True)
         nav_scroll.setStyleSheet("border: none;")
@@ -234,6 +278,9 @@ class MockExamPage(QWidget):
         self.user_id = user_id
 
     def start_exam(self, examination):
+        self.timer.stop()
+        self.attempt_id = None
+        self.questions = []
         self.examination = examination
         bp, questions = exam_service.build_mock_exam(examination, self.user_id)
         if not questions:
@@ -244,8 +291,17 @@ class MockExamPage(QWidget):
         self.answers = {}
         self.marked = set()
         self.index = 0
+        self.nav_filter = "all"
+        self.autosave_ticks = 0
+        self.timed_out = False
+        self.submitted = False
+        self.timing_rules = exam_service.get_timing_rules(examination)
         self.duration_seconds = bp["duration_minutes"] * 60
         self.remaining_seconds = self.duration_seconds
+        self.time_lbl.setStyleSheet(
+            "color: #FF8A3D; font-weight: 800; font-size: 14px;")
+        self.time_lbl.setText(f"Time Remaining: {format_timer(self.remaining_seconds)}")
+        self.filter_buttons["all"].setChecked(True)
 
         attempt = exam_service.start_attempt(
             self.user_id, examination, bp["subjects"], bp["duration_minutes"], len(questions))
@@ -253,7 +309,47 @@ class MockExamPage(QWidget):
 
         self._build_navigator()
         self._render_question()
+        self._save_resume_state()
         self.timer.start()
+
+    def resume(self, user_id, attempt_id):
+        self.timer.stop()
+        data = exam_service.resume_attempt_data(user_id, attempt_id)
+        if not data:
+            show_toast(self.window(), "That examination session is no longer available.", "error")
+            self.exam_start_failed.emit()
+            return
+
+        attempt = data["attempt"]
+        self.user_id = user_id
+        self.attempt_id = attempt.id
+        self.examination = attempt.examination
+        saved_timing = attempt.timing_rules if isinstance(attempt.timing_rules, dict) else {}
+        self.timing_rules = saved_timing or exam_service.get_timing_rules(self.examination)
+        self.questions = data["questions"]
+        self.answers = data["answers"]
+        self.marked = data["marked"]
+        self.index = data["index"]
+        self.duration_seconds = attempt.duration_minutes * 60
+        self.remaining_seconds = data["remaining_seconds"]
+        self.timed_out = False
+        self.submitted = False
+        self.time_lbl.setStyleSheet(
+            "color: #FF8A3D; font-weight: 800; font-size: 14px;")
+        self.time_lbl.setText(f"Time Remaining: {format_timer(self.remaining_seconds)}")
+        self.autosave_ticks = 0
+        self.nav_filter = "all"
+        self.filter_buttons["all"].setChecked(True)
+        self._build_navigator()
+        self._render_question()
+        if self.remaining_seconds <= 0:
+            self.timed_out = True
+            if self.timing_rules.get("auto_submit_on_timeout", True):
+                QTimer.singleShot(0, self._do_submit)
+            else:
+                self.time_lbl.setText("Time expired — submit to finish")
+        else:
+            self.timer.start()
 
     def _build_navigator(self):
         while self.nav_grid.count():
@@ -269,11 +365,24 @@ class MockExamPage(QWidget):
             self.nav_buttons.append(btn)
 
     def _tick(self):
-        self.remaining_seconds -= 1
+        if self.submitted:
+            return
+        self.remaining_seconds = max(0, self.remaining_seconds - 1)
+        self.autosave_ticks += 1
         self.time_lbl.setText(f"Time Remaining: {format_timer(self.remaining_seconds)}")
+        if self.remaining_seconds <= 60:
+            self.time_lbl.setStyleSheet(
+                "color: #FCA5A5; font-weight: 800; font-size: 14px;")
+        if self.autosave_ticks % 5 == 0:
+            self._save_resume_state()
         if self.remaining_seconds <= 0:
             self.timer.stop()
-            self._do_submit()
+            self.timed_out = True
+            if self.timing_rules.get("auto_submit_on_timeout", True):
+                self._do_submit()
+            else:
+                self.time_lbl.setText("Time expired — submit to finish")
+                self._save_resume_state()
 
     def _render_question(self):
         q = self.questions[self.index]
@@ -303,21 +412,33 @@ class MockExamPage(QWidget):
         self._refresh_navigator()
 
     def _refresh_navigator(self):
-        answered = 0
-        marked = 0
-        for i, (q, btn) in enumerate(zip(self.questions, self.nav_buttons)):
-            is_current = i == self.index
-            if q.id in self.marked:
+        answered = sum(question.id in self.answers for question in self.questions)
+        marked = sum(question.id in self.marked for question in self.questions)
+        for question, button in zip(self.questions, self.nav_buttons):
+            is_current = question.id == self.questions[self.index].id
+            if question.id in self.marked:
                 status = "marked"
-                marked += 1
-            elif q.id in self.answers:
+            elif question.id in self.answers:
                 status = "answered"
-                answered += 1
             else:
                 status = "unanswered"
-            btn._apply_state(status, is_current)
-        unanswered = len(self.questions) - answered - marked
-        self.summary_lbl.setText(f"{answered} answered • {marked} marked • {unanswered} unanswered")
+            button._apply_state(status, is_current)
+            if self.nav_filter == "marked":
+                visible = question.id in self.marked
+            elif self.nav_filter == "unanswered":
+                visible = question.id not in self.answers
+            elif self.nav_filter == "answered":
+                visible = question.id in self.answers
+            else:
+                visible = True
+            button.setVisible(visible)
+        unanswered = len(self.questions) - answered
+        self.summary_lbl.setText(
+            f"{answered} answered • {marked} marked • {unanswered} unanswered")
+
+    def _set_nav_filter(self, filter_key):
+        self.nav_filter = filter_key
+        self._refresh_navigator()
 
     def _select_option(self, letter):
         q = self.questions[self.index]
@@ -325,20 +446,24 @@ class MockExamPage(QWidget):
             btn.set_selected(btn.letter == letter)
         self.answers[q.id] = letter
         self._refresh_navigator()
+        self._save_resume_state()
 
     def _go_next(self):
         if self.index < len(self.questions) - 1:
             self.index += 1
             self._render_question()
+            self._save_resume_state()
 
     def _go_prev(self):
         if self.index > 0:
             self.index -= 1
             self._render_question()
+            self._save_resume_state()
 
     def _jump_to(self, idx):
         self.index = idx
         self._render_question()
+        self._save_resume_state()
 
     def _toggle_mark(self):
         q = self.questions[self.index]
@@ -347,8 +472,46 @@ class MockExamPage(QWidget):
         else:
             self.marked.add(q.id)
         self._render_question()
+        self._save_resume_state()
+
+    def _save_resume_state(self):
+        if (self.attempt_id and self.questions and not self.submitted
+                and self.remaining_seconds >= 0):
+            exam_service.save_resume_state(
+                self.attempt_id, self.index, self.answers, self.marked,
+                self.remaining_seconds, [question.id for question in self.questions])
+
+    def _open_calculator(self):
+        if self.calculator is None:
+            self.calculator = CalculatorDialog(self)
+        self.calculator.show()
+        self.calculator.raise_()
+        self.calculator.activateWindow()
+
+    def _toggle_focus_mode(self):
+        window = self.window()
+        if window.isFullScreen():
+            window.showNormal()
+            self.focus_mode = False
+            self.focus_btn.setText("Focus Mode")
+        else:
+            window.showFullScreen()
+            self.focus_mode = True
+            self.focus_btn.setText("Exit Focus")
+
+    def leave_focus_mode(self):
+        """Restore the normal app window after submit or exit."""
+        window = self.window()
+        if window.isFullScreen():
+            window.showNormal()
+        self.focus_mode = False
+        self.focus_btn.setText("Focus Mode")
+        if self.calculator is not None:
+            self.calculator.close()
 
     def _confirm_submit(self):
+        if self.submitted:
+            return
         unanswered = len(self.questions) - len(self.answers)
         if unanswered > 0:
             ok = ConfirmDialog.ask(
@@ -361,23 +524,41 @@ class MockExamPage(QWidget):
         self._do_submit()
 
     def _confirm_quit(self):
+        if self.submitted:
+            return
         ok = ConfirmDialog.ask(
-            self, "Quit Examination?",
-            "You have an examination in progress. If you quit now, your current attempt "
-            "will be saved as incomplete. Are you sure you want to quit?",
-            confirm_text="Quit Exam", cancel_text="Continue Exam", danger=True)
+            self, "Save and Exit?",
+            "Your position and answers will be saved so you can resume this examination "
+            "later from Mock Exam. Leave now?",
+            confirm_text="Save and Exit", cancel_text="Continue Exam", danger=True)
         if not ok:
             return
         self.timer.stop()
-        time_used = self.duration_seconds - max(0, self.remaining_seconds)
-        exam_service.quit_attempt(self.attempt_id, self.user_id, self.questions,
-                                   self.answers, time_used)
+        if self.timing_rules.get("resume_on_exit", True):
+            self._save_resume_state()
+        else:
+            time_used = min(
+                self.duration_seconds,
+                max(0, self.duration_seconds - self.remaining_seconds),
+            )
+            exam_service.quit_attempt(
+                self.attempt_id, self.user_id, self.questions, self.answers,
+                time_used, marked_questions=self.marked)
+        self.leave_focus_mode()
         self.exam_exited.emit()
 
     def _do_submit(self):
+        if self.submitted or not self.attempt_id:
+            return
+        self.submitted = True
         self.timer.stop()
-        time_used = self.duration_seconds - max(0, self.remaining_seconds)
+        time_used = min(
+            self.duration_seconds,
+            max(0, self.duration_seconds - self.remaining_seconds),
+        )
         attempt = exam_service.submit_attempt(
             self.attempt_id, self.user_id, self.questions, self.answers, time_used,
-            marked_questions=self.marked)
-        self.exam_submitted.emit(attempt.id)
+            marked_questions=self.marked, timed_out=self.timed_out)
+        if attempt:
+            self.leave_focus_mode()
+            self.exam_submitted.emit(attempt.id)
