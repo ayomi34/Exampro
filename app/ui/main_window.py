@@ -8,6 +8,7 @@ from app.state import state
 from app.services.onboarding_service import get_profile
 from app.services import notification_service
 from app.services.settings_service import get_settings
+from app.services.sync_worker import SyncController
 
 from styles.theme import build_stylesheet
 
@@ -50,6 +51,10 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle(APP_NAME)
         self.setMinimumSize(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT)
+        # The controller owns a worker thread; all network and sync SQL stay
+        # outside this window's UI thread.
+        self.sync_controller = SyncController(self)
+        self.sync_controller.status_changed.connect(self._on_sync_status)
         self.resize(1440, 900)
 
         self.root = QWidget()
@@ -163,6 +168,8 @@ class MainWindow(QMainWindow):
             lambda: self._goto_auth(self.forgot_page))
         self.auth_page.login_success.connect(self._on_login_success)
         self.auth_page.register_success.connect(self._on_register_success)
+        self.auth_page.cloud_credentials_available.connect(
+            self._on_cloud_credentials)
 
         self.forgot_page.back_requested.connect(self._show_sign_in)
         self.forgot_page.login_requested.connect(self._show_sign_in)
@@ -198,6 +205,18 @@ class MainWindow(QMainWindow):
         state.set_user(user)
         self.onboarding_wizard.start_for_user(user.id)
         self.outer_stack.setCurrentWidget(self.onboarding_wizard)
+
+    def _on_cloud_credentials(self, user, email, password, create_account):
+        """Pass credentials directly to the background Auth linker.
+
+        ``password`` exists only for this signal delivery and the worker's
+        one request.  It is never placed in ``AppState``, SQLite, logs, or an
+        outbox payload.
+        """
+        if state.current_user and state.current_user.id == user.id:
+            self.sync_controller.start(
+                user.id, email=email, password=password,
+                create_account=create_account)
 
     def _on_password_reset(self, user):
         show_toast(self, "Password reset successfully. Please log in.", "success")
@@ -318,6 +337,10 @@ class MainWindow(QMainWindow):
 
         self.header.set_user(user.full_name, profile.examination if profile else "Student")
         self._update_notif_badge()
+        # Resume background pulls/uploads from the persisted outbox.  If the
+        # machine is offline this returns immediately and the local app keeps
+        # working; the worker retries on its timer.
+        self.sync_controller.start(user.id)
 
         self.outer_stack.setCurrentWidget(self.shell)
         self._navigate("overview")
@@ -476,8 +499,18 @@ class MainWindow(QMainWindow):
                                 confirm_text="Logout", cancel_text="Cancel")
         if not ok:
             return
+        self.sync_controller.stop()
+        # Logging out revokes the local cloud session reference; the next
+        # login can relink using its own credentials.  This avoids ever
+        # associating another local user with a previous user's token.
+        from app.services.supabase_client import SupabaseClient
+        SupabaseClient().clear_session()
         state.clear()
         self._show_sign_in()
+
+    def _on_sync_status(self, status, details):
+        if hasattr(self, "header"):
+            self.header.set_sync_status(status, details or {})
 
     # ---- Theming -----------------------------------------------------------
     def _apply_theme(self, mode):
@@ -500,6 +533,7 @@ class MainWindow(QMainWindow):
         is actually on screen. Confirming saves state exactly like the
         in-session Quit button would; nothing is silently discarded."""
         if self.outer_stack.currentWidget() is not self.shell:
+            self.sync_controller.stop()
             event.accept()
             return
 
@@ -524,6 +558,7 @@ class MainWindow(QMainWindow):
                 practice_service.save_quit_state(
                     psp.session_id, psp.index, psp.answers, psp.seconds_elapsed,
                     question_ids=[q.id for q in psp.questions])
+            self.sync_controller.stop()
             event.accept()
         elif current_key == "mock_exam":
             ok = ConfirmDialog.ask(
@@ -550,6 +585,8 @@ class MainWindow(QMainWindow):
                     exam_service.quit_attempt(
                         mep.attempt_id, mep.user_id, mep.questions, mep.answers,
                         time_used, marked_questions=mep.marked)
+            self.sync_controller.stop()
             event.accept()
         else:
+            self.sync_controller.stop()
             event.accept()

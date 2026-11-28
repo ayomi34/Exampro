@@ -75,18 +75,42 @@ def _update_streak(profile):
     profile.last_practice_date = today.isoformat()
 
 
-def complete_session(session_id, total, correct, time_spent, user_id):
+def complete_session(session_id, total, correct, time_spent, user_id,
+                     answers_map=None, questions=None, marked_questions=None):
+    """Complete a practice session and enqueue its cloud snapshot atomically.
+
+    ``questions``/``answers_map`` are optional for compatibility with older
+    callers that already persisted answer rows one by one.  The active Qt
+    screen supplies them so the answer rows, aggregate counters, and outbox
+    event share one SQLite transaction.
+    """
     db = get_session()
     repo = SessionRepository(db)
-    session = repo.complete_practice_session(session_id, total, correct, time_spent)
+    if questions is not None:
+        existing = {answer.question_id for answer in repo.answers_for_session(session_id)}
+        answers_map = answers_map or {}
+        marked_questions = {int(qid) for qid in (marked_questions or [])}
+        for question in questions:
+            if question.id not in existing:
+                repo.record_answer(
+                    session_id, question, answers_map.get(question.id),
+                    marked=question.id in marked_questions, commit=False)
+    session = repo.complete_practice_session(
+        session_id, total, correct, time_spent, commit=False)
 
     profile_repo = ProfileRepository(db)
     profile = profile_repo.get(user_id)
-    profile.total_questions += total
-    profile.total_correct += correct
-    profile.weekly_progress_questions = min(
-        profile.weekly_progress_questions + total, 999999)
-    _update_streak(profile)
+    if profile:
+        profile.total_questions += total
+        profile.total_correct += correct
+        profile.weekly_progress_questions = min(
+            profile.weekly_progress_questions + total, 999999)
+        _update_streak(profile)
+
+    from app.services.sync_service import queue_practice_session, queue_profile_progress
+    db.flush()
+    queue_practice_session(db, session)
+    queue_profile_progress(db, user_id)
     db.commit()
 
     unlocked = evaluate_achievements(user_id)

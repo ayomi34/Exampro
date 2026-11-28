@@ -1,10 +1,21 @@
-"""SQLAlchemy ORM models for ExamPro."""
+"""SQLAlchemy ORM models for ExamPro.
+
+The desktop database deliberately keeps the local identifiers that the app
+has always used.  Cloud identity and synchronization metadata are additive
+so an existing installation can upgrade without rewriting local history.
+"""
 from datetime import datetime
+import uuid
 
 from sqlalchemy import (
-    Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text, JSON
+    Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text, JSON,
+    Index,
 )
 from sqlalchemy.orm import declarative_base, relationship
+
+
+def _uuid_string():
+    return str(uuid.uuid4())
 
 Base = declarative_base()
 
@@ -16,6 +27,10 @@ class User(Base):
     full_name = Column(String(120), nullable=False)
     email = Column(String(160), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
+    # Supabase Auth owns the cloud identity.  Only its public UUID is stored
+    # locally; the bcrypt password_hash is never part of a sync payload.
+    cloud_user_id = Column(String(64), unique=True, nullable=True, index=True)
+    cloud_auth_linked_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     profile = relationship("Profile", back_populates="user", uselist=False,
@@ -66,6 +81,16 @@ class Exam(Base):
     code = Column(String(20), unique=True)         # WAEC / NECO / UTME
     name = Column(String(120))
     description = Column(String(255))
+    # These fields mirror the admin-managed mock_exams row when one has
+    # been downloaded.  A null/zero value means the built-in local blueprint
+    # remains the fallback, so old databases continue to work unchanged.
+    remote_id = Column(String(64), unique=True, nullable=True, index=True)
+    duration_minutes = Column(Integer, nullable=True)
+    question_count = Column(Integer, nullable=True)
+    negative_marking = Column(Boolean, nullable=True)
+    negative_mark_ratio = Column(Float, nullable=True)
+    is_active = Column(Boolean, default=True)
+    remote_updated_at = Column(DateTime, nullable=True)
 
 
 class Subject(Base):
@@ -116,6 +141,12 @@ class Question(Base):
     year = Column(Integer, default=2024)
     image_path = Column(String(255), nullable=True)
     marks = Column(Integer, default=1)
+    # A downloaded question keeps the Supabase UUID separately from the
+    # local integer primary key so local resumes and answer history remain
+    # valid even when the cloud catalogue changes.
+    remote_id = Column(String(64), unique=True, nullable=True, index=True)
+    remote_updated_at = Column(DateTime, nullable=True)
+    is_active = Column(Boolean, default=True)
 
 
 class Answer(Base):
@@ -272,3 +303,51 @@ class Notification(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     user = relationship("User", back_populates="notifications")
+
+
+class SyncState(Base):
+    """Per-user cursors and diagnostics for background synchronization.
+
+    Content cursors are harmless to reset: a full pull simply upserts the
+    same rows again.  They are kept in SQLite so an app restart does not
+    require downloading the entire catalogue on every launch.
+    """
+    __tablename__ = "sync_state"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), unique=True, nullable=False)
+    questions_cursor = Column(String(80), nullable=True)
+    mock_exams_cursor = Column(String(80), nullable=True)
+    last_success_at = Column(DateTime, nullable=True)
+    last_error = Column(Text, nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class SyncOutbox(Base):
+    """Transactional local queue for every cloud-bound student change.
+
+    Rows are intentionally retained after success.  The event UUID is the
+    idempotency key sent to the cloud (or represented by the entity's stable
+    client key), while the status/attempt columns make failures observable
+    and retryable after a process or network interruption.
+    """
+    __tablename__ = "sync_outbox"
+    __table_args__ = (
+        Index("sync_outbox_pending_idx", "user_id", "status", "available_at"),
+        Index("sync_outbox_entity_idx", "entity_type", "entity_id"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    event_id = Column(String(36), unique=True, nullable=False, default=_uuid_string)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    entity_type = Column(String(40), nullable=False)
+    entity_id = Column(String(128), nullable=False)
+    operation = Column(String(20), nullable=False)
+    payload = Column(JSON, nullable=False, default=dict)
+    status = Column(String(20), nullable=False, default="pending")
+    retry_count = Column(Integer, nullable=False, default=0)
+    last_error = Column(Text, nullable=True)
+    available_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    processed_at = Column(DateTime, nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

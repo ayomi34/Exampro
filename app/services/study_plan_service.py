@@ -211,7 +211,12 @@ def record_practice_progress(user_id, subject_name, questions_answered):
     entry = repo.entry_for_date(user_id, today_iso)
     if not entry or entry.is_review or not entry.subject or entry.subject.name != subject_name:
         return None
-    return repo.record_progress(entry.id, questions_answered)
+    updated = repo.record_progress(entry.id, questions_answered, commit=False)
+    from app.services.sync_service import queue_profile_progress, queue_study_progress
+    queue_profile_progress(db, user_id)
+    queue_study_progress(db, updated)
+    db.commit()
+    return updated
 
 
 def practice_config_for_entry(user_id, entry_id):

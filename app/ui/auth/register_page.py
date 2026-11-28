@@ -13,6 +13,9 @@ class RegisterPage(QWidget):
     """Sign-up view used inside the shared authentication page."""
 
     register_success = Signal(object)
+    # Ephemeral credentials for background Supabase Auth linking.  The local
+    # bcrypt hash remains local and is never put in this signal.
+    cloud_credentials_available = Signal(object, str, str, bool)
     login_requested = Signal()
     back_requested = Signal()
 
@@ -210,6 +213,9 @@ class RegisterPage(QWidget):
             user = auth_service.register(name, email, password, confirm)
             self.error_lbl.hide()
             self.register_success.emit(user)
+            self.cloud_credentials_available.emit(user, user.email, password, True)
+            self.password_input.clear()
+            self.confirm_input.clear()
         except auth_service.AuthError as error:
             self._set_error(str(error))
         finally:

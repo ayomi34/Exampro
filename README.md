@@ -34,6 +34,11 @@ all backed by a local SQLite database.
   local database.
 - **Light & Dark themes**, collapsible sidebar, toast notifications,
   confirmation dialogs, and empty states throughout.
+- **Offline-first cloud sync** — SQLite remains the source of truth while
+  offline; completed attempts/answers, practice sessions, bookmarks, and
+  profile progress enter a transactional outbox and retry in a non-blocking
+  background Qt worker when connectivity returns. Published questions and
+  mock-exam settings download into the local bank for offline use.
 - **React admin dashboard** in `admin/` for Supabase-backed user, question,
   examination, and attempt management, with a safe demo mode before the
   Supabase project is connected.
@@ -61,8 +66,8 @@ python main.py
 ```
 
 On first launch the app automatically creates its local SQLite database
-(under `~/.exampro/exampro.db`), seeds the question bank, and creates a demo
-account:
+(under `~/.exampro/exampro.db`), applies additive sync migrations, seeds the
+question bank, and creates a demo account:
 
 - **Email:** `demo@exampro.local`
 - **Password:** `Demo@12345`
@@ -71,6 +76,47 @@ The demo account comes pre-loaded with practice history, mock exam
 attempts, bookmarks, a streak, and unlocked achievements, so the dashboard
 and analytics look complete immediately. You can also register your own
 brand-new account to see the full first-time onboarding experience.
+
+## ☁️ Supabase desktop sync
+
+The cloud bridge is optional. If the two variables below are absent, the
+student app remains a fully local/offline application and continues to keep
+all pending cloud changes in SQLite. Set them in the environment before
+launching the desktop app when a Supabase project is ready:
+
+```bash
+EXAMPRO_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+EXAMPRO_SUPABASE_ANON_KEY=your-public-anon-key
+```
+
+Run both migrations in order:
+
+```text
+supabase/migrations/001_admin_foundation.sql
+supabase/migrations/002_desktop_sync.sql
+```
+
+Create/promote the admin user described in `admin/README.md`, then let
+students register/sign in with the same email and password in the desktop
+app. The password is used only for the short-lived Supabase Auth request;
+ExamPro never uploads the local bcrypt hash. A Supabase Auth UUID is linked
+to the local user, and the app persists only Auth refresh/access tokens in
+Qt settings.
+
+Sync behavior:
+
+1. A completed exam/practice result, answer set, bookmark, or profile change
+   is written to local SQLite and its `sync_outbox` event in one transaction.
+2. The UI stays responsive while `SyncWorker` pulls published questions and
+   mock-exam configuration and uploads pending events.
+3. Retries use stable client keys and the SQL RPCs in migration 002, so a
+   timeout after a successful upload cannot create a duplicate attempt.
+4. The header shows a quiet sync state; the local question bank and history
+   remain usable if Supabase is unavailable. Cloud resume-state syncing is
+   intentionally deferred until this core queue is proven reliable.
+
+The desktop uses only the Supabase URL and public anon key. Never put a
+service-role key in the executable, desktop environment, or React bundle.
 
 ## 📦 Windows executable
 
@@ -104,7 +150,7 @@ exampro/
 │   ├── models/                  # SQLAlchemy ORM models
 │   ├── repositories/            # Data-access layer
 │   ├── services/                # Business logic (auth, practice, exams,
-│   │                             #   stats, achievements, settings, search)
+│   │                             #   sync client/worker, stats, achievements)
 │   ├── utils/                   # Icons (qtawesome) & formatting helpers
 │   └── ui/
 │       ├── components/          # Reusable widgets: Sidebar, Header, Card,
@@ -126,7 +172,7 @@ exampro/
 │       ├── settings/            # Appearance/Practice/Notifications/Data/Account
 │       └── main_window.py       # App shell & routing
 ├── admin/                       # React/Vite Supabase admin dashboard
-├── supabase/migrations/         # Supabase schema and security policies
+├── supabase/migrations/         # Supabase schema, RLS, and sync RPCs
 ├── styles/theme.py              # Brand palette + generated QSS stylesheet
 ├── data/sample_data/
 │   ├── questions.json           # Sample question bank (generated)
@@ -158,7 +204,10 @@ extend `app/database/seed.py::_seed_questions` to import from CSV as well.
 ## 🔐 Security
 
 - Passwords are hashed with **bcrypt** — never stored or logged in plain
-  text.
+  text; the cloud payload serializer has an allow-list and excludes
+  `password_hash` entirely.
+- Supabase calls use only the public anon key and run off the Qt UI thread;
+  no service-role credential belongs in the desktop build.
 - Unhandled errors are caught, logged to `~/.exampro/exampro.log`, and
   shown to the user as a friendly dialog — no raw tracebacks are ever
   displayed.

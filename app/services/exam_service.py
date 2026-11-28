@@ -2,8 +2,12 @@
 
 The service owns the parts of a CBT attempt that must stay consistent across
 persistence, the Qt screens, and reporting: the exact question order,
-resume-state serialization, scoring, and timeout completion.
+resume-state serialization, scoring, and timeout completion.  Admin-managed
+mock-exam settings downloaded by the sync worker override the built-in
+blueprint without making the offline app depend on the network.
 """
+from copy import deepcopy
+
 from app.config import MOCK_EXAM_BLUEPRINTS
 from app.database.db import get_session
 from app.repositories.repo import QuestionRepository, SessionRepository, ProfileRepository
@@ -13,7 +17,33 @@ from app.services.onboarding_service import get_active_subjects
 
 
 def get_blueprint(examination):
-    return MOCK_EXAM_BLUEPRINTS.get(examination, MOCK_EXAM_BLUEPRINTS["UTME"])
+    """Resolve a local/admin blueprint without mutating global config."""
+    blueprint = deepcopy(
+        MOCK_EXAM_BLUEPRINTS.get(examination, MOCK_EXAM_BLUEPRINTS["UTME"])
+    )
+    try:
+        from app.database.db import get_session
+        from app.models.models import Exam
+        db = get_session()
+        try:
+            remote = db.query(Exam).filter(Exam.code == examination).first()
+            if remote and remote.is_active is not False:
+                if remote.duration_minutes:
+                    blueprint["duration_minutes"] = int(remote.duration_minutes)
+                if remote.question_count:
+                    blueprint["questions"] = int(remote.question_count)
+                if remote.negative_marking is not None:
+                    blueprint["scoring"]["negative_marking"] = bool(remote.negative_marking)
+                if remote.negative_mark_ratio is not None:
+                    blueprint["scoring"]["negative_mark_ratio"] = float(
+                        remote.negative_mark_ratio)
+        finally:
+            db.close()
+    except Exception:
+        # The built-in blueprint remains the safe offline fallback during an
+        # upgrade or before the first database initialization.
+        pass
+    return blueprint
 
 
 def get_timing_rules(examination):
@@ -260,9 +290,12 @@ def submit_attempt(attempt_id, user_id, questions, answers_map, time_used_second
     result = score_answers(questions, answers_map, rules)
 
     for question in questions:
+        # Answers, completion metadata, profile counters, and the outbox
+        # event are committed together below.  This is what makes a power
+        # loss immediately after submit recoverable offline.
         repo.record_exam_answer(
             attempt_id, question, answers_map.get(question.id),
-            marked=question.id in marked_questions)
+            marked=question.id in marked_questions, commit=False)
 
     attempt = repo.complete_exam_attempt(
         attempt_id,
@@ -274,6 +307,7 @@ def submit_attempt(attempt_id, user_id, questions, answers_map, time_used_second
         negative_marks=result["negative_marks"],
         scoring_rules=rules,
         timed_out=timed_out,
+        commit=False,
     )
 
     profile_repo = ProfileRepository(db)
@@ -281,7 +315,14 @@ def submit_attempt(attempt_id, user_id, questions, answers_map, time_used_second
     if profile:
         profile.total_questions += len(questions)
         profile.total_correct += result["correct"]
-        db.commit()
+
+    # Flush answer rows so the payload contains them, then commit the local
+    # completion and its durable cloud event in one SQLite transaction.
+    from app.services.sync_service import queue_exam_attempt, queue_profile_progress
+    db.flush()
+    queue_exam_attempt(db, attempt)
+    queue_profile_progress(db, user_id)
+    db.commit()
 
     unlocked = evaluate_achievements(user_id)
     for achievement in unlocked:

@@ -18,9 +18,12 @@ Without Supabase environment variables, the dashboard opens in a safe demo mode 
 
 1. Create a Supabase project.
 2. Run `supabase/migrations/001_admin_foundation.sql`.
-3. Create an administrator in Supabase Auth.
-4. Promote that user's row in `public.profiles` to `role = 'admin'`.
-5. Add the project URL and anon key to `admin/.env.local`.
+3. Run `supabase/migrations/002_desktop_sync.sql` to add idempotent desktop
+   attempt/answer ingestion, practice history, bookmarks, study progress,
+   and profile progress storage.
+4. Create an administrator in Supabase Auth.
+5. Promote that user's row in `public.profiles` to `role = 'admin'`.
+6. Add the project URL and anon key to `admin/.env.local`.
 
 Never put a Supabase service-role key in this React application. Privileged operations belong in protected server routes or Supabase Edge Functions.
 
@@ -33,4 +36,4 @@ Never put a Supabase service-role key in this React application. Privileged oper
 - Exam-attempt monitoring
 - Supabase connection and security setup guidance
 
-The desktop sync service will consume the same Supabase schema in the next integration phase. Local SQLite remains the offline source for the student app.
+The desktop sync service consumes the same Supabase schema. Local SQLite remains the offline source for the student app, while the admin console is the shared online source for published content and configuration.

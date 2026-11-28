@@ -13,6 +13,10 @@ class LoginPage(QWidget):
     """Sign-in view used inside the shared authentication page."""
 
     login_success = Signal(object)
+    # Separate from the existing local-login signal so callers that do not
+    # need cloud sync remain compatible.  The password is passed only through
+    # the in-memory Qt signal to the worker and is never persisted.
+    cloud_credentials_available = Signal(object, str, str, bool)
     register_requested = Signal()
     forgot_password_requested = Signal()
     back_requested = Signal()
@@ -145,6 +149,8 @@ class LoginPage(QWidget):
                 user.id, "remember_me", self.remember_check.isChecked())
             self.error_lbl.hide()
             self.login_success.emit(user)
+            self.cloud_credentials_available.emit(user, user.email, password, False)
+            self.password_input.clear()
         except auth_service.AuthError as error:
             self._set_error(str(error))
         finally:
