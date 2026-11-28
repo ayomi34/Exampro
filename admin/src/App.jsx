@@ -113,7 +113,7 @@ function ConfigurationScreen() {
         <div className="login-copy">
           <p className="eyebrow">CONFIGURATION REQUIRED</p>
           <h1>Connect this dashboard to Supabase.</h1>
-          <p>No demo records are loaded. Add the public Supabase URL and publishable key to <code>admin/.env.local</code> locally or to the deployment environment, then restart the dashboard.</p>
+          <p>No records are loaded until Supabase is configured. Add the public Supabase URL and publishable key to <code>admin/.env.local</code> locally or to the deployment environment, then restart the dashboard.</p>
         </div>
         <div className="setup-callout"><strong>Required variables</strong><p><code>VITE_SUPABASE_URL</code><br /><code>VITE_SUPABASE_ANON_KEY</code></p></div>
       </section>
