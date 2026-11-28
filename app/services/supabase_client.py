@@ -17,6 +17,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 import os
+from pathlib import Path
+import sys
 from typing import Any, Optional
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -87,12 +89,65 @@ class _TokenStore:
             self.remove(key)
 
 
+def _load_local_env_files():
+    """Load optional local desktop configuration without a third-party package.
+
+    Explicit process environment variables always win. The files are intended
+    for source checkouts and local development; packaged deployments can still
+    provide the same variables through the operating-system environment.
+    """
+    project_root = Path(__file__).resolve().parents[2]
+    candidates = [
+        project_root / "desktop.env",
+        project_root / ".env.local",
+        project_root / "admin" / ".env.local",
+        Path.cwd() / "desktop.env",
+    ]
+    if getattr(sys, "frozen", False):
+        candidates.insert(0, Path(sys.executable).resolve().parent / "desktop.env")
+
+    seen = set()
+    for path in candidates:
+        path = path.resolve()
+        if path in seen or not path.is_file():
+            continue
+        seen.add(path)
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("export "):
+                line = line[7:].lstrip()
+            name, separator, value = line.partition("=")
+            if not separator or not name.strip():
+                continue
+            name = name.strip()
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\\\"'":
+                value = value[1:-1]
+            os.environ.setdefault(name, value)
+
+
+_load_local_env_files()
+
+
 def supabase_settings() -> tuple[str, str]:
-    """Return the URL and anon key, accepting desktop-specific aliases."""
-    url = (os.getenv("EXAMPRO_SUPABASE_URL") or os.getenv("SUPABASE_URL") or "").strip()
-    key = (os.getenv("EXAMPRO_SUPABASE_ANON_KEY")
-           or os.getenv("SUPABASE_ANON_KEY")
-           or "").strip()
+    """Return the URL and browser-safe key from supported env aliases."""
+    url = next((os.getenv(name, "").strip() for name in (
+        "EXAMPRO_SUPABASE_URL", "SUPABASE_URL", "VITE_SUPABASE_URL"
+    ) if os.getenv(name)), "")
+    key = next((os.getenv(name, "").strip() for name in (
+        "EXAMPRO_SUPABASE_ANON_KEY",
+        "EXAMPRO_SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_ANON_KEY",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "VITE_SUPABASE_ANON_KEY",
+        "VITE_SUPABASE_PUBLISHABLE_KEY",
+    ) if os.getenv(name)), "")
     return url.rstrip("/"), key
 
 

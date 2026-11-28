@@ -188,6 +188,14 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(exam.question_count, 25)
         self.assertTrue(exam.negative_marking)
 
+    def test_catalog_filters_match_each_remote_table_schema(self):
+        manager = SyncManager(self.user.id, FakeCloud())
+        question_filters = manager._cursor_filters(None, "questions")
+        exam_filters = manager._cursor_filters(None, "mock_exams")
+        self.assertEqual(question_filters["deleted_at"], "is.null")
+        self.assertNotIn("deleted_at", exam_filters)
+        self.assertEqual(exam_filters["is_active"], "eq.true")
+
     def test_retry_is_delayed_and_the_same_event_is_uploaded_once_after_recovery(self):
         db = get_session()
         queue_event(db, self.user.id, "profile_progress", self.user.id,

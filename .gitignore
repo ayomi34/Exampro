@@ -26,6 +26,8 @@ admin/node_modules/
 admin/dist/
 admin/.env.local
 admin/.env.*.local
+desktop.env
+.env.local
 
 # Editor and OS files
 .vscode/

@@ -79,14 +79,17 @@ brand-new account to see the full first-time onboarding experience.
 
 ## ☁️ Supabase desktop sync
 
-The cloud bridge is optional. If the two variables below are absent, the
+The cloud bridge is optional. If the variables below are absent, the
 student app remains a fully local/offline application and continues to keep
-all pending cloud changes in SQLite. Set them in the environment before
-launching the desktop app when a Supabase project is ready:
+all pending cloud changes in SQLite. For a source checkout, copy
+`desktop.env.example` to `desktop.env` and fill in the values; the desktop
+loads that ignored local file automatically. You can also set the variables
+in the process environment before launching:
 
 ```bash
 EXAMPRO_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 EXAMPRO_SUPABASE_ANON_KEY=your-public-anon-key
+# or EXAMPRO_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key
 ```
 
 Run both migrations in order. The lines below are **local file paths, not SQL**:
@@ -122,8 +125,8 @@ Sync behavior:
    remain usable if Supabase is unavailable. Cloud resume-state syncing is
    intentionally deferred until this core queue is proven reliable.
 
-The desktop uses only the Supabase URL and public anon key. Never put a
-service-role key in the executable, desktop environment, or React bundle.
+The desktop uses only the Supabase URL and public publishable/anon key. Never
+put a service-role key in the executable, desktop environment, or React bundle.
 
 ## 📦 Windows executable
 
