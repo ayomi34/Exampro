@@ -39,14 +39,12 @@ jobs:
             throw "PyInstaller did not produce dist/ExamPro.exe"
           }
 
-      - name: Create distributable archive
-        shell: pwsh
-        run: Compress-Archive -Path "dist/ExamPro.exe" -DestinationPath "ExamPro-Windows.zip"
-
       - name: Upload executable artifact
         uses: actions/upload-artifact@v4
         with:
           name: ExamPro-Windows
-          path: ExamPro-Windows.zip
+          # GitHub already wraps artifacts in a ZIP. Uploading the EXE
+          # directly avoids giving users a confusing ZIP-inside-a-ZIP file.
+          path: dist/ExamPro.exe
           if-no-files-found: error
           retention-days: 30
