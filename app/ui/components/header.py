@@ -43,7 +43,7 @@ class TopHeader(QWidget):
         root.addLayout(text_col)
         root.addStretch()
 
-        self.sync_lbl = QLabel("Offline")
+        self.sync_lbl = QLabel("Cloud: Offline")
         self.sync_lbl.setObjectName("SyncStatusLabel")
         self.sync_lbl.setToolTip(
             "Local SQLite stays available offline. Cloud changes retry in the background.")
@@ -184,7 +184,7 @@ class TopHeader(QWidget):
             "error": ("Sync issue", "#B42318"),
         }
         text, color = labels.get(status, ("Offline", "#667085"))
-        self.sync_lbl.setText(text)
+        self.sync_lbl.setText(f"Cloud: {text}")
         self.sync_lbl.setStyleSheet(f"color: {color}; font-size: 11px; font-weight: 700;")
         if details and details.get("error"):
             self.sync_lbl.setToolTip(
