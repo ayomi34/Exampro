@@ -26,7 +26,12 @@ Supabase configuration is required. Without the environment variables, the dashb
    root with the Supabase CLI linked to the project, run `supabase db push`.
 4. Create an administrator in Supabase Auth.
 5. Promote that user's row in `public.profiles` to `role = 'admin'`.
-6. Add the project URL and anon key to `admin/.env.local`.
+6. Add the project URL and browser-safe key to `admin/.env.local` using
+   `VITE_SUPABASE_URL` and either `VITE_SUPABASE_ANON_KEY` or
+   `VITE_SUPABASE_PUBLISHABLE_KEY`.
+7. For a hosted deployment, add those same `VITE_` variables in the hosting
+   provider's environment settings for the deployed admin project, then
+   rebuild. A local `.env.local` file is ignored and is not deployed.
 
 Never put a Supabase service-role key in this React application. Privileged operations belong in protected server routes or Supabase Edge Functions.
 
