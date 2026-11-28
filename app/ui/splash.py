@@ -2,6 +2,7 @@ from PySide6.QtCore import Qt, QTimer, QSize
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QProgressBar
 
 from app.config import APP_NAME, APP_SUBTITLE, APP_TAGLINE
+from app.services.supabase_client import SupabaseClient
 from app.utils.icons import icon as get_icon
 
 
@@ -40,6 +41,15 @@ class SplashPage(QWidget):
         tagline.setAlignment(Qt.AlignCenter)
         tagline.setStyleSheet("color: #94A3B8; font-size: 13px; font-style: italic;")
         layout.addWidget(tagline)
+
+        cloud_status = QLabel(
+            "Cloud: Configured — sign in to sync"
+            if SupabaseClient().configured else
+            "Cloud: Local mode — configure Supabase to sync"
+        )
+        cloud_status.setAlignment(Qt.AlignCenter)
+        cloud_status.setStyleSheet("color: #CBD5E1; font-size: 11px; font-weight: 600;")
+        layout.addWidget(cloud_status)
 
         layout.addSpacing(20)
         bar = QProgressBar()

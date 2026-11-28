@@ -43,7 +43,7 @@ class TopHeader(QWidget):
         root.addLayout(text_col)
         root.addStretch()
 
-        self.sync_lbl = QLabel("Cloud: Offline")
+        self.sync_lbl = QLabel("Cloud: Checking…")
         self.sync_lbl.setObjectName("SyncStatusLabel")
         self.sync_lbl.setToolTip(
             "Local SQLite stays available offline. Cloud changes retry in the background.")

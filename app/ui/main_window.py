@@ -509,8 +509,11 @@ class MainWindow(QMainWindow):
         self._show_sign_in()
 
     def _on_sync_status(self, status, details):
+        details = details or {}
         if hasattr(self, "header"):
-            self.header.set_sync_status(status, details or {})
+            self.header.set_sync_status(status, details)
+        if hasattr(self, "auth_page"):
+            self.auth_page.set_cloud_status(status, details)
 
     # ---- Theming -----------------------------------------------------------
     def _apply_theme(self, mode):

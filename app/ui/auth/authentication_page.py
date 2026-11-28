@@ -1,5 +1,5 @@
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QStackedWidget, QVBoxLayout, QWidget
 
 from app.ui.auth.login_page import LoginPage
 from app.ui.auth.register_page import RegisterPage
@@ -35,6 +35,10 @@ class AuthenticationPage(QWidget):
         self.views = QStackedWidget()
         self.views.setObjectName("AuthViewStack")
         right_layout.addWidget(self.views)
+        self.cloud_status_lbl = QLabel()
+        self.cloud_status_lbl.setAlignment(Qt.AlignCenter)
+        self.cloud_status_lbl.setStyleSheet("color: #667085; font-size: 11px; font-weight: 600; padding: 8px 0 14px;")
+        right_layout.addWidget(self.cloud_status_lbl)
         root.addWidget(right, 1)
 
         self.login_view = LoginPage()
@@ -56,7 +60,33 @@ class AuthenticationPage(QWidget):
             self.cloud_credentials_available.emit)
         self.register_view.back_requested.connect(self.back_requested.emit)
 
+        self.set_cloud_status("configured" if self._cloud_configured() else "disabled")
         self.show_sign_in()
+
+    @staticmethod
+    def _cloud_configured():
+        from app.services.supabase_client import SupabaseClient
+        return SupabaseClient().configured
+
+    def set_cloud_status(self, status, details=None):
+        labels = {
+            "configured": "Cloud: Configured — sign in to sync",
+            "syncing": "Cloud: Syncing…",
+            "synced": "Cloud: Synced",
+            "disabled": "Cloud: Local mode — configure Supabase to sync",
+            "unauthenticated": "Cloud: Sign in required",
+            "confirmation_required": "Cloud: Confirm your email",
+            "auth_failed": "Cloud: Authentication failed",
+            "offline": "Cloud: Offline",
+            "identity_conflict": "Cloud: Account conflict",
+            "error": "Cloud: Sync issue",
+        }
+        text = labels.get(status, "Cloud: Checking…")
+        if details and details.get("error"):
+            self.cloud_status_lbl.setToolTip(str(details["error"]))
+        else:
+            self.cloud_status_lbl.setToolTip("Cloud status is shown here and in the app header.")
+        self.cloud_status_lbl.setText(text)
 
     def show_sign_in(self):
         self.login_view.clear_fields()
