@@ -21,6 +21,12 @@ htmlcov/
 *.sqlite3
 *.log
 
+# React admin build outputs and local secrets
+admin/node_modules/
+admin/dist/
+admin/.env.local
+admin/.env.*.local
+
 # Editor and OS files
 .vscode/
 .idea/

@@ -34,6 +34,9 @@ all backed by a local SQLite database.
   local database.
 - **Light & Dark themes**, collapsible sidebar, toast notifications,
   confirmation dialogs, and empty states throughout.
+- **React admin dashboard** in `admin/` for Supabase-backed user, question,
+  examination, and attempt management, with a safe demo mode before the
+  Supabase project is connected.
 - **Demo account** pre-populated with realistic progress so the app looks
   complete on first run.
 
@@ -122,6 +125,8 @@ exampro/
 │       ├── profile/             # Profile summary
 │       ├── settings/            # Appearance/Practice/Notifications/Data/Account
 │       └── main_window.py       # App shell & routing
+├── admin/                       # React/Vite Supabase admin dashboard
+├── supabase/migrations/         # Supabase schema and security policies
 ├── styles/theme.py              # Brand palette + generated QSS stylesheet
 ├── data/sample_data/
 │   ├── questions.json           # Sample question bank (generated)
