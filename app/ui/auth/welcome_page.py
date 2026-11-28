@@ -1,52 +1,45 @@
 import os
 
 from PySide6.QtCore import Qt, Signal, QSize
-from PySide6.QtGui import QPainter, QPainterPath, QPixmap
-from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame, QSizePolicy,
-)
+from PySide6.QtGui import QColor, QPainter, QPixmap
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame
 
 from app.config import APP_NAME, APP_SUBTITLE, APP_TAGLINE, ASSETS_DIR
 from app.ui.components.buttons import PrimaryButton, SecondaryButton
 from app.utils.icons import icon as get_icon
 
 
-class _AuthStudentImage(QLabel):
-    """Responsive, rounded image banner for the welcome panel."""
+class _WelcomeLeftPanel(QWidget):
+    """Brand panel with a softly faded, full-panel background image."""
 
     def __init__(self, image_path, parent=None):
         super().__init__(parent)
-        self._source = QPixmap(image_path)
-        self.setObjectName("AuthStudentImage")
-        self.setAlignment(Qt.AlignCenter)
-        self.setFixedHeight(172)
-        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self._background = QPixmap(image_path)
+        self.setObjectName("WelcomeLeftPanel")
+        self.setAttribute(Qt.WA_StyledBackground, True)
 
-        if self._source.isNull():
-            self.setText("Students preparing for their examinations")
+    def paintEvent(self, event):
+        del event
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.SmoothPixmapTransform)
+        painter.fillRect(self.rect(), QColor("#0B1F3A"))
 
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        if self._source.isNull() or self.width() <= 0:
-            return
+        if not self._background.isNull() and self.width() > 0 and self.height() > 0:
+            size = self.size()
+            scaled = self._background.scaled(
+                size, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+            x = max(0, (scaled.width() - size.width()) // 2)
+            y = max(0, (scaled.height() - size.height()) // 2)
+            cropped = scaled.copy(x, y, size.width(), size.height())
 
-        size = self.size()
-        scaled = self._source.scaled(
-            size, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
-        x = max(0, (scaled.width() - size.width()) // 2)
-        y = max(0, (scaled.height() - size.height()) // 2)
-        cropped = scaled.copy(x, y, size.width(), size.height())
+            # Keep the classroom scene visible without competing with the
+            # white brand copy and orange accent elements.
+            painter.setOpacity(0.24)
+            painter.drawPixmap(0, 0, cropped)
+            painter.setOpacity(1.0)
+            painter.fillRect(self.rect(), QColor(7, 20, 38, 105))
 
-        rounded = QPixmap(size)
-        rounded.fill(Qt.transparent)
-        painter = QPainter(rounded)
-        painter.setRenderHint(QPainter.Antialiasing)
-        clip = QPainterPath()
-        clip.addRoundedRect(0, 0, size.width(), size.height(), 16, 16)
-        painter.setClipPath(clip)
-        painter.drawPixmap(0, 0, cropped)
         painter.end()
-        self.setPixmap(rounded)
 
 
 class WelcomePage(QWidget):
@@ -67,9 +60,8 @@ class WelcomePage(QWidget):
         root.setContentsMargins(0, 0, 0, 0)
 
         # ---- Left brand panel ----
-        left = QWidget()
-        left.setObjectName("WelcomeLeftPanel")
-        left.setAttribute(Qt.WA_StyledBackground, True)
+        left = _WelcomeLeftPanel(
+            os.path.join(ASSETS_DIR, "auth", "student-exam.png"))
         left_layout = QVBoxLayout(left)
         left_layout.setContentsMargins(70, 70, 70, 70)
         left_layout.setAlignment(Qt.AlignVCenter)
@@ -113,11 +105,6 @@ class WelcomePage(QWidget):
             row.addWidget(lbl)
             row.addStretch()
             left_layout.addLayout(row)
-
-        student_image = _AuthStudentImage(
-            os.path.join(ASSETS_DIR, "auth", "student-exam.png"))
-        left_layout.addSpacing(12)
-        left_layout.addWidget(student_image)
 
         logos_title = QLabel("EXAMINATIONS YOU CAN PREPARE FOR")
         logos_title.setObjectName("AuthExamLogosTitle")
