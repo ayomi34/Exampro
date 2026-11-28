@@ -305,7 +305,19 @@ QComboBox QAbstractItemView {{
 }}
 QLabel#FieldLabel {{ font-size: 12.5px; font-weight: 600; color: {c['text']}; }}
 QLabel#FieldError {{ font-size: 11.5px; color: {c['danger']}; }}
-QCheckBox {{ color: {c['text']}; font-size: 12.5px; }}
+QCheckBox {{ color: {c['text']}; font-size: 12.5px; spacing: 7px; }}
+QCheckBox::indicator {{
+    width: 16px;
+    height: 16px;
+    background-color: {c['surface']};
+    border: 1.5px solid {c['border']};
+    border-radius: 4px;
+}}
+QCheckBox::indicator:hover {{ border: 1.5px solid {c['orange']}; }}
+QCheckBox::indicator:checked {{
+    background-color: {c['orange']};
+    border: 1.5px solid {c['orange']};
+}}
 QRadioButton {{ color: {c['text']}; font-size: 13px; }}
 
 /* ---------- Answer options ---------- */
@@ -457,8 +469,78 @@ QSlider::handle:horizontal {{
    Routing every such background through this global stylesheet (matched
    by object name only) avoids creating that local stylesheet scope. */
 #AuthPageBg {{ background-color: {c['bg']}; }}
-#WelcomeLeftPanel {{ background-color: {c['navy']}; }}
-#WelcomeRightPanel {{ background-color: {c['bg']}; }}
+#AuthBrandPanel {{ background-color: {c['navy']}; }}
+#AuthFormPanel {{ background-color: {c['bg']}; }}
+#AuthFormCard {{
+    background-color: {c['surface']};
+    border: 1px solid {c['border']};
+    border-radius: 22px;
+}}
+#AuthFormTitle {{
+    color: {c['text']};
+    font-size: 25px;
+    font-weight: 800;
+}}
+#AuthFormSubtitle {{
+    color: {c['muted']};
+    font-size: 12.5px;
+}}
+QLabel#AuthFieldLabel {{
+    color: {c['text']};
+    font-size: 12px;
+    font-weight: 700;
+}}
+QLabel#AuthFormError {{
+    color: {c['danger']};
+    background-color: {c['danger_bg']};
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 11.5px;
+}}
+QLabel#AuthFormHint {{
+    color: {c['muted']};
+    font-size: 10.5px;
+}}
+QLabel#AuthFormHint[valid="true"] {{ color: {c['success']}; }}
+QLabel#AuthLegalLinks {{
+    color: {c['muted']};
+    font-size: 11.5px;
+}}
+QLabel#AuthLegalLinks a {{
+    color: {c['orange']};
+    font-weight: 700;
+    text-decoration: none;
+}}
+QPushButton#AuthTextLink {{
+    background-color: transparent;
+    border: none;
+    color: {c['orange']};
+    padding: 4px 0;
+    font-size: 12px;
+    font-weight: 700;
+}}
+QPushButton#AuthTextLink:hover {{ color: {c['orange_light']}; }}
+QPushButton#AuthTextLink:focus {{ color: {c['orange_light']}; border-bottom: 1px solid {c['orange']}; }}
+QWidget#PasswordField {{
+    background-color: {c['surface']};
+    border: 1.5px solid {c['border']};
+    border-radius: 10px;
+}}
+QWidget#PasswordField[focused="true"] {{ border: 1.5px solid {c['orange']}; }}
+QLineEdit#PasswordFieldInput {{
+    background-color: transparent;
+    border: none;
+    padding: 8px 2px;
+    color: {c['text']};
+    font-size: 13px;
+}}
+QToolButton#PasswordToggle {{
+    background-color: transparent;
+    border: none;
+    border-radius: 7px;
+}}
+QToolButton#PasswordToggle:hover {{ background-color: rgba(249, 115, 22, 0.10); }}
+QToolButton#PasswordToggle:checked {{ background-color: rgba(249, 115, 22, 0.14); }}
 #AuthExamLogosTitle {{
     color: {c['sidebar_text']};
     font-size: 11px;

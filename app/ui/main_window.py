@@ -12,9 +12,7 @@ from app.services.settings_service import get_settings
 from styles.theme import build_stylesheet
 
 from app.ui.splash import SplashPage
-from app.ui.auth.welcome_page import WelcomePage
-from app.ui.auth.login_page import LoginPage
-from app.ui.auth.register_page import RegisterPage
+from app.ui.auth.authentication_page import AuthenticationPage
 from app.ui.auth.forgot_password_page import ForgotPasswordPage
 from app.ui.onboarding.onboarding_wizard import OnboardingWizard
 
@@ -70,15 +68,13 @@ class MainWindow(QMainWindow):
         root_layout.addWidget(self.outer_stack)
 
         # ---- Auth-flow pages ----
-        self.splash_page = SplashPage(on_done=self._show_welcome)
-        self.welcome_page = WelcomePage()
-        self.login_page = LoginPage()
-        self.register_page = RegisterPage()
+        self.splash_page = SplashPage(on_done=self._show_sign_in)
+        self.auth_page = AuthenticationPage()
         self.forgot_page = ForgotPasswordPage()
         self.onboarding_wizard = OnboardingWizard()
 
-        for w in [self.splash_page, self.welcome_page, self.login_page, self.register_page,
-                  self.forgot_page, self.onboarding_wizard]:
+        for w in [self.splash_page, self.auth_page, self.forgot_page,
+                  self.onboarding_wizard]:
             self.outer_stack.addWidget(w)
 
         self._build_app_shell()
@@ -163,30 +159,30 @@ class MainWindow(QMainWindow):
     # Auth-flow wiring
     # =====================================================================
     def _wire_auth_events(self):
-        self.welcome_page.login_requested.connect(lambda: self._goto_auth(self.login_page))
-        self.welcome_page.register_requested.connect(lambda: self._goto_auth(self.register_page))
+        self.auth_page.forgot_password_requested.connect(
+            lambda: self._goto_auth(self.forgot_page))
+        self.auth_page.login_success.connect(self._on_login_success)
+        self.auth_page.register_success.connect(self._on_register_success)
 
-        self.login_page.back_requested.connect(lambda: self._goto_auth(self.welcome_page))
-        self.login_page.register_requested.connect(lambda: self._goto_auth(self.register_page))
-        self.login_page.forgot_password_requested.connect(lambda: self._goto_auth(self.forgot_page))
-        self.login_page.login_success.connect(self._on_login_success)
-
-        self.register_page.back_requested.connect(lambda: self._goto_auth(self.welcome_page))
-        self.register_page.login_requested.connect(lambda: self._goto_auth(self.login_page))
-        self.register_page.register_success.connect(self._on_register_success)
-
-        self.forgot_page.back_requested.connect(lambda: self._goto_auth(self.login_page))
-        self.forgot_page.login_requested.connect(lambda: self._goto_auth(self.login_page))
+        self.forgot_page.back_requested.connect(self._show_sign_in)
+        self.forgot_page.login_requested.connect(self._show_sign_in)
         self.forgot_page.reset_success.connect(self._on_password_reset)
 
         self.onboarding_wizard.finished.connect(self._on_onboarding_finished)
 
-    def _show_welcome(self):
-        self.outer_stack.setCurrentWidget(self.welcome_page)
+    def _show_sign_in(self):
+        self.auth_page.clear_fields()
+        self.auth_page.show_sign_in()
+        self.outer_stack.setCurrentWidget(self.auth_page)
+
+    def _show_sign_up(self):
+        self.auth_page.clear_fields()
+        self.auth_page.show_sign_up()
+        self.outer_stack.setCurrentWidget(self.auth_page)
 
     def _goto_auth(self, page):
-        for p in [self.login_page, self.register_page, self.forgot_page]:
-            p.clear_fields()
+        self.auth_page.clear_fields()
+        self.forgot_page.clear_fields()
         self.outer_stack.setCurrentWidget(page)
 
     def _on_login_success(self, user):
@@ -205,7 +201,7 @@ class MainWindow(QMainWindow):
 
     def _on_password_reset(self, user):
         show_toast(self, "Password reset successfully. Please log in.", "success")
-        self._goto_auth(self.login_page)
+        self._show_sign_in()
 
     def _on_onboarding_finished(self):
         self._enter_app()
@@ -472,8 +468,7 @@ class MainWindow(QMainWindow):
         if not ok:
             return
         state.clear()
-        self.login_page.clear_fields()
-        self._goto_auth(self.welcome_page)
+        self._show_sign_in()
 
     # ---- Theming -----------------------------------------------------------
     def _apply_theme(self, mode):
