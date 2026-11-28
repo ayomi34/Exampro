@@ -125,8 +125,11 @@ Sync behavior:
    remain usable if Supabase is unavailable. Cloud resume-state syncing is
    intentionally deferred until this core queue is proven reliable.
 
-The desktop uses only the Supabase URL and public publishable/anon key. Never
-put a service-role key in the executable, desktop environment, or React bundle.
+The packaged desktop build includes the configured public project URL and
+publishable key, so users do not need to edit the executable. A nearby
+`desktop.env` or process environment variables can override that public
+configuration for another project. Never put a service-role key in the
+executable, desktop environment, or React bundle.
 
 ## 📦 Windows executable
 

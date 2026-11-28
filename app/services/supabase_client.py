@@ -25,6 +25,14 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
+# These are Supabase browser-safe publishable credentials, not a service-role
+# secret. Embedding them lets the packaged desktop app sync without requiring
+# users to edit an executable. Environment variables or desktop.env still
+# override these defaults for another deployment.
+DEFAULT_SUPABASE_URL = "https://qgjxuyfeayczoyhxloud.supabase.co"
+DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HXMIMGiO9KB4kS-HbChRow_YVO24o-E"
+
+
 class SupabaseError(Exception):
     """A structured remote error which the retry worker can classify."""
 
@@ -139,7 +147,7 @@ def supabase_settings() -> tuple[str, str]:
     """Return the URL and browser-safe key from supported env aliases."""
     url = next((os.getenv(name, "").strip() for name in (
         "EXAMPRO_SUPABASE_URL", "SUPABASE_URL", "VITE_SUPABASE_URL"
-    ) if os.getenv(name)), "")
+    ) if os.getenv(name)), DEFAULT_SUPABASE_URL)
     key = next((os.getenv(name, "").strip() for name in (
         "EXAMPRO_SUPABASE_ANON_KEY",
         "EXAMPRO_SUPABASE_PUBLISHABLE_KEY",
@@ -147,7 +155,7 @@ def supabase_settings() -> tuple[str, str]:
         "SUPABASE_PUBLISHABLE_KEY",
         "VITE_SUPABASE_ANON_KEY",
         "VITE_SUPABASE_PUBLISHABLE_KEY",
-    ) if os.getenv(name)), "")
+    ) if os.getenv(name)), DEFAULT_SUPABASE_PUBLISHABLE_KEY)
     return url.rstrip("/"), key
 
 
