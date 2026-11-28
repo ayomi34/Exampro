@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.config import APP_NAME, EXAMINATIONS, STUDY_GOALS, DAILY_TARGETS, ALL_SUBJECTS, MANDATORY_SUBJECTS
-from app.services.onboarding_service import complete_onboarding, save_progress, get_profile, get_active_subjects
+from app.services.onboarding_service import complete_onboarding, save_progress, get_profile
 from app.repositories.repo import UserSubjectRepository
 from app.database.db import get_session
 from app.ui.components.buttons import PrimaryButton, GhostButton

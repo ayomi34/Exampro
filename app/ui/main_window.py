@@ -1,14 +1,10 @@
 """Top-level application window: auth flow, onboarding, and the main app shell."""
-from PySide6.QtCore import Qt, QSize
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QStackedWidget, QApplication,
 )
-from PySide6.QtGui import QIcon
-
 from app.config import APP_NAME, WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT
 from app.state import state
-from app.database.db import get_session
-from app.repositories.repo import UserRepository
 from app.services.onboarding_service import get_profile
 from app.services import notification_service
 from app.services.settings_service import get_settings
@@ -246,6 +242,7 @@ class MainWindow(QMainWindow):
         self.mock_exam_instruction_page.cancel_requested.connect(lambda: self._navigate("mock_exam"))
         self.mock_exam_page.exam_submitted.connect(self._on_exam_submitted)
         self.mock_exam_page.exam_exited.connect(self._on_exam_quit)
+        self.mock_exam_page.exam_start_failed.connect(lambda: self._navigate("mock_exam"))
 
         self.mock_exam_result_page.review_requested.connect(lambda aid: self._open_review("exam", aid))
         self.mock_exam_result_page.try_again_requested.connect(self._retry_mock_exam)
@@ -361,10 +358,6 @@ class MainWindow(QMainWindow):
         q = QuestionRepository(_gs()).by_id(question_id)
         if not q:
             return
-        config = {
-            "examination": q.examination, "subject": q.subject, "topic": None,
-            "difficulty": None, "feedback_mode": "instant", "count": 1, "randomize": False,
-        }
         # Build a one-question set directly rather than going through filters,
         # so the exact bookmarked question is shown.
         self.practice_session_page.questions = [q]
@@ -524,7 +517,9 @@ class MainWindow(QMainWindow):
             psp = self.practice_session_page
             if psp.session_id:
                 from app.services import practice_service
-                practice_service.save_quit_state(psp.session_id, psp.index, psp.answers, psp.seconds_elapsed)
+                practice_service.save_quit_state(
+                    psp.session_id, psp.index, psp.answers, psp.seconds_elapsed,
+                    question_ids=[q.id for q in psp.questions])
             event.accept()
         elif current_key == "mock_exam":
             ok = ConfirmDialog.ask(
@@ -539,7 +534,9 @@ class MainWindow(QMainWindow):
             if mep.attempt_id:
                 from app.services import exam_service
                 time_used = mep.duration_seconds - max(0, mep.remaining_seconds)
-                exam_service.quit_attempt(mep.attempt_id, mep.user_id, mep.questions, mep.answers, time_used)
+                exam_service.quit_attempt(
+                    mep.attempt_id, mep.user_id, mep.questions, mep.answers, time_used,
+                    marked_questions=mep.marked)
             event.accept()
         else:
             event.accept()

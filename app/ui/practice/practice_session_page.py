@@ -2,11 +2,10 @@
 from PySide6.QtCore import Qt, Signal, QTimer, QSize
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QProgressBar,
-    QScrollArea, QFrame, QButtonGroup, QSizePolicy,
+    QScrollArea, QFrame, QButtonGroup,
 )
 
 from app.services import practice_service
-from app.services.settings_service import get_settings
 from app.ui.components.buttons import PrimaryButton, SecondaryButton, GhostButton, IconButton
 from app.ui.components.modal import ConfirmDialog
 from app.ui.components.toast import show_toast
@@ -206,7 +205,6 @@ class PracticeSessionPage(QWidget):
     # ---------------------------------------------------------------------
     def start(self, user_id, config):
         self.user_id = user_id
-        settings = get_settings(user_id)
         self.feedback_mode = config.get("feedback_mode", "instant")
         self.questions = practice_service.build_practice_set(
             config["examination"], config["subject"], config["topic"],

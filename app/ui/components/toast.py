@@ -1,5 +1,5 @@
 """Floating toast notifications, anchored to the bottom-right of a host widget."""
-from PySide6.QtCore import Qt, QTimer, QPropertyAnimation, QPoint, QEasingCurve
+from PySide6.QtCore import QTimer, QPropertyAnimation
 from PySide6.QtWidgets import QLabel, QHBoxLayout, QGraphicsOpacityEffect
 
 from app.utils.icons import icon as get_icon

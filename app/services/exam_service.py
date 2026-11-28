@@ -25,14 +25,30 @@ def blueprint_subjects_for_user(examination, user_id):
     return filtered if len(filtered) >= 2 else bp["subjects"]
 
 
-def build_mock_exam(examination, user_id=None):
-    bp = get_blueprint(examination)
+def get_effective_blueprint(examination, user_id=None):
+    """Resolve the actual exam size available in the local question bank.
+
+    A mock exam must never repeat a question just to reach a nominal
+    blueprint size. The UI and the attempt record both use this effective
+    count, so the instructions cannot promise more questions than will be
+    presented.
+    """
+    bp = dict(get_blueprint(examination))
     subjects = blueprint_subjects_for_user(examination, user_id)
+    available = QuestionRepository(get_session()).count_for_subjects(subjects)
+    bp["subjects"] = subjects
+    bp["questions"] = min(bp["questions"], available)
+    return bp
+
+
+def build_mock_exam(examination, user_id=None):
+    effective_bp = get_effective_blueprint(examination, user_id)
     db = get_session()
     repo = QuestionRepository(db)
-    questions = repo.random_set(subjects, bp["questions"])
-    effective_bp = dict(bp)
-    effective_bp["subjects"] = subjects
+    questions = repo.random_set(effective_bp["subjects"], effective_bp["questions"])
+    # The bank could change between counting and selection. Keep the
+    # blueprint aligned with the exact set handed to the exam UI.
+    effective_bp["questions"] = len(questions)
     return effective_bp, questions
 
 
@@ -42,16 +58,23 @@ def start_attempt(user_id, examination, subjects, duration_minutes, total_questi
         user_id, examination, subjects, duration_minutes, total_questions)
 
 
-def submit_attempt(attempt_id, user_id, questions, answers_map, time_used_seconds):
-    """answers_map: {question_id: selected_option or None}"""
+def submit_attempt(attempt_id, user_id, questions, answers_map, time_used_seconds,
+                   marked_questions=None):
+    """Submit an exam and persist both answers and review marks.
+
+    ``answers_map`` is ``{question_id: selected_option or None}`` and
+    ``marked_questions`` contains question IDs flagged for later review.
+    """
     db = get_session()
     repo = SessionRepository(db)
+    marked_questions = {int(qid) for qid in (marked_questions or [])}
 
     breakdown = {}
     correct_total = 0
     for q in questions:
         selected = answers_map.get(q.id)
-        repo.record_exam_answer(attempt_id, q, selected)
+        repo.record_exam_answer(
+            attempt_id, q, selected, marked=q.id in marked_questions)
         bucket = breakdown.setdefault(q.subject, {"correct": 0, "total": 0})
         bucket["total"] += 1
         if selected == q.correct_answer:
@@ -77,12 +100,12 @@ def submit_attempt(attempt_id, user_id, questions, answers_map, time_used_second
     return attempt
 
 
-def quit_attempt(attempt_id, user_id, questions, answers_map, time_used_seconds):
-    """Records whatever was answered before the student chose to quit, as
-    a distinct *incomplete* attempt — never silently treated as a
-    completed result, and never overwrites a genuine submission."""
+def quit_attempt(attempt_id, user_id, questions, answers_map, time_used_seconds,
+                 marked_questions=None):
+    """Save an incomplete attempt, including marks on unanswered questions."""
     db = get_session()
     repo = SessionRepository(db)
+    marked_questions = {int(qid) for qid in (marked_questions or [])}
 
     breakdown = {}
     correct_total = 0
@@ -90,9 +113,12 @@ def quit_attempt(attempt_id, user_id, questions, answers_map, time_used_seconds)
     for q in questions:
         selected = answers_map.get(q.id)
         if selected is None:
+            if q.id in marked_questions:
+                repo.record_exam_answer(attempt_id, q, None, marked=True)
             continue
         answered_count += 1
-        repo.record_exam_answer(attempt_id, q, selected)
+        repo.record_exam_answer(
+            attempt_id, q, selected, marked=q.id in marked_questions)
         bucket = breakdown.setdefault(q.subject, {"correct": 0, "total": 0})
         bucket["total"] += 1
         if selected == q.correct_answer:

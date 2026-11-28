@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt, Signal, QSize
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QCheckBox, QFrame,
 )
@@ -6,7 +6,6 @@ from PySide6.QtWidgets import (
 from app.config import APP_NAME
 from app.services import auth_service
 from app.ui.components.buttons import PrimaryButton, GhostButton
-from app.utils.icons import icon as get_icon
 
 
 class LoginPage(QWidget):

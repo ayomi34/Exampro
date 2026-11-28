@@ -6,10 +6,10 @@ this module offers is sourced from the student's own active-subject
 profile (onboarding_service.get_active_subjects) — never the full global
 subject catalogue.
 """
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from app.database.db import get_session
-from app.repositories.repo import StudyPlanRepository, QuestionRepository
+from app.repositories.repo import StudyPlanRepository
 from app.models.models import Subject
 from app.services.onboarding_service import get_active_subjects
 

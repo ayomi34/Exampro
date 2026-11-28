@@ -1,5 +1,4 @@
 """Confirmation modal dialog matching the ExamPro brand style."""
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel
 
 from app.ui.components.buttons import PrimaryButton, SecondaryButton, DangerButton

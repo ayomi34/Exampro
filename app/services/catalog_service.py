@@ -8,12 +8,13 @@ English Language and Mathematics are always included; everything else is
 exactly what the student picked during onboarding.
 """
 import random
+from datetime import date, timedelta
 
 from app.config import SUBJECT_CATEGORIES
 from app.database.db import get_session
 from app.models.models import Question
 from app.repositories.repo import (
-    QuestionRepository, SessionRepository, StudyPlanRepository, ProfileRepository,
+    QuestionRepository, SessionRepository, ProfileRepository,
 )
 from app.services.onboarding_service import get_active_subjects
 
@@ -55,15 +56,60 @@ WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", 
 
 
 def get_study_plan(user_id):
-    db = get_session()
-    rows = StudyPlanRepository(db).for_user(user_id)
-    mapping = {r.day_of_week: r.activity for r in rows}
-    return [{"day": d, "activity": mapping.get(d, "Free Study")} for d in WEEKDAYS]
+    """Return the legacy weekday-shaped view of the current dated plan.
+
+    The application now stores dated ``StudyPlanEntry`` rows. This adapter
+    keeps older callers working without reaching for the removed
+    ``StudyPlanRepository.for_user`` API.
+    """
+    from app.services import study_plan_service
+
+    view = study_plan_service.get_plan_view(user_id)
+    by_weekday = {entry["weekday"]: entry for entry in view["entries"]}
+    result = []
+    for weekday in WEEKDAYS:
+        entry = by_weekday.get(weekday)
+        if not entry:
+            activity = "Free Study"
+        elif entry["is_review"]:
+            activity = "Review Day"
+        else:
+            activity = entry["subject"] or "Free Study"
+        result.append({"day": weekday, "activity": activity})
+    return result
 
 
 def update_study_plan(user_id, mapping: dict):
-    db = get_session()
-    StudyPlanRepository(db).set_plan(user_id, mapping)
+    """Compatibility adapter for the former weekday study-plan API.
+
+    Subject names are scheduled on the corresponding day of the current
+    Monday–Sunday week. ``Review``/``Review Day`` and ``Free Study`` become
+    review entries because the dated plan model has no separate free-form
+    activity column.
+    """
+    from app.services import study_plan_service
+
+    mapping = mapping or {}
+    today = date.today()
+    start = today - timedelta(days=today.weekday())
+    end = start + timedelta(days=6)
+    study_plan_service.set_plan_range(user_id, start, end)
+    active_subjects = set(get_active_subjects(user_id))
+
+    for offset, weekday in enumerate(WEEKDAYS):
+        activity = str(mapping.get(weekday, "")).strip()
+        if not activity:
+            continue
+        study_date = start + timedelta(days=offset)
+        if activity.lower() in {"review", "review day", "free study"}:
+            study_plan_service.set_day(user_id, study_date, is_review=True)
+        elif activity in active_subjects:
+            study_plan_service.set_day(user_id, study_date, subject_name=activity)
+        else:
+            raise ValueError(
+                f"{activity} is not one of the student's selected subjects.")
+
+    return get_study_plan(user_id)
 
 
 def today_goal(user_id):

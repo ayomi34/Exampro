@@ -8,7 +8,7 @@ Onboarding is a one-time, mandatory setup process — once
 Profile.onboarding_complete is True there is no supported way to reopen
 the wizard (no "Restart Onboarding" exists anywhere in the UI).
 """
-from app.config import MANDATORY_SUBJECTS, ALL_SUBJECTS
+from app.config import MANDATORY_SUBJECTS
 from app.database.db import get_session
 from app.repositories.repo import ProfileRepository, UserSubjectRepository
 

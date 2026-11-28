@@ -1,5 +1,5 @@
 """Full mock-examination interface: timer, question navigator, marking."""
-from PySide6.QtCore import Qt, Signal, QTimer, QSize
+from PySide6.QtCore import Qt, Signal, QTimer
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea,
     QGridLayout, QFrame, QButtonGroup,
@@ -7,11 +7,11 @@ from PySide6.QtWidgets import (
 
 from app.config import APP_NAME
 from app.services import exam_service
-from app.ui.components.buttons import PrimaryButton, SecondaryButton, GhostButton
+from app.ui.components.buttons import PrimaryButton, SecondaryButton
 from app.ui.components.modal import ConfirmDialog
+from app.ui.components.toast import show_toast
 from app.ui.practice.practice_session_page import OptionButton
 from app.utils.helpers import format_timer
-from app.utils.icons import icon as get_icon
 from app.utils.live_theme import c
 
 
@@ -53,6 +53,7 @@ class NavigatorButton(QPushButton):
 class MockExamPage(QWidget):
     exam_submitted = Signal(int)   # attempt id
     exam_exited = Signal()
+    exam_start_failed = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -235,6 +236,10 @@ class MockExamPage(QWidget):
     def start_exam(self, examination):
         self.examination = examination
         bp, questions = exam_service.build_mock_exam(examination, self.user_id)
+        if not questions:
+            show_toast(self.window(), "No questions are available for this examination yet.", "error")
+            self.exam_start_failed.emit()
+            return
         self.questions = questions
         self.answers = {}
         self.marked = set()
@@ -373,5 +378,6 @@ class MockExamPage(QWidget):
         self.timer.stop()
         time_used = self.duration_seconds - max(0, self.remaining_seconds)
         attempt = exam_service.submit_attempt(
-            self.attempt_id, self.user_id, self.questions, self.answers, time_used)
+            self.attempt_id, self.user_id, self.questions, self.answers, time_used,
+            marked_questions=self.marked)
         self.exam_submitted.emit(attempt.id)
