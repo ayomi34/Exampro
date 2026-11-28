@@ -1,12 +1,11 @@
 """Date-based Study Plan page: a real scheduled period (start date -> end
 date), one actionable entry per day, each locked to a subject drawn only
 from the student's own onboarding subject selection."""
-from datetime import date, datetime
 
 from PySide6.QtCore import Qt, Signal, QDate
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QScrollArea,
-    QProgressBar, QDateEdit, QSpinBox, QGridLayout, QSizePolicy,
+    QProgressBar, QDateEdit, QSpinBox,
 )
 
 from app.services import study_plan_service

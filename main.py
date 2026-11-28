@@ -9,7 +9,7 @@ import logging
 import traceback
 
 from PySide6.QtWidgets import QApplication, QMessageBox
-from PySide6.QtGui import QFontDatabase, QFont
+from PySide6.QtGui import QFont
 
 from app.config import APP_NAME, LOG_PATH
 from app.database.db import init_db

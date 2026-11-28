@@ -5,9 +5,9 @@ separate MockExamInstructionPage that follows it."""
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QScrollArea
 
-from app.config import EXAMINATIONS, MOCK_EXAM_BLUEPRINTS
+from app.config import EXAMINATIONS
 from app.ui.components.cards import Card
-from app.ui.components.buttons import PrimaryButton, SecondaryButton
+from app.ui.components.buttons import PrimaryButton
 from app.utils.icons import icon as get_icon
 from app.utils.live_theme import c
 from PySide6.QtCore import QSize

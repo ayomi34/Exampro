@@ -2,14 +2,12 @@
 flow between selecting an examination and actually starting it. Shows the
 duration/questions/subjects breakdown and the full examination
 instructions, dynamically generated from the selected mock exam."""
-from PySide6.QtCore import Qt, Signal, QSize
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QScrollArea, QGridLayout
 
-from app.config import MOCK_EXAM_BLUEPRINTS
 from app.services import exam_service
 from app.ui.components.cards import Card
 from app.ui.components.buttons import PrimaryButton, SecondaryButton
-from app.utils.icons import icon as get_icon
 from app.utils.live_theme import c
 
 INSTRUCTIONS = [
@@ -97,8 +95,8 @@ class MockExamInstructionPage(QWidget):
     def load(self, examination, user_id):
         self.examination = examination
         self.user_id = user_id
-        bp = MOCK_EXAM_BLUEPRINTS.get(examination, MOCK_EXAM_BLUEPRINTS["UTME"])
-        subjects = exam_service.blueprint_subjects_for_user(examination, user_id)
+        bp = exam_service.get_effective_blueprint(examination, user_id)
+        subjects = bp["subjects"]
 
         self.heading_lbl.setText(f"{examination} MOCK EXAMINATION")
 
@@ -118,6 +116,12 @@ class MockExamInstructionPage(QWidget):
             v.setStyleSheet(f"font-weight: 800; font-size: 15px; color: {c('text')};")
             self.stats_grid.addWidget(l, 0, i)
             self.stats_grid.addWidget(v, 1, i)
+
+        has_questions = bp["questions"] > 0
+        self.start_btn.setEnabled(has_questions)
+        self.start_btn.setText("Start Examination" if has_questions else "No Questions Available")
+        self.start_btn.setToolTip(
+            "" if has_questions else "There are no questions available for these subjects.")
 
         while self.subjects_list_layout.count():
             item = self.subjects_list_layout.takeAt(0)

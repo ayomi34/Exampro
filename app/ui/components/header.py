@@ -1,9 +1,8 @@
 """Top header bar shown above the main content area."""
-from PySide6.QtCore import Qt, Signal, QSize
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QWidget, QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QMenu, QWidgetAction,
+    QWidget, QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QMenu,
 )
-from PySide6.QtGui import QAction, QCursor
 
 from app.ui.components.buttons import IconButton
 from app.ui.components.avatar import Avatar

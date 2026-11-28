@@ -9,7 +9,7 @@ from app.config import (
 from app.database.db import get_session
 from app.models.models import (
     Exam, Subject, Topic, Question, User, Profile, Setting,
-    PracticeSession, Answer, ExamAttempt, StudyPlan, Bookmark, Notification,
+    PracticeSession, Answer, ExamAttempt, Bookmark, Notification,
 )
 from app.services.auth_service import hash_password
 from app.services.achievement_service import ensure_achievement_rows
@@ -117,10 +117,14 @@ def _populate_demo_history(db, user: User):
         for q in picks:
             is_correct = rnd.random() < 0.78
             if is_correct:
+                selected_option = q.correct_answer
                 correct += 1
+            else:
+                wrong_options = [option for option in "ABCD" if option != q.correct_answer]
+                selected_option = rnd.choice(wrong_options)
             db.add(Answer(
                 session_id=s.id, question_id=q.id,
-                selected_option=q.correct_answer if is_correct else rnd.choice("ABCD"),
+                selected_option=selected_option,
                 is_correct=is_correct, time_spent_seconds=rnd.randint(10, 60),
             ))
         s.correct_answers = correct
@@ -138,8 +142,10 @@ def _populate_demo_history(db, user: User):
         picks = rnd.sample(questions, min(40, len(questions)))
         breakdown = {}
         correct = 0
+        outcomes = []
         for q in picks:
             is_correct = rnd.random() < 0.75
+            outcomes.append((q, is_correct))
             bucket = breakdown.setdefault(q.subject, {"correct": 0, "total": 0})
             bucket["total"] += 1
             if is_correct:
@@ -155,10 +161,14 @@ def _populate_demo_history(db, user: User):
         )
         db.add(a)
         db.flush()
-        for q in picks:
-            is_correct = rnd.random() < 0.75
+        for q, is_correct in outcomes:
+            if is_correct:
+                selected_option = q.correct_answer
+            else:
+                wrong_options = [option for option in "ABCD" if option != q.correct_answer]
+                selected_option = rnd.choice(wrong_options)
             db.add(Answer(attempt_id=a.id, question_id=q.id,
-                           selected_option=q.correct_answer if is_correct else rnd.choice("ABCD"),
+                           selected_option=selected_option,
                            is_correct=is_correct))
         total_q += len(picks)
         total_c += correct
@@ -173,9 +183,9 @@ def _populate_demo_history(db, user: User):
     UserSubjectRepository(db).set_subjects(
         user.id, profile.subjects, required_names=["Mathematics", "English Language"])
 
-    from app.services.study_plan_service import generate_default_plan, set_day
+    from app.services.study_plan_service import generate_default_plan
     from app.repositories.repo import StudyPlanRepository as _SPR
-    plan = generate_default_plan(user.id, profile.subjects)
+    generate_default_plan(user.id, profile.subjects)
     # give the demo account a bit of visible "today" progress so the
     # dashboard's Today's Study Plan widget looks complete immediately
     today_entry = _SPR(db).entry_for_date(user.id, today.date().isoformat())
@@ -200,6 +210,62 @@ def _populate_demo_history(db, user: User):
     ensure_achievement_rows(user.id)
     from app.services.achievement_service import evaluate_achievements
     evaluate_achievements(user.id)
+
+
+def _repair_demo_history(db):
+    """Repair demo rows created by older seed versions.
+
+    Earlier versions generated the stored exam summary and individual answer
+    rows with separate random draws. Recomputing the summaries from the
+    persisted answers keeps the demo dashboard and answer-review screen in
+    agreement without touching any non-demo account.
+    """
+    user = db.query(User).filter(User.email == DEMO_EMAIL).first()
+    if not user:
+        return
+
+    profile = db.query(Profile).filter(Profile.user_id == user.id).first()
+    total_questions = 0
+    total_correct = 0
+
+    for session in db.query(PracticeSession).filter(
+            PracticeSession.user_id == user.id,
+            PracticeSession.status == "completed").all():
+        if session.answers:
+            for answer in session.answers:
+                answer.is_correct = bool(
+                    answer.selected_option and answer.question and
+                    answer.selected_option == answer.question.correct_answer)
+            session.total_questions = len(session.answers)
+            session.correct_answers = sum(bool(a.is_correct) for a in session.answers)
+        total_questions += session.total_questions or 0
+        total_correct += session.correct_answers or 0
+
+    for attempt in db.query(ExamAttempt).filter(
+            ExamAttempt.user_id == user.id,
+            ExamAttempt.status == "completed").all():
+        breakdown = {}
+        if attempt.answers:
+            for answer in attempt.answers:
+                answer.is_correct = bool(
+                    answer.selected_option and answer.question and
+                    answer.selected_option == answer.question.correct_answer)
+                bucket = breakdown.setdefault(
+                    answer.question.subject, {"correct": 0, "total": 0})
+                bucket["total"] += 1
+                if answer.is_correct:
+                    bucket["correct"] += 1
+            attempt.total_questions = len(attempt.answers)
+            attempt.correct_answers = sum(
+                value["correct"] for value in breakdown.values())
+            attempt.subject_breakdown = breakdown
+        total_questions += attempt.total_questions or 0
+        total_correct += attempt.correct_answers or 0
+
+    if profile:
+        profile.total_questions = total_questions
+        profile.total_correct = total_correct
+    db.commit()
 
 
 def _seed_demo_account(db):
@@ -233,5 +299,6 @@ def run_seed():
     _seed_reference_data(db)
     _seed_questions(db)
     _seed_demo_account(db)
+    _repair_demo_history(db)
     _backfill_existing_users(db)
     db.close()

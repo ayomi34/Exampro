@@ -3,7 +3,7 @@
 Keeping queries here (rather than scattered through the UI/service layers)
 makes the persistence approach swappable and keeps business logic testable.
 """
-from datetime import datetime, timedelta
+from datetime import datetime
 import random
 
 from sqlalchemy import func
@@ -23,7 +23,7 @@ class UserRepository:
         return self.db.query(User).filter(func.lower(User.email) == email.lower()).first()
 
     def get_by_id(self, user_id: int):
-        return self.db.query(User).get(user_id)
+        return self.db.get(User, user_id)
 
     def create(self, full_name: str, email: str, password_hash: str) -> User:
         user = User(full_name=full_name, email=email, password_hash=password_hash)
@@ -144,8 +144,15 @@ class QuestionRepository:
         q = self.db.query(Question)
         if examination and examination != "Mixed Practice":
             q = q.filter(Question.examination == examination)
-        if subject:
+        if subject and subject not in {"All Subjects", "Mixed", "Mixed Subjects"}:
             q = q.filter(Question.subject == subject)
+        return q.count()
+
+    def count_for_subjects(self, subjects):
+        """Count unique bank rows available for a subject-constrained exam."""
+        q = self.db.query(Question)
+        if subjects:
+            q = q.filter(Question.subject.in_(subjects))
         return q.count()
 
     def filtered(self, examination=None, subject=None, topic=None,
@@ -153,7 +160,10 @@ class QuestionRepository:
         q = self.db.query(Question)
         if examination and examination != "Mixed Practice":
             q = q.filter(Question.examination == examination)
-        if subject and subject != "All Subjects":
+        # "Mixed" is the legacy value stored by older practice sessions when
+        # the student selected all subjects. It means no subject filter, not
+        # a literal question-bank subject.
+        if subject and subject not in {"All Subjects", "Mixed", "Mixed Subjects"}:
             q = q.filter(Question.subject == subject)
         if topic and topic != "All Topics":
             q = q.filter(Question.topic == topic)
@@ -167,20 +177,40 @@ class QuestionRepository:
         return rows
 
     def by_id(self, qid: int):
-        return self.db.query(Question).get(qid)
+        return self.db.get(Question, qid)
+
+    def by_ids(self, question_ids):
+        """Return questions in the exact order supplied by the caller.
+
+        SQL ``IN`` queries do not guarantee ordering, so the rows are mapped
+        back to the saved ID sequence. Missing IDs are skipped gracefully,
+        which lets a resumed session survive a question-bank cleanup.
+        """
+        ids = []
+        for qid in question_ids or []:
+            try:
+                ids.append(int(qid))
+            except (TypeError, ValueError):
+                continue
+        if not ids:
+            return []
+        rows = self.db.query(Question).filter(Question.id.in_(ids)).all()
+        by_id = {row.id: row for row in rows}
+        return [by_id[qid] for qid in ids if qid in by_id]
 
     def random_set(self, subjects, count):
+        """Return at most ``count`` unique questions.
+
+        Repeating a question may make a demo exam reach its nominal blueprint
+        size, but it produces an invalid examination and double-counts a
+        student's work. Callers can use the returned length as the effective
+        question count when the bank is smaller than the requested blueprint.
+        """
         q = self.db.query(Question)
         if subjects:
             q = q.filter(Question.subject.in_(subjects))
         rows = q.all()
         random.shuffle(rows)
-        if len(rows) < count:
-            # allow repeats to fill a mock exam if bank is smaller than requested
-            extra = []
-            while len(rows) + len(extra) < count and rows:
-                extra.append(random.choice(rows))
-            rows = rows + extra
         return rows[:count]
 
 
@@ -216,7 +246,7 @@ class SessionRepository:
         return ans
 
     def complete_practice_session(self, session_id, total, correct, time_spent):
-        s = self.db.query(PracticeSession).get(session_id)
+        s = self.db.get(PracticeSession, session_id)
         s.total_questions = total
         s.correct_answers = correct
         s.time_spent_seconds = time_spent
@@ -227,7 +257,7 @@ class SessionRepository:
         return s
 
     def save_resume_state(self, session_id, state: dict):
-        s = self.db.query(PracticeSession).get(session_id)
+        s = self.db.get(PracticeSession, session_id)
         if not s:
             return None
         s.resume_state = state
@@ -244,7 +274,7 @@ class SessionRepository:
                 .first())
 
     def discard_resume_state(self, session_id):
-        s = self.db.query(PracticeSession).get(session_id)
+        s = self.db.get(PracticeSession, session_id)
         if s:
             s.resume_state = None
             s.status = "completed" if s.completed_at else "abandoned"
@@ -284,7 +314,7 @@ class SessionRepository:
         return ans
 
     def complete_exam_attempt(self, attempt_id, correct, time_used_seconds, breakdown):
-        a = self.db.query(ExamAttempt).get(attempt_id)
+        a = self.db.get(ExamAttempt, attempt_id)
         a.correct_answers = correct
         a.time_used_seconds = time_used_seconds
         a.subject_breakdown = breakdown
@@ -297,7 +327,7 @@ class SessionRepository:
         """Distinct from complete_exam_attempt: the student quit before
         finishing, so this is recorded as an incomplete attempt (not a
         finished result) — completed_at stays unset."""
-        a = self.db.query(ExamAttempt).get(attempt_id)
+        a = self.db.get(ExamAttempt, attempt_id)
         a.correct_answers = correct
         a.time_used_seconds = time_used_seconds
         a.subject_breakdown = breakdown
@@ -314,10 +344,10 @@ class SessionRepository:
         return q.all()
 
     def attempt_by_id(self, attempt_id):
-        return self.db.query(ExamAttempt).get(attempt_id)
+        return self.db.get(ExamAttempt, attempt_id)
 
     def session_by_id(self, session_id):
-        return self.db.query(PracticeSession).get(session_id)
+        return self.db.get(PracticeSession, session_id)
 
     def answers_for_session(self, session_id):
         return self.db.query(Answer).filter(Answer.session_id == session_id).all()
@@ -353,7 +383,7 @@ class BookmarkRepository:
                 .order_by(Bookmark.created_at.desc()).all())
 
     def remove(self, bookmark_id):
-        b = self.db.query(Bookmark).get(bookmark_id)
+        b = self.db.get(Bookmark, bookmark_id)
         if b:
             self.db.delete(b)
             self.db.commit()
@@ -397,7 +427,7 @@ class StudyPlanRepository:
                 .first())
 
     def entry_by_id(self, entry_id):
-        return self.db.query(StudyPlanEntry).get(entry_id)
+        return self.db.get(StudyPlanEntry, entry_id)
 
     def upsert_entry(self, user_id, plan_id, study_date, subject_id=None, is_review=False,
                       target_questions=20):

@@ -1,7 +1,6 @@
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QScrollArea
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QLabel, QScrollArea
 
-from app.config import SUBJECT_CATEGORIES
 from app.services.catalog_service import subjects_overview
 from app.ui.components.cards import SubjectCard
 

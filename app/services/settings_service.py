@@ -1,6 +1,5 @@
 from app.database.db import get_session
 from app.repositories.repo import SettingsRepository, ProfileRepository
-from app.database.db import engine
 from app.models.models import (
     PracticeSession, ExamAttempt, Answer, Bookmark
 )

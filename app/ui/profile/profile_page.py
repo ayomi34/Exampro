@@ -1,17 +1,16 @@
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QGridLayout, QScrollArea, QLineEdit,
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QGridLayout, QScrollArea,
 )
 
 from app.database.db import get_session
-from app.repositories.repo import UserRepository, AchievementRepository
+from app.repositories.repo import AchievementRepository
 from app.services.onboarding_service import get_profile
 from app.services.stats_service import dashboard_stats
 from app.services.achievement_service import evaluate_achievements
-from app.services import auth_service
 from app.ui.components.avatar import Avatar
 from app.ui.components.cards import Card
-from app.ui.components.buttons import PrimaryButton, SecondaryButton, DangerButton
+from app.ui.components.buttons import SecondaryButton
 from app.ui.components.toast import show_toast
 from app.utils.icons import icon as get_icon
 from app.utils.live_theme import c

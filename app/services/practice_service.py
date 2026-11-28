@@ -1,5 +1,5 @@
 """Practice-mode business logic: question retrieval, scoring, streaks."""
-from datetime import datetime, date, timedelta
+from datetime import date, timedelta
 
 from app.database.db import get_session
 from app.repositories.repo import (
@@ -100,17 +100,20 @@ def complete_session(session_id, total, correct, time_spent, user_id):
     return session
 
 
-def save_quit_state(session_id, current_index, answers: dict, seconds_elapsed):
-    """Called when the student confirms 'Quit Practice' — persists exactly
-    enough to resume: which question they were on, everything answered so
-    far, and elapsed time. The session stays 'in_progress' (not counted as
-    completed or abandoned) until they either resume and finish it, or
-    start a fresh one."""
+def save_quit_state(session_id, current_index, answers: dict, seconds_elapsed,
+                    question_ids=None):
+    """Persist everything needed to resume the exact practice set.
+
+    The question IDs and their order are stored alongside the answers. A
+    filter-only reconstruction is not sufficient because randomized practice
+    sets would otherwise reopen with a different set of questions.
+    """
     db = get_session()
     state = {
         "current_index": current_index,
         "answers": {str(k): v for k, v in (answers or {}).items()},
         "seconds_elapsed": seconds_elapsed,
+        "question_ids": [int(qid) for qid in (question_ids or [])],
     }
     return SessionRepository(db).save_resume_state(session_id, state)
 
@@ -121,27 +124,59 @@ def get_resumable_session(user_id):
 
 
 def resume_session_data(user_id, session_id):
-    """Reconstructs everything a quit-and-resumed session needs: the
-    original question set (same filters as when it was started), and the
-    saved progress to restore into the UI."""
+    """Reconstruct a quit-and-resumed session without changing its question set.
+
+    New resume records contain the exact question IDs selected at session
+    start. Older records did not, so they fall back to the original filters;
+    the legacy ``Mixed`` subject value is treated as all subjects rather than
+    as a literal subject name.
+    """
     db = get_session()
     repo = SessionRepository(db)
     session = repo.session_by_id(session_id)
     if not session or session.user_id != user_id or not session.resume_state:
         return None
 
+    state = session.resume_state or {}
     qrepo = QuestionRepository(db)
-    questions = qrepo.filtered(session.examination, session.subject, session.topic,
-                                session.difficulty, limit=None, randomize=False)
-    # The original set size is implied by the saved answers/current_index;
-    # if the bank changed size since, clip to what's available rather than
-    # risk an index error.
-    state = session.resume_state
+    question_ids = state.get("question_ids")
+    if question_ids:
+        questions = qrepo.by_ids(question_ids)
+    else:
+        # Compatibility path for sessions saved before question IDs were
+        # recorded. It cannot restore a randomized set exactly, but it does
+        # keep legacy mixed-subject sessions resumable instead of returning an
+        # empty list and crashing the question renderer.
+        subject = session.subject
+        if subject in {"Mixed", "Mixed Subjects"}:
+            subject = None
+        questions = qrepo.filtered(session.examination, subject, session.topic,
+                                   session.difficulty, limit=None, randomize=False)
+
+    if not questions:
+        return None
+
+    valid_question_ids = {q.id for q in questions}
+    answers = {}
+    for key, value in (state.get("answers", {}) or {}).items():
+        try:
+            question_id = int(key)
+        except (TypeError, ValueError):
+            continue
+        if question_id in valid_question_ids:
+            answers[question_id] = value
+
+    try:
+        current_index = int(state.get("current_index", 0))
+    except (TypeError, ValueError):
+        current_index = 0
+    current_index = max(0, min(current_index, len(questions) - 1))
+
     return {
         "session": session,
         "questions": questions,
-        "current_index": min(state.get("current_index", 0), max(0, len(questions) - 1)),
-        "answers": {int(k): v for k, v in state.get("answers", {}).items()},
+        "current_index": current_index,
+        "answers": answers,
         "seconds_elapsed": state.get("seconds_elapsed", 0),
     }
 

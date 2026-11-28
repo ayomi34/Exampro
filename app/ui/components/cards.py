@@ -1,8 +1,7 @@
 """Card widgets: statistic tiles, exam cards, subject cards, hero card."""
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtWidgets import (
-    QFrame, QHBoxLayout, QVBoxLayout, QLabel, QGraphicsDropShadowEffect, QWidget,
-    QProgressBar, QSizePolicy,
+    QFrame, QHBoxLayout, QVBoxLayout, QLabel, QGraphicsDropShadowEffect, QProgressBar,
 )
 from PySide6.QtGui import QColor
 

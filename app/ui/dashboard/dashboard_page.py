@@ -1,10 +1,8 @@
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QScrollArea, QSizePolicy,
-    QProgressBar,
+    QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QScrollArea, QProgressBar,
 )
 
-from app.config import EXAMINATIONS
 from app.services.stats_service import dashboard_stats
 from app.services import study_plan_service
 from app.ui.components.cards import StatCard, HeroCard, ExamCard, Card

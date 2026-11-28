@@ -2,7 +2,7 @@
 from datetime import datetime
 
 from sqlalchemy import (
-    Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text, JSON
+    Boolean, Column, DateTime, ForeignKey, Integer, String, Text, JSON
 )
 from sqlalchemy.orm import declarative_base, relationship
 
