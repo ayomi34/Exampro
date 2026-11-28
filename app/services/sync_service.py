@@ -463,7 +463,15 @@ class SyncManager:
             db.close()
 
     def _cursor_filters(self, cursor: Optional[str], active_filter: str) -> dict[str, str]:
-        filters = {"is_active": "eq.true", "deleted_at": "is.null"}
+        """Build table-specific filters for the published desktop catalogue.
+
+        Questions use the soft-delete column, while mock_exams do not have
+        one. Sending ``deleted_at`` to the mock-exams PostgREST endpoint
+        makes the whole sync fail before either table can be downloaded.
+        """
+        filters = {"is_active": "eq.true"}
+        if active_filter == "questions":
+            filters["deleted_at"] = "is.null"
         if cursor:
             filters["updated_at"] = f"gt.{cursor}"
         return filters
