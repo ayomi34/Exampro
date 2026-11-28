@@ -43,6 +43,12 @@ class TopHeader(QWidget):
         root.addLayout(text_col)
         root.addStretch()
 
+        self.sync_lbl = QLabel("Offline")
+        self.sync_lbl.setObjectName("SyncStatusLabel")
+        self.sync_lbl.setToolTip(
+            "Local SQLite stays available offline. Cloud changes retry in the background.")
+        root.addWidget(self.sync_lbl)
+
         self.search_box = QLineEdit()
         self.search_box.setObjectName("SearchBox")
         self.search_box.setPlaceholderText("Search questions, subjects, topics...")
@@ -163,3 +169,26 @@ class TopHeader(QWidget):
             self.notif_badge.show()
         else:
             self.notif_badge.hide()
+
+    def set_sync_status(self, status, details=None):
+        """Keep sync feedback subtle; the offline app never needs a modal."""
+        labels = {
+            "syncing": ("Syncing…", "#F97316"),
+            "synced": ("Synced", "#16A34A"),
+            "offline": ("Offline", "#667085"),
+            "disabled": ("Cloud off", "#667085"),
+            "unauthenticated": ("Cloud sign-in needed", "#B54708"),
+            "confirmation_required": ("Confirm email", "#B54708"),
+            "auth_failed": ("Cloud unavailable", "#B42318"),
+            "identity_conflict": ("Cloud account conflict", "#B42318"),
+            "error": ("Sync issue", "#B42318"),
+        }
+        text, color = labels.get(status, ("Offline", "#667085"))
+        self.sync_lbl.setText(text)
+        self.sync_lbl.setStyleSheet(f"color: {color}; font-size: 11px; font-weight: 700;")
+        if details and details.get("error"):
+            self.sync_lbl.setToolTip(
+                f"{details['error']}\nLocal SQLite remains available; retrying automatically.")
+        else:
+            self.sync_lbl.setToolTip(
+                "Local SQLite stays available offline. Cloud changes retry in the background.")

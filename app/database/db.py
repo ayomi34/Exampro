@@ -39,10 +39,42 @@ def _migrate_schema():
     Never drops or renames anything, so existing rows (accounts, history,
     scores, bookmarks, achievements, streaks) are always preserved."""
     with engine.connect() as conn:
+        user_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(users)")}
+        for column, ddl in {
+            "cloud_user_id": "ALTER TABLE users ADD COLUMN cloud_user_id VARCHAR(64)",
+            "cloud_auth_linked_at": "ALTER TABLE users ADD COLUMN cloud_auth_linked_at DATETIME",
+        }.items():
+            if column not in user_cols:
+                conn.exec_driver_sql(ddl)
+
+        exam_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(exams)")}
+        exam_migrations = {
+            "remote_id": "ALTER TABLE exams ADD COLUMN remote_id VARCHAR(64)",
+            "duration_minutes": "ALTER TABLE exams ADD COLUMN duration_minutes INTEGER",
+            "question_count": "ALTER TABLE exams ADD COLUMN question_count INTEGER",
+            "negative_marking": "ALTER TABLE exams ADD COLUMN negative_marking BOOLEAN",
+            "negative_mark_ratio": "ALTER TABLE exams ADD COLUMN negative_mark_ratio FLOAT",
+            "is_active": "ALTER TABLE exams ADD COLUMN is_active BOOLEAN DEFAULT 1",
+            "remote_updated_at": "ALTER TABLE exams ADD COLUMN remote_updated_at DATETIME",
+        }
+        for column, ddl in exam_migrations.items():
+            if column not in exam_cols:
+                conn.exec_driver_sql(ddl)
+
         profile_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(profiles)")}
         if "onboarding_step" not in profile_cols:
             conn.exec_driver_sql(
                 "ALTER TABLE profiles ADD COLUMN onboarding_step INTEGER DEFAULT 0")
+
+        question_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(questions)")}
+        question_migrations = {
+            "remote_id": "ALTER TABLE questions ADD COLUMN remote_id VARCHAR(64)",
+            "remote_updated_at": "ALTER TABLE questions ADD COLUMN remote_updated_at DATETIME",
+            "is_active": "ALTER TABLE questions ADD COLUMN is_active BOOLEAN DEFAULT 1",
+        }
+        for column, ddl in question_migrations.items():
+            if column not in question_cols:
+                conn.exec_driver_sql(ddl)
 
         plan_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(study_plans)")}
         for col, ddl in [
@@ -72,6 +104,18 @@ def _migrate_schema():
         for column, ddl in attempt_migrations.items():
             if column not in attempt_cols:
                 conn.exec_driver_sql(ddl)
+
+        # SQLAlchemy creates these indexes for new installations; explicit
+        # additive statements also upgrade an existing SQLite file.
+        conn.exec_driver_sql(
+            "CREATE UNIQUE INDEX IF NOT EXISTS users_cloud_user_id_idx "
+            "ON users(cloud_user_id) WHERE cloud_user_id IS NOT NULL")
+        conn.exec_driver_sql(
+            "CREATE UNIQUE INDEX IF NOT EXISTS questions_remote_id_idx "
+            "ON questions(remote_id) WHERE remote_id IS NOT NULL")
+        conn.exec_driver_sql(
+            "CREATE UNIQUE INDEX IF NOT EXISTS exams_remote_id_idx "
+            "ON exams(remote_id) WHERE remote_id IS NOT NULL")
         conn.commit()
 
 

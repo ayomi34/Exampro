@@ -25,9 +25,17 @@ def complete_onboarding(user_id: int, examination, subjects, goal, target):
 
     db = get_session()
     profile_repo = ProfileRepository(db)
-    profile = profile_repo.complete_onboarding(user_id, examination, subjects, goal, target)
+    profile = profile_repo.complete_onboarding(
+        user_id, examination, subjects, goal, target, commit=False)
 
-    UserSubjectRepository(db).set_subjects(user_id, subjects, required_names=MANDATORY_SUBJECTS)
+    UserSubjectRepository(db).set_subjects(
+        user_id, subjects, required_names=MANDATORY_SUBJECTS, commit=False)
+
+    # The profile snapshot is queued before this transaction commits.  It
+    # contains only profile fields and never the local password hash.
+    from app.services.sync_service import queue_profile_progress
+    queue_profile_progress(db, user_id)
+    db.commit()
 
     # Lazy import: study_plan_service reads get_active_subjects() from this
     # module, so importing it at module scope would create a circular import.
@@ -44,9 +52,15 @@ def save_progress(user_id, step=None, examination=None, subjects=None, goal=None
     db = get_session()
     if subjects is not None:
         subjects = normalize_subjects(subjects)
-        UserSubjectRepository(db).set_subjects(user_id, subjects, required_names=MANDATORY_SUBJECTS)
-    return ProfileRepository(db).save_progress(
-        user_id, step=step, examination=examination, subjects=subjects, goal=goal, target=target)
+        UserSubjectRepository(db).set_subjects(
+            user_id, subjects, required_names=MANDATORY_SUBJECTS, commit=False)
+    profile = ProfileRepository(db).save_progress(
+        user_id, step=step, examination=examination, subjects=subjects,
+        goal=goal, target=target, commit=False)
+    from app.services.sync_service import queue_profile_progress
+    queue_profile_progress(db, user_id)
+    db.commit()
+    return profile
 
 
 def get_profile(user_id: int):
@@ -78,11 +92,17 @@ def ensure_mandatory_subjects(user_id: int):
     repo = UserSubjectRepository(db)
     current = repo.get_names(user_id)
     merged = normalize_subjects(current)
-    if set(merged) != set(current):
-        repo.set_subjects(user_id, merged, required_names=MANDATORY_SUBJECTS)
+    changed = set(merged) != set(current)
+    if changed:
+        repo.set_subjects(
+            user_id, merged, required_names=MANDATORY_SUBJECTS, commit=False)
     # keep the denormalized cache on Profile in sync too
     profile_repo = ProfileRepository(db)
     profile = profile_repo.get(user_id)
     if profile and set(profile.subjects or []) != set(merged):
         profile.subjects = merged
+        changed = True
+    if changed:
+        from app.services.sync_service import queue_profile_progress
+        queue_profile_progress(db, user_id)
         db.commit()

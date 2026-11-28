@@ -353,7 +353,8 @@ class PracticeSessionPage(QWidget):
         self.timer.stop()
         if self.session_id:
             practice_service.save_quit_state(
-                self.session_id, self.index, self.answers, self.seconds_elapsed)
+                self.session_id, self.index, self.answers, self.seconds_elapsed,
+                question_ids=[question.id for question in self.questions])
         self.exit_requested.emit()
 
     def _submit_session(self):
@@ -362,12 +363,13 @@ class PracticeSessionPage(QWidget):
         correct = 0
         for q in self.questions:
             selected = self.answers.get(q.id)
-            practice_service.record_answer(self.session_id, q, selected)
             if selected == q.correct_answer:
                 correct += 1
 
-        practice_service.complete_session(self.session_id, total, correct,
-                                           self.seconds_elapsed, self.user_id)
+        practice_service.complete_session(
+            self.session_id, total, correct, self.seconds_elapsed, self.user_id,
+            answers_map=self.answers, questions=self.questions,
+            marked_questions=self.marked)
         self.session_finished.emit(self.session_id)
 
 

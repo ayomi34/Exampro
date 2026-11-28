@@ -11,6 +11,7 @@ class AuthenticationPage(QWidget):
 
     login_success = Signal(object)
     register_success = Signal(object)
+    cloud_credentials_available = Signal(object, str, str, bool)
     forgot_password_requested = Signal()
     back_requested = Signal()
 
@@ -45,10 +46,14 @@ class AuthenticationPage(QWidget):
         self.login_view.forgot_password_requested.connect(
             self.forgot_password_requested.emit)
         self.login_view.login_success.connect(self.login_success.emit)
+        self.login_view.cloud_credentials_available.connect(
+            self.cloud_credentials_available.emit)
         self.login_view.back_requested.connect(self.back_requested.emit)
 
         self.register_view.login_requested.connect(self.show_sign_in)
         self.register_view.register_success.connect(self.register_success.emit)
+        self.register_view.cloud_credentials_available.connect(
+            self.cloud_credentials_available.emit)
         self.register_view.back_requested.connect(self.back_requested.emit)
 
         self.show_sign_in()

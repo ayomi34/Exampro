@@ -1,0 +1,223 @@
+import unittest
+from datetime import datetime, timedelta
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import scoped_session, sessionmaker
+from sqlalchemy.pool import StaticPool
+
+import app.database.db as db_module
+from app.database.db import get_session
+from app.models.models import (
+    Base, Exam, ExamAttempt, Profile, Question, SyncOutbox, User,
+)
+from app.repositories.repo import BookmarkRepository, SessionRepository
+from app.services import exam_service, practice_service
+from app.services.sync_service import (
+    SyncManager,
+    build_profile_payload,
+    queue_event,
+    queue_profile_progress,
+)
+from app.services.supabase_client import SupabaseError
+
+
+class FakeCloud:
+    configured = True
+    session = object()
+    cloud_user_id = "cloud-user-1"
+
+    def __init__(self, question_rows=None, exam_rows=None, fail_rpc=False):
+        self.question_rows = question_rows or []
+        self.exam_rows = exam_rows or []
+        self.fail_rpc = fail_rpc
+        self.rpc_calls = []
+        self.upsert_calls = []
+
+    def get(self, table, **kwargs):
+        if table == "questions":
+            return self.question_rows
+        if table == "mock_exams":
+            return self.exam_rows
+        return []
+
+    def rpc(self, name, payload):
+        self.rpc_calls.append((name, payload))
+        if self.fail_rpc:
+            raise SupabaseError("network down")
+        return {"ok": True}
+
+    def upsert(self, table, rows, **kwargs):
+        self.upsert_calls.append((table, rows, kwargs))
+        return rows
+
+    def delete(self, table, filters):
+        return None
+
+
+class SyncTests(unittest.TestCase):
+    def setUp(self):
+        self.previous_engine = db_module.engine
+        self.previous_factory = db_module.SessionFactory
+        self.previous_session_local = db_module.SessionLocal
+        self.engine = create_engine(
+            "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        self.factory = sessionmaker(bind=self.engine, autoflush=False, expire_on_commit=False)
+        self.session_local = scoped_session(self.factory)
+        db_module.engine = self.engine
+        db_module.SessionFactory = self.factory
+        db_module.SessionLocal = self.session_local
+        Base.metadata.create_all(self.engine)
+
+        db = get_session()
+        self.user = User(
+            full_name="Offline Student", email="offline@example.com",
+            password_hash="$2b$12$local-only-hash",
+        )
+        db.add(self.user)
+        db.flush()
+        db.add(Profile(user_id=self.user.id, onboarding_complete=True,
+                       subjects=["Mathematics"], total_questions=0, total_correct=0))
+        self.questions = [
+            Question(
+                examination="UTME", subject="Mathematics", topic="Algebra",
+                question_text="What is two plus two?", option_a="3", option_b="4",
+                option_c="5", option_d="6", correct_answer="B", explanation="",
+                difficulty="Easy", year=2026,
+            ),
+            Question(
+                examination="UTME", subject="Physics", topic="Motion",
+                question_text="A unit of force is?", option_a="Joule", option_b="Newton",
+                option_c="Watt", option_d="Volt", correct_answer="B", explanation="",
+                difficulty="Easy", year=2026,
+            ),
+        ]
+        db.add_all(self.questions)
+        db.commit()
+        db.refresh(self.user)
+
+    def tearDown(self):
+        self.session_local.remove()
+        self.engine.dispose()
+        db_module.engine = self.previous_engine
+        db_module.SessionFactory = self.previous_factory
+        db_module.SessionLocal = self.previous_session_local
+
+    def test_completed_attempt_and_outbox_share_a_commit_and_never_include_hash(self):
+        db = get_session()
+        attempt = SessionRepository(db).start_exam_attempt(
+            self.user.id, "UTME", ["Mathematics"], 30, 2)
+        submitted = exam_service.submit_attempt(
+            attempt.id, self.user.id, self.questions,
+            {self.questions[0].id: "B"}, time_used_seconds=12)
+        self.assertEqual(submitted.status, "completed")
+
+        events = db.query(SyncOutbox).filter_by(user_id=self.user.id).all()
+        self.assertEqual({event.entity_type for event in events},
+                         {"exam_attempt", "profile_progress"})
+        attempt_event = next(event for event in events if event.entity_type == "exam_attempt")
+        self.assertEqual(len(attempt_event.payload["answers"]), 2)
+        self.assertNotIn("password_hash", str(attempt_event.payload))
+        self.assertNotIn(self.user.password_hash, str(attempt_event.payload))
+
+    def test_completed_practice_and_answers_are_queued_as_one_snapshot(self):
+        db = get_session()
+        session = practice_service.start_session(
+            self.user.id, "UTME", "Mathematics", "Algebra", "Easy", "instant")
+        completed = practice_service.complete_session(
+            session.id, 2, 1, 18, self.user.id,
+            answers_map={self.questions[0].id: "B", self.questions[1].id: "A"},
+            questions=self.questions,
+        )
+        self.assertEqual(completed.status, "completed")
+        event = db.query(SyncOutbox).filter_by(entity_type="practice_session").one()
+        self.assertEqual(len(event.payload["answers"]), 2)
+        self.assertEqual(event.payload["correct_answers"], 1)
+
+    def test_rollback_removes_local_change_and_its_outbox_event_together(self):
+        db = get_session()
+        user_id = self.user.id
+        queue_profile_progress(db, user_id)
+        # The helper itself never commits; a caller can safely roll back the
+        # surrounding local mutation and its event as one unit.
+        db.rollback()
+        self.assertEqual(db.query(SyncOutbox).count(), 0)
+
+    def test_bookmark_toggle_is_queued_transactionally(self):
+        db = get_session()
+        repo = BookmarkRepository(db)
+        self.assertTrue(repo.toggle(self.user.id, self.questions[0].id))
+        event = db.query(SyncOutbox).filter_by(entity_type="bookmark").one()
+        self.assertEqual(event.operation, "upsert")
+        self.assertFalse(repo.toggle(self.user.id, self.questions[0].id))
+        events = db.query(SyncOutbox).filter_by(entity_type="bookmark").all()
+        self.assertEqual(len(events), 2)
+        self.assertEqual({row.operation for row in events}, {"upsert", "delete"})
+
+    def test_pull_updates_questions_and_mock_exam_settings_for_offline_use(self):
+        remote_question = {
+            "id": "question-cloud-1",
+            "legacy_id": None,
+            "examination": "UTME",
+            "subject": "Mathematics",
+            "topic": "Functions",
+            "question_text": "Cloud question",
+            "option_a": "A", "option_b": "B", "option_c": "C", "option_d": "D",
+            "correct_answer": "C", "explanation": "Cloud explanation",
+            "difficulty": "Medium", "year": 2026, "marks": 1,
+            "is_active": True, "deleted_at": None,
+            "updated_at": "2026-11-28T10:00:00Z",
+        }
+        remote_exam = {
+            "id": "exam-cloud-1", "code": "UTME", "name": "Managed UTME",
+            "duration_minutes": 75, "question_count": 25,
+            "negative_marking": True, "negative_mark_ratio": 0.2,
+            "is_active": True, "updated_at": "2026-11-28T10:00:00Z",
+        }
+        manager = SyncManager(
+            self.user.id,
+            FakeCloud([remote_question], [remote_exam]),
+        )
+        result = manager.sync_once()
+        self.assertEqual(result["status"], "synced")
+
+        db = get_session()
+        cloud_q = db.query(Question).filter_by(remote_id="question-cloud-1").one()
+        self.assertEqual(cloud_q.question_text, "Cloud question")
+        exam = db.query(Exam).filter_by(code="UTME").one()
+        self.assertEqual(exam.duration_minutes, 75)
+        self.assertEqual(exam.question_count, 25)
+        self.assertTrue(exam.negative_marking)
+
+    def test_retry_is_delayed_and_the_same_event_is_uploaded_once_after_recovery(self):
+        db = get_session()
+        queue_event(db, self.user.id, "profile_progress", self.user.id,
+                    "upsert", build_profile_payload(db, self.user.id))
+        db.commit()
+        cloud = FakeCloud(fail_rpc=True)
+        manager = SyncManager(self.user.id, cloud)
+        # Profile events use upsert, so make the fake fail through the generic
+        # upload path by changing the event to an attempt event.
+        event = db.query(SyncOutbox).one()
+        event.entity_type = "exam_attempt"
+        event.payload = {"client_attempt_id": "stable-attempt", "answers": []}
+        db.commit()
+        first = manager.sync_once()
+        self.assertEqual(first["status"], "offline")
+        db.expire_all()
+        event = db.query(SyncOutbox).one()
+        self.assertEqual(event.status, "pending")
+        self.assertGreater(event.retry_count, 0)
+        self.assertEqual(len(cloud.rpc_calls), 1)
+
+        cloud.fail_rpc = False
+        event.available_at = datetime.utcnow() - timedelta(seconds=1)
+        db.commit()
+        second = manager.sync_once()
+        self.assertEqual(second["uploaded"], 1)
+        db.expire_all()
+        self.assertEqual(db.query(SyncOutbox).one().status, "completed")
+        self.assertEqual(len(cloud.rpc_calls), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

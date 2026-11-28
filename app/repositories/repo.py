@@ -65,7 +65,7 @@ class ProfileRepository:
         self.db.commit()
 
     def save_progress(self, user_id, step=None, examination=None, subjects=None,
-                       goal=None, target=None):
+                       goal=None, target=None, commit=True):
         """Incrementally persist onboarding answers as the user moves through
         the wizard, so closing the app mid-onboarding doesn't lose progress
         (the account exists and stays not-yet-completed, but their answers
@@ -81,10 +81,12 @@ class ProfileRepository:
             p.study_goal = goal
         if target is not None:
             p.daily_target = target
-        self.db.commit()
+        if commit:
+            self.db.commit()
         return p
 
-    def complete_onboarding(self, user_id: int, examination, subjects, goal, target):
+    def complete_onboarding(self, user_id: int, examination, subjects, goal, target,
+                            commit=True):
         p = self.get(user_id)
         p.examination = examination
         p.subjects = subjects
@@ -92,7 +94,8 @@ class ProfileRepository:
         p.daily_target = target
         p.onboarding_complete = True
         p.onboarding_step = 0
-        self.db.commit()
+        if commit:
+            self.db.commit()
         return p
 
 
@@ -117,7 +120,7 @@ class UserSubjectRepository:
                 .all())
         return [r.subject.name for r in rows]
 
-    def set_subjects(self, user_id, subject_names, required_names=None):
+    def set_subjects(self, user_id, subject_names, required_names=None, commit=True):
         """Replace the user's active-subject set with subject_names,
         marking any name in required_names as is_required=True. Subject
         rows in the global catalogue are looked up (and created if a name
@@ -135,7 +138,8 @@ class UserSubjectRepository:
                 user_id=user_id, subject_id=subj.id,
                 is_required=name in required_names,
             ))
-        self.db.commit()
+        if commit:
+            self.db.commit()
 
 
 class QuestionRepository:
@@ -143,18 +147,19 @@ class QuestionRepository:
         self.db = session
 
     def all_subjects(self):
-        rows = self.db.query(Question.subject).distinct().all()
+        rows = (self.db.query(Question.subject)
+                .filter(Question.is_active.isnot(False)).distinct().all())
         return sorted({r[0] for r in rows})
 
     def all_topics(self, subject=None):
-        q = self.db.query(Question.topic).distinct()
+        q = self.db.query(Question.topic).filter(Question.is_active.isnot(False)).distinct()
         if subject:
             q = q.filter(Question.subject == subject)
         rows = q.all()
         return sorted({r[0] for r in rows if r[0]})
 
     def count(self, examination=None, subject=None):
-        q = self.db.query(Question)
+        q = self.db.query(Question).filter(Question.is_active.isnot(False))
         if examination and examination != "Mixed Practice":
             q = q.filter(Question.examination == examination)
         if subject and subject not in {"All Subjects", "Mixed", "Mixed Subjects"}:
@@ -163,14 +168,14 @@ class QuestionRepository:
 
     def count_for_subjects(self, subjects):
         """Count unique bank rows available for a subject-constrained exam."""
-        q = self.db.query(Question)
+        q = self.db.query(Question).filter(Question.is_active.isnot(False))
         if subjects:
             q = q.filter(Question.subject.in_(subjects))
         return q.count()
 
     def filtered(self, examination=None, subject=None, topic=None,
                  difficulty=None, limit=None, randomize=False):
-        q = self.db.query(Question)
+        q = self.db.query(Question).filter(Question.is_active.isnot(False))
         if examination and examination != "Mixed Practice":
             q = q.filter(Question.examination == examination)
         # "Mixed" is the legacy value stored by older practice sessions when
@@ -219,7 +224,7 @@ class QuestionRepository:
         student's work. Callers can use the returned length as the effective
         question count when the bank is smaller than the requested blueprint.
         """
-        q = self.db.query(Question)
+        q = self.db.query(Question).filter(Question.is_active.isnot(False))
         if subjects:
             q = q.filter(Question.subject.in_(subjects))
         rows = q.all()
@@ -247,7 +252,7 @@ class SessionRepository:
         return s
 
     def record_answer(self, session_id, question: Question, selected_option,
-                       time_spent=0, marked=False):
+                       time_spent=0, marked=False, commit=True):
         is_correct = bool(selected_option) and selected_option == question.correct_answer
         ans = Answer(
             session_id=session_id, question_id=question.id,
@@ -255,10 +260,12 @@ class SessionRepository:
             time_spent_seconds=time_spent, marked_for_review=marked,
         )
         self.db.add(ans)
-        self.db.commit()
+        if commit:
+            self.db.commit()
         return ans
 
-    def complete_practice_session(self, session_id, total, correct, time_spent):
+    def complete_practice_session(self, session_id, total, correct, time_spent,
+                                  commit=True):
         s = self.db.get(PracticeSession, session_id)
         s.total_questions = total
         s.correct_answers = correct
@@ -266,7 +273,8 @@ class SessionRepository:
         s.completed_at = datetime.utcnow()
         s.status = "completed"
         s.resume_state = None
-        self.db.commit()
+        if commit:
+            self.db.commit()
         return s
 
     def save_resume_state(self, session_id, state: dict):
@@ -316,7 +324,8 @@ class SessionRepository:
         self.db.refresh(a)
         return a
 
-    def record_exam_answer(self, attempt_id, question: Question, selected_option, marked=False):
+    def record_exam_answer(self, attempt_id, question: Question, selected_option,
+                           marked=False, commit=True):
         is_correct = bool(selected_option) and selected_option == question.correct_answer
         ans = Answer(
             attempt_id=attempt_id, question_id=question.id,
@@ -324,7 +333,8 @@ class SessionRepository:
             marked_for_review=marked,
         )
         self.db.add(ans)
-        self.db.commit()
+        if commit:
+            self.db.commit()
         return ans
 
     def save_exam_resume_state(self, attempt_id, state: dict):
@@ -353,7 +363,7 @@ class SessionRepository:
 
     def complete_exam_attempt(self, attempt_id, correct, time_used_seconds, breakdown,
                               score=0.0, max_score=0.0, negative_marks=0.0,
-                              scoring_rules=None, timed_out=False):
+                              scoring_rules=None, timed_out=False, commit=True):
         a = self.db.get(ExamAttempt, attempt_id)
         a.correct_answers = correct
         a.time_used_seconds = time_used_seconds
@@ -367,7 +377,8 @@ class SessionRepository:
         a.completed_at = datetime.utcnow()
         a.status = "completed"
         a.resume_state = None
-        self.db.commit()
+        if commit:
+            self.db.commit()
         return a
 
     def mark_attempt_incomplete(self, attempt_id, correct, time_used_seconds, breakdown,
@@ -415,16 +426,25 @@ class BookmarkRepository:
     def __init__(self, session):
         self.db = session
 
-    def toggle(self, user_id, question_id):
+    def toggle(self, user_id, question_id, commit=True):
         existing = (self.db.query(Bookmark)
                     .filter(Bookmark.user_id == user_id, Bookmark.question_id == question_id)
                     .first())
+        from app.services.sync_service import queue_bookmark
         if existing:
+            # Build the delete event before removing the row so its question
+            # reference and stable local key are still available.
+            queue_bookmark(self.db, existing, "delete")
             self.db.delete(existing)
-            self.db.commit()
+            if commit:
+                self.db.commit()
             return False
-        self.db.add(Bookmark(user_id=user_id, question_id=question_id))
-        self.db.commit()
+        bookmark = Bookmark(user_id=user_id, question_id=question_id)
+        self.db.add(bookmark)
+        self.db.flush()
+        queue_bookmark(self.db, bookmark, "upsert")
+        if commit:
+            self.db.commit()
         return True
 
     def is_bookmarked(self, user_id, question_id):
@@ -440,6 +460,8 @@ class BookmarkRepository:
     def remove(self, bookmark_id):
         b = self.db.get(Bookmark, bookmark_id)
         if b:
+            from app.services.sync_service import queue_bookmark
+            queue_bookmark(self.db, b, "delete")
             self.db.delete(b)
             self.db.commit()
 
@@ -497,7 +519,7 @@ class StudyPlanRepository:
         self.db.refresh(entry)
         return entry
 
-    def record_progress(self, entry_id, questions_answered):
+    def record_progress(self, entry_id, questions_answered, commit=True):
         entry = self.entry_by_id(entry_id)
         if not entry:
             return None
@@ -505,7 +527,8 @@ class StudyPlanRepository:
             entry.target_questions, entry.completed_questions + questions_answered)
         if entry.completed_questions >= entry.target_questions and entry.target_questions > 0:
             entry.completed_at = datetime.utcnow()
-        self.db.commit()
+        if commit:
+            self.db.commit()
         return entry
 
     def set_status(self, entry_id, status):
