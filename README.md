@@ -39,9 +39,9 @@ all backed by a local SQLite database.
   profile progress enter a transactional outbox and retry in a non-blocking
   background Qt worker when connectivity returns. Published questions and
   mock-exam settings download into the local bank for offline use.
-- **React admin dashboard** in `admin/` for Supabase-backed user, question,
-  examination, and attempt management, with a safe demo mode before the
-  Supabase project is connected.
+- **React admin dashboard** in `admin/` for live Supabase-backed user,
+  question, examination, and attempt management. Supabase configuration is
+  required; the console never fabricates production records or metrics.
 - **Demo account** pre-populated with realistic progress so the app looks
   complete on first run.
 
