@@ -459,6 +459,21 @@ QSlider::handle:horizontal {{
 #AuthPageBg {{ background-color: {c['bg']}; }}
 #WelcomeLeftPanel {{ background-color: {c['navy']}; }}
 #WelcomeRightPanel {{ background-color: {c['bg']}; }}
+#AuthExamLogosTitle {{
+    color: {c['sidebar_text']};
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}}
+#AuthExamLogoTile {{
+    background-color: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    border-radius: 14px;
+}}
+#AuthExamLogoTile:hover {{
+    background-color: {c['white']};
+    border: 1px solid {c['orange']};
+}}
 #OnboardingRoot {{ background-color: {c['bg']}; }}
 #OnboardingHeader {{ background-color: {c['surface']}; border-bottom: 1px solid {c['border']}; }}
 #OnboardingFooter {{ background-color: {c['surface']}; border-top: 1px solid {c['border']}; }}

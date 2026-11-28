@@ -1,7 +1,10 @@
-from PySide6.QtCore import Qt, Signal, QSize
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel
+import os
 
-from app.config import APP_NAME, APP_SUBTITLE, APP_TAGLINE
+from PySide6.QtCore import Qt, Signal, QSize
+from PySide6.QtGui import QPixmap
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame
+
+from app.config import APP_NAME, APP_SUBTITLE, APP_TAGLINE, ASSETS_DIR
 from app.ui.components.buttons import PrimaryButton, SecondaryButton
 from app.utils.icons import icon as get_icon
 
@@ -70,6 +73,40 @@ class WelcomePage(QWidget):
             row.addWidget(lbl)
             row.addStretch()
             left_layout.addLayout(row)
+
+        logos_title = QLabel("EXAMINATIONS YOU CAN PREPARE FOR")
+        logos_title.setObjectName("AuthExamLogosTitle")
+        left_layout.addSpacing(22)
+        left_layout.addWidget(logos_title)
+
+        logos_row = QHBoxLayout()
+        logos_row.setSpacing(10)
+        for name, filename in [
+            ("WAEC", "waec.png"),
+            ("JAMB", "jamb.png"),
+            ("NECO", "neco.png"),
+        ]:
+            tile = QFrame()
+            tile.setObjectName("AuthExamLogoTile")
+            tile.setAttribute(Qt.WA_StyledBackground, True)
+            tile.setFixedSize(124, 108)
+            tile.setToolTip(name)
+            tile_layout = QVBoxLayout(tile)
+            tile_layout.setContentsMargins(8, 8, 8, 8)
+
+            logo = QLabel()
+            logo.setAlignment(Qt.AlignCenter)
+            logo.setFixedSize(108, 92)
+            pixmap = QPixmap(os.path.join(ASSETS_DIR, "exam_logos", filename))
+            if pixmap.isNull():
+                logo.setText(name)
+            else:
+                logo.setPixmap(pixmap.scaled(
+                    logo.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            tile_layout.addWidget(logo)
+            logos_row.addWidget(tile)
+        logos_row.addStretch()
+        left_layout.addLayout(logos_row)
 
         root.addWidget(left, 1)
 
