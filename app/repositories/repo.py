@@ -6,7 +6,7 @@ makes the persistence approach swappable and keeps business logic testable.
 from datetime import datetime
 import random
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 
 from app.models.models import (
     User, Profile, Question, Answer, PracticeSession, ExamAttempt,
@@ -21,6 +21,19 @@ class UserRepository:
 
     def get_by_email(self, email: str):
         return self.db.query(User).filter(func.lower(User.email) == email.lower()).first()
+
+    def get_by_identifier(self, identifier: str):
+        """Find a user by email or their exact full name.
+
+        The auth UI accepts an email address or username-style identifier;
+        this local app does not have a separate username column, so the
+        registered full name is the username-compatible fallback.
+        """
+        normalized = (identifier or "").strip().lower()
+        return self.db.query(User).filter(
+            or_(func.lower(User.email) == normalized,
+                func.lower(User.full_name) == normalized)
+        ).first()
 
     def get_by_id(self, user_id: int):
         return self.db.get(User, user_id)

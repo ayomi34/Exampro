@@ -43,6 +43,12 @@ class CoreFlowTests(unittest.TestCase):
         db_module.SessionFactory = self.previous_factory
         db_module.SessionLocal = self.previous_session_local
 
+    def test_login_accepts_email_and_username_style_identifier(self):
+        self.assertEqual(
+            auth_service.login(self.user.full_name, "Demo@12345").id,
+            self.user.id,
+        )
+
     def test_demo_seed_summaries_match_answer_rows(self):
         db = get_session()
         for attempt in db.query(ExamAttempt).filter_by(user_id=self.user.id):

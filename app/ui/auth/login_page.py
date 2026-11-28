@@ -1,14 +1,17 @@
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QCheckBox, QFrame,
+    QApplication, QCheckBox, QFrame, QHBoxLayout, QLabel, QLineEdit,
+    QSizePolicy, QVBoxLayout, QWidget,
 )
 
-from app.config import APP_NAME
-from app.services import auth_service
-from app.ui.components.buttons import PrimaryButton, GhostButton
+from app.services import auth_service, settings_service
+from app.ui.auth.auth_controls import AuthTextLink, PasswordField
+from app.ui.components.buttons import PrimaryButton
 
 
 class LoginPage(QWidget):
+    """Sign-in view used inside the shared authentication page."""
+
     login_success = Signal(object)
     register_requested = Signal()
     forgot_password_requested = Signal()
@@ -16,101 +19,133 @@ class LoginPage(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        # self's background must be set via object name, never via a local
-        # widget.setStyleSheet() call — a local stylesheet on an ancestor
-        # with styled descendants (the card, its buttons, its field
-        # labels) shadows the global stylesheet for those descendants.
-        # This is what was previously making the Login button and field
-        # labels render incorrectly. See styles/theme.py's #AuthPageBg /
-        # #Card rules for the safe pattern.
         self.setObjectName("AuthPageBg")
         self.setAttribute(Qt.WA_StyledBackground, True)
+
         outer = QVBoxLayout(self)
+        outer.setContentsMargins(24, 24, 24, 24)
         outer.setAlignment(Qt.AlignCenter)
 
-        card = QFrame()
-        card.setObjectName("Card")   # reuses the app's existing themed card style
-        card.setFixedWidth(420)
-        card_layout = QVBoxLayout(card)
-        card_layout.setContentsMargins(36, 36, 36, 32)
+        self.card = QFrame()
+        self.card.setObjectName("AuthFormCard")
+        self.card.setAttribute(Qt.WA_StyledBackground, True)
+        self.card.setFixedWidth(440)
+        self.card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Maximum)
+        card_layout = QVBoxLayout(self.card)
+        card_layout.setContentsMargins(34, 28, 34, 28)
         card_layout.setSpacing(6)
 
-        back_btn = GhostButton("←  Back", None)
-        back_btn.clicked.connect(self.back_requested.emit)
-        card_layout.addWidget(back_btn, alignment=Qt.AlignLeft)
-
-        title = QLabel("Welcome back")
-        title.setStyleSheet("font-size: 22px; font-weight: 800; color: #172033;")
+        title = QLabel("Sign in to ExamPro")
+        title.setObjectName("AuthFormTitle")
         card_layout.addWidget(title)
-        sub = QLabel(f"Log in to continue practicing on {APP_NAME}")
-        sub.setStyleSheet("color: #667085; font-size: 12.5px;")
+
+        sub = QLabel("Pick up your preparation right where you left off.")
+        sub.setObjectName("AuthFormSubtitle")
+        sub.setWordWrap(True)
         card_layout.addWidget(sub)
         card_layout.addSpacing(14)
 
-        card_layout.addWidget(self._field_label("Email or Username"))
+        card_layout.addWidget(self._field_label("Email Address / Username"))
         self.email_input = QLineEdit()
         self.email_input.setPlaceholderText("you@example.com")
-        self.email_input.setMinimumHeight(42)
+        self.email_input.setMinimumHeight(44)
+        self.email_input.returnPressed.connect(self._handle_login)
         card_layout.addWidget(self.email_input)
 
         card_layout.addSpacing(8)
         card_layout.addWidget(self._field_label("Password"))
-        pw_row = QHBoxLayout()
-        self.password_input = QLineEdit()
-        self.password_input.setEchoMode(QLineEdit.Password)
-        self.password_input.setPlaceholderText("Enter your password")
-        self.password_input.setMinimumHeight(42)
-        pw_row.addWidget(self.password_input)
-        card_layout.addLayout(pw_row)
+        self.password_input = PasswordField("Enter your password")
+        card_layout.addWidget(self.password_input)
 
         self.error_lbl = QLabel("")
-        self.error_lbl.setObjectName("FieldError")
+        self.error_lbl.setObjectName("AuthFormError")
         self.error_lbl.setWordWrap(True)
         self.error_lbl.hide()
         card_layout.addWidget(self.error_lbl)
 
-        opts_row = QHBoxLayout()
+        options_row = QHBoxLayout()
+        options_row.setContentsMargins(0, 3, 0, 0)
         self.remember_check = QCheckBox("Remember me")
-        opts_row.addWidget(self.remember_check)
-        opts_row.addStretch()
-        forgot_btn = GhostButton("Forgot password?")
+        options_row.addWidget(self.remember_check)
+        options_row.addStretch()
+        forgot_btn = AuthTextLink("Forgot password?")
         forgot_btn.clicked.connect(self.forgot_password_requested.emit)
-        opts_row.addWidget(forgot_btn)
-        card_layout.addLayout(opts_row)
+        options_row.addWidget(forgot_btn)
+        card_layout.addLayout(options_row)
 
-        card_layout.addSpacing(10)
-        login_btn = PrimaryButton("Login")
-        login_btn.setMinimumHeight(44)
-        login_btn.clicked.connect(self._handle_login)
-        card_layout.addWidget(login_btn)
-        self.password_input.returnPressed.connect(self._handle_login)
+        card_layout.addSpacing(12)
+        self.login_btn = PrimaryButton("Sign In", "arrow-right")
+        self.login_btn.setMinimumHeight(46)
+        self.login_btn.setAccessibleName("Sign in")
+        self.login_btn.clicked.connect(self._handle_login)
+        card_layout.addWidget(self.login_btn)
 
         card_layout.addSpacing(14)
-        bottom_row = QHBoxLayout()
-        bottom_row.setAlignment(Qt.AlignCenter)
-        bottom_row.addWidget(QLabel("Don't have an account?"))
-        create_btn = GhostButton("Create Account")
-        create_btn.clicked.connect(self.register_requested.emit)
-        bottom_row.addWidget(create_btn)
-        card_layout.addLayout(bottom_row)
+        footer = QHBoxLayout()
+        footer.setAlignment(Qt.AlignCenter)
+        footer.addWidget(QLabel("Don't have an account?"))
+        sign_up_link = AuthTextLink("Sign Up")
+        sign_up_link.clicked.connect(self.register_requested.emit)
+        footer.addWidget(sign_up_link)
+        card_layout.addLayout(footer)
 
-        outer.addWidget(card, alignment=Qt.AlignCenter)
+        outer.addWidget(self.card, alignment=Qt.AlignCenter)
 
-    def _field_label(self, text):
-        lbl = QLabel(text)
-        lbl.setObjectName("FieldLabel")
-        return lbl
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        # Keep the form comfortable on narrow windows without allowing it to
+        # run wider than the desktop card design.
+        self.card.setFixedWidth(max(0, min(440, self.width() - 48)))
+
+    @staticmethod
+    def _field_label(text):
+        label = QLabel(text)
+        label.setObjectName("AuthFieldLabel")
+        return label
+
+    def _set_error(self, message):
+        self.error_lbl.setText(message)
+        self.error_lbl.show()
+
+    def _set_loading(self, loading):
+        self.login_btn.setEnabled(not loading)
+        self.login_btn.setText("Signing in..." if loading else "Sign In")
 
     def clear_fields(self):
         self.email_input.clear()
         self.password_input.clear()
+        self.remember_check.setChecked(False)
+        self.error_lbl.clear()
         self.error_lbl.hide()
+        self._set_loading(False)
 
     def _handle_login(self):
+        email_or_username = self.email_input.text().strip()
+        password = self.password_input.text()
+        self.error_lbl.hide()
+
+        if not email_or_username:
+            self._set_error("Enter your email address or username.")
+            self.email_input.setFocus()
+            return
+        if not password:
+            self._set_error("Enter your password.")
+            self.password_input.setFocus()
+            return
+        if "@" in email_or_username and not auth_service.validate_email(email_or_username):
+            self._set_error("Enter a valid email address.")
+            self.email_input.setFocus()
+            return
+
+        self._set_loading(True)
+        QApplication.processEvents()
         try:
-            user = auth_service.login(self.email_input.text(), self.password_input.text())
+            user = auth_service.login(email_or_username, password)
+            settings_service.update_setting(
+                user.id, "remember_me", self.remember_check.isChecked())
             self.error_lbl.hide()
             self.login_success.emit(user)
-        except auth_service.AuthError as e:
-            self.error_lbl.setText(str(e))
-            self.error_lbl.show()
+        except auth_service.AuthError as error:
+            self._set_error(str(error))
+        finally:
+            self._set_loading(False)

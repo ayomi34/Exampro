@@ -65,7 +65,7 @@ def login(email: str, password: str):
         raise AuthError("Please enter your email and password.")
     db = get_session()
     repo = UserRepository(db)
-    user = repo.get_by_email(email.strip())
+    user = repo.get_by_identifier(email)
     if not user or not verify_password(password, user.password_hash):
         raise AuthError("Incorrect email or password.")
     return user
