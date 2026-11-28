@@ -494,6 +494,44 @@ QPushButton#ExamFilterBtn:checked {{
     padding: 9px 11px;
     font-size: 11.5px;
 }}
+/* The calculator stays light even when the student uses ExamPro's dark
+   theme, so number keys and the display remain familiar and high contrast. */
+#ExamCalculator {{
+    background-color: #FFFFFF;
+    color: #172033;
+    border: 1px solid #E4E7EC;
+    border-radius: 12px;
+}}
+#ExamCalculator QLineEdit {{
+    background-color: #FFFFFF;
+    color: #172033;
+    border: 1px solid #D0D5DD;
+    border-radius: 8px;
+    selection-background-color: #FFEDD5;
+    selection-color: #172033;
+}}
+#ExamCalculator QPushButton {{
+    background-color: #F5F7FA;
+    color: #172033;
+    border: 1px solid #D0D5DD;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-weight: 600;
+}}
+#ExamCalculator QPushButton:hover {{
+    background-color: #FFF7ED;
+    border: 1px solid #F97316;
+    color: #172033;
+}}
+#ExamCalculator QPushButton#PrimaryBtn {{
+    background-color: #F97316;
+    color: #FFFFFF;
+    border: 1px solid #F97316;
+}}
+#ExamCalculator QPushButton#PrimaryBtn:hover {{
+    background-color: #FF8A3D;
+    color: #FFFFFF;
+}}
 #SessionHeaderLabel {{ font-weight: 700; font-size: 13.5px; color: {c['text']}; }}
 
 /* ---------- Auth / onboarding / splash full-screen surfaces ---------- */

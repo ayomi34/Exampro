@@ -44,6 +44,8 @@ class CalculatorDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.setObjectName("ExamCalculator")
+        self.setAttribute(Qt.WA_StyledBackground, True)
         self.setWindowTitle("Exam Calculator")
         self.setModal(False)
         self.setMinimumWidth(300)

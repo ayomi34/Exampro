@@ -86,7 +86,8 @@ student's SQLite database is still stored in their user profile under
 
 To create a downloadable build from GitHub, run the **Build Windows
 executable** workflow manually or push a version tag such as `v1.0.0`. The
-workflow publishes `ExamPro-Windows.zip` as a downloadable artifact.
+workflow publishes an `ExamPro-Windows` artifact. GitHub supplies the outer
+ZIP automatically; extract it once to get `ExamPro.exe`.
 
 ## 🗂 Project structure
 
