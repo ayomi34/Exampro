@@ -1,0 +1,141 @@
+"""Subjects catalogue, study plan, leaderboard, and global search.
+
+Personalization principle: the question bank (Question/Subject tables) is
+global and can contain many more subjects than any one student uses. What
+this module exposes to the UI is filtered down to the student's own
+active-subject profile (see onboarding_service.get_active_subjects) —
+English Language and Mathematics are always included; everything else is
+exactly what the student picked during onboarding.
+"""
+import random
+
+from app.config import SUBJECT_CATEGORIES
+from app.database.db import get_session
+from app.models.models import Question
+from app.repositories.repo import (
+    QuestionRepository, SessionRepository, StudyPlanRepository, ProfileRepository,
+)
+from app.services.onboarding_service import get_active_subjects
+
+
+def subjects_overview(user_id):
+    """Returns {category: [ {name, total_questions, completed, progress_pct} ]}
+    restricted to the student's own active subjects — never the full
+    catalogue of every subject the question bank happens to contain."""
+    db = get_session()
+    qrepo = QuestionRepository(db)
+    srepo = SessionRepository(db)
+
+    active = set(get_active_subjects(user_id))
+
+    completed_by_subject = {}
+    for s in srepo.sessions_for_user(user_id):
+        completed_by_subject[s.subject] = completed_by_subject.get(s.subject, 0) + s.total_questions
+
+    result = {}
+    for category, subjects in SUBJECT_CATEGORIES.items():
+        items = []
+        for subj in subjects:
+            if subj not in active:
+                continue
+            total = qrepo.count(subject=subj)
+            done = completed_by_subject.get(subj, 0)
+            pct = min(100, round((done / total) * 100)) if total else 0
+            items.append({
+                "name": subj, "category": category,
+                "total_questions": total, "completed": done, "progress_pct": pct,
+            })
+        if items:
+            result[category] = items
+    return result
+
+
+# ---------------- Study Plan ----------------
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def get_study_plan(user_id):
+    db = get_session()
+    rows = StudyPlanRepository(db).for_user(user_id)
+    mapping = {r.day_of_week: r.activity for r in rows}
+    return [{"day": d, "activity": mapping.get(d, "Free Study")} for d in WEEKDAYS]
+
+
+def update_study_plan(user_id, mapping: dict):
+    db = get_session()
+    StudyPlanRepository(db).set_plan(user_id, mapping)
+
+
+def today_goal(user_id):
+    db = get_session()
+    profile = ProfileRepository(db).get(user_id)
+    # naive proxy: today's practiced count is derived from weekly progress modulo target
+    done_today = min(profile.daily_target, profile.weekly_progress_questions % (profile.daily_target * 7 or 1)
+                      if profile.weekly_progress_questions else 0)
+    return {"target": profile.daily_target, "done": done_today}
+
+
+# ---------------- Leaderboard (local sample users + current user) ----------------
+_SAMPLE_NAMES = [
+    "Chidinma Eze", "Tunde Bakare", "Fatima Yusuf", "Emeka Obi", "Blessing Ade",
+    "Ibrahim Musa", "Ngozi Umeh", "Kelechi Nwosu", "Amaka Chukwu", "Yusuf Aliyu",
+    "Grace Effiong", "Segun Alabi", "Halima Bello", "Chinedu Okafor", "Peace Daniel",
+]
+
+
+def _sample_leaderboard(seed):
+    rnd = random.Random(seed)
+    rows = []
+    for name in _SAMPLE_NAMES:
+        rows.append({
+            "name": name,
+            "score": rnd.randint(60, 98),
+            "questions": rnd.randint(80, 1600),
+            "streak": rnd.randint(0, 30),
+        })
+    return rows
+
+
+def leaderboard(user_id, user_name, period="weekly"):
+    db = get_session()
+    profile = ProfileRepository(db).get(user_id)
+    seed = {"weekly": 1, "monthly": 2, "all_time": 3}.get(period, 1)
+    rows = _sample_leaderboard(seed)
+
+    accuracy = round((profile.total_correct / profile.total_questions) * 100) if profile.total_questions else 0
+    rows.append({
+        "name": user_name, "score": accuracy,
+        "questions": profile.total_questions, "streak": profile.streak_days,
+        "is_current_user": True,
+    })
+    rows.sort(key=lambda r: r["score"], reverse=True)
+    for i, r in enumerate(rows, start=1):
+        r["rank"] = i
+    return rows
+
+
+# ---------------- Global Search ----------------
+def global_search(user_id, query):
+    query = (query or "").strip()
+    if not query or len(query) < 2:
+        return {"questions": [], "subjects": [], "topics": [], "history": []}
+
+    db = get_session()
+    like = f"%{query}%"
+    questions = (db.query(Question)
+                 .filter(Question.question_text.ilike(like))
+                 .limit(6).all())
+
+    active = get_active_subjects(user_id)
+    matched_subjects = [s for s in QuestionRepository(db).all_subjects() if query.lower() in s.lower()]
+    # the student's own subjects surface first, ahead of the rest of the
+    # (global) catalogue that happens to match the search text
+    subjects = sorted(matched_subjects, key=lambda s: (s not in active, s))
+
+    topics = [t for t in QuestionRepository(db).all_topics() if query.lower() in t.lower()][:8]
+
+    from app.services.stats_service import history_rows
+    history = [h for h in history_rows(user_id)
+               if query.lower() in (h["subject"] or "").lower() or query.lower() in (h["exam"] or "").lower()][:6]
+
+    return {"questions": questions, "subjects": subjects[:8], "topics": topics, "history": history}

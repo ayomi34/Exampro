@@ -1,0 +1,503 @@
+"""Central theme definitions for ExamPro.
+
+Two palettes are provided (light / dark). `build_stylesheet(mode)` renders a
+complete QSS stylesheet string from the palette so every widget in the app
+stays visually consistent and themeable at runtime.
+"""
+
+LIGHT = {
+    "navy": "#0B1F3A",
+    "deep_navy": "#071426",
+    "orange": "#F97316",
+    "orange_light": "#FF8A3D",
+    "white": "#FFFFFF",
+    "bg": "#F5F7FA",
+    "surface": "#FFFFFF",
+    "text": "#172033",
+    "muted": "#667085",
+    "border": "#E4E7EC",
+    "success": "#16A34A",
+    "success_bg": "#ECFDF3",
+    "danger": "#DC2626",
+    "danger_bg": "#FEF3F2",
+    "sidebar_text": "#C9D3E0",
+    "sidebar_hover": "#12294B",
+    "shadow": "rgba(11, 31, 58, 0.08)",
+}
+
+DARK = {
+    "navy": "#0B1F3A",
+    "deep_navy": "#050D18",
+    "orange": "#F97316",
+    "orange_light": "#FF8A3D",
+    "white": "#FFFFFF",
+    "bg": "#071426",
+    "surface": "#0D2038",
+    "text": "#FFFFFF",
+    "muted": "#94A3B8",
+    "border": "#1B2E4A",
+    "success": "#34D399",
+    "success_bg": "#0B2E22",
+    "danger": "#F87171",
+    "danger_bg": "#3A1414",
+    "sidebar_text": "#B7C4D9",
+    "sidebar_hover": "#0A1930",
+    "shadow": "rgba(0, 0, 0, 0.35)",
+}
+
+FONT_FAMILY = "Segoe UI, Inter, 'Helvetica Neue', Arial, sans-serif"
+
+
+def palette(mode: str = "light") -> dict:
+    return DARK if mode == "dark" else LIGHT
+
+
+def build_stylesheet(mode: str = "light") -> str:
+    c = palette(mode)
+    return f"""
+* {{
+    font-family: {FONT_FAMILY};
+    outline: none;
+}}
+
+QWidget {{
+    background-color: transparent;
+    color: {c['text']};
+    font-size: 13px;
+}}
+
+QMainWindow, #AppRoot {{
+    background-color: {c['bg']};
+}}
+
+/* ---------- Scrollbars ---------- */
+QScrollArea {{ border: none; background: transparent; }}
+QScrollBar:vertical {{
+    background: transparent;
+    width: 9px;
+    margin: 2px;
+}}
+QScrollBar::handle:vertical {{
+    background: {c['border']};
+    border-radius: 4px;
+    min-height: 30px;
+}}
+QScrollBar::handle:vertical:hover {{ background: {c['muted']}; }}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0px; }}
+QScrollBar:horizontal {{ height: 0px; background: transparent; }}
+
+/* ---------- Sidebar ---------- */
+#Sidebar {{
+    background-color: {c['navy']};
+    border: none;
+}}
+#SidebarLogoText {{
+    color: {c['white']};
+    font-size: 17px;
+    font-weight: 700;
+}}
+#SidebarLogoSub {{
+    color: {c['sidebar_text']};
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}}
+QPushButton#NavItem {{
+    color: {c['sidebar_text']};
+    background: transparent;
+    border: 1.5px solid transparent;
+    border-radius: 10px;
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 500;
+}}
+QPushButton#NavItem:hover {{
+    background-color: {c['sidebar_hover']};
+    color: {c['white']};
+}}
+QPushButton#NavItem:checked {{
+    background-color: rgba(249, 115, 22, 0.16);
+    color: {c['white']};
+    font-weight: 600;
+    border-left: 3px solid {c['orange']};
+}}
+QPushButton#NavItem:focus {{
+    border: 1.5px solid {c['orange']};
+}}
+#SidebarSection {{
+    color: {c['muted']};
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}}
+QPushButton#LogoutBtn {{
+    color: #FCA5A5;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 600;
+}}
+QPushButton#LogoutBtn:hover {{
+    background-color: rgba(220, 38, 38, 0.18);
+}}
+QPushButton#LogoutBtn:focus {{
+    border: 1.5px solid #FCA5A5;
+}}
+QPushButton#CollapseBtn {{
+    background: {c['sidebar_hover']};
+    border: 1.5px solid transparent;
+    border-radius: 8px;
+    color: {c['white']};
+}}
+QPushButton#CollapseBtn:hover {{ background-color: rgba(249,115,22,0.25); }}
+QPushButton#CollapseBtn:focus {{ border: 1.5px solid {c['orange']}; }}
+
+/* ---------- Header ---------- */
+#TopHeader {{
+    background-color: {c['surface']};
+    border-bottom: 1px solid {c['border']};
+}}
+#HeaderGreeting {{
+    color: {c['text']};
+    font-size: 20px;
+    font-weight: 700;
+}}
+#HeaderSubtitle {{
+    color: {c['muted']};
+    font-size: 12.5px;
+}}
+#SearchBox {{
+    background-color: {c['bg']};
+    border: 1px solid {c['border']};
+    border-radius: 10px;
+    padding: 6px 12px;
+    color: {c['text']};
+}}
+#SearchBox:focus {{ border: 1px solid {c['orange']}; }}
+#IconBtn {{
+    background-color: {c['bg']};
+    border: 1px solid {c['border']};
+    border-radius: 10px;
+}}
+#IconBtn:hover {{ border: 1px solid {c['orange']}; background-color: rgba(249,115,22,0.08); }}
+#NotifBadge {{
+    background-color: {c['orange']};
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    border-radius: 8px;
+}}
+
+/* ---------- Cards / surfaces ---------- */
+.Card, #Card {{
+    background-color: {c['surface']};
+    border: 1px solid {c['border']};
+    border-radius: 14px;
+}}
+#PageTitle {{
+    font-size: 22px;
+    font-weight: 700;
+    color: {c['text']};
+}}
+#PageSubtitle {{
+    font-size: 13px;
+    color: {c['muted']};
+}}
+#SectionTitle {{
+    font-size: 15px;
+    font-weight: 700;
+    color: {c['text']};
+}}
+#MutedLabel {{ color: {c['muted']}; font-size: 12px; }}
+#StatValue {{
+    font-size: 26px;
+    font-weight: 800;
+    color: {c['text']};
+}}
+#StatLabel {{
+    font-size: 12px;
+    color: {c['muted']};
+    font-weight: 600;
+}}
+#TrendUp {{ color: {c['success']}; font-size: 11px; font-weight: 700; }}
+#TrendDown {{ color: {c['danger']}; font-size: 11px; font-weight: 700; }}
+
+/* ---------- Buttons ---------- */
+QPushButton#PrimaryBtn {{
+    background-color: {c['orange']};
+    color: white;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 700;
+    font-size: 13px;
+}}
+QPushButton#PrimaryBtn:hover {{ background-color: {c['orange_light']}; }}
+QPushButton#PrimaryBtn:pressed {{ background-color: #E0630A; }}
+QPushButton#PrimaryBtn:focus {{ border: 2px solid {c['deep_navy'] if mode == 'light' else c['white']}; }}
+QPushButton#PrimaryBtn:disabled {{ background-color: #FCC59B; color: #FFF7F0; }}
+
+QPushButton#SecondaryBtn {{
+    background-color: transparent;
+    color: {c['navy'] if mode == 'light' else c['white']};
+    border: 1.5px solid {c['border']};
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 600;
+    font-size: 13px;
+}}
+QPushButton#SecondaryBtn:hover {{ border: 1.5px solid {c['orange']}; color: {c['orange']}; }}
+QPushButton#SecondaryBtn:pressed {{ background-color: rgba(249,115,22,0.10); border: 1.5px solid {c['orange']}; color: {c['orange']}; }}
+QPushButton#SecondaryBtn:focus {{ border: 1.5px solid {c['orange']}; }}
+QPushButton#SecondaryBtn:disabled {{ color: {c['muted']}; border: 1.5px solid {c['border']}; background-color: transparent; }}
+
+QPushButton#GhostBtn {{
+    background-color: transparent;
+    color: {c['muted']};
+    border: none;
+    padding: 8px 14px;
+    font-weight: 600;
+}}
+QPushButton#GhostBtn:hover {{ color: {c['orange']}; }}
+
+QPushButton#DangerBtn {{
+    background-color: {c['danger_bg']};
+    color: {c['danger']};
+    border: 1px solid {c['danger']};
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 700;
+}}
+QPushButton#DangerBtn:hover {{ background-color: {c['danger']}; color: white; }}
+
+QPushButton#NavyBtn {{
+    background-color: {c['navy']};
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 700;
+}}
+QPushButton#NavyBtn:hover {{ background-color: {c['deep_navy']}; }}
+
+/* ---------- Inputs ---------- */
+QLineEdit, QComboBox, QSpinBox {{
+    background-color: {c['surface']};
+    border: 1.5px solid {c['border']};
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: {c['text']};
+    font-size: 13px;
+    selection-background-color: {c['orange']};
+}}
+QLineEdit:focus, QComboBox:focus {{ border: 1.5px solid {c['orange']}; }}
+QComboBox::drop-down {{ border: none; width: 26px; }}
+QComboBox QAbstractItemView {{
+    background-color: {c['surface']};
+    border: 1px solid {c['border']};
+    selection-background-color: rgba(249,115,22,0.16);
+    selection-color: {c['text']};
+    outline: none;
+    padding: 4px;
+}}
+QLabel#FieldLabel {{ font-size: 12.5px; font-weight: 600; color: {c['text']}; }}
+QLabel#FieldError {{ font-size: 11.5px; color: {c['danger']}; }}
+QCheckBox {{ color: {c['text']}; font-size: 12.5px; }}
+QRadioButton {{ color: {c['text']}; font-size: 13px; }}
+
+/* ---------- Answer options ---------- */
+QPushButton#OptionCard {{
+    background-color: {c['surface']};
+    border: 1.5px solid {c['border']};
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 13.5px;
+    color: {c['text']};
+}}
+QPushButton#OptionCard:hover {{ border: 1.5px solid {c['orange_light']}; background-color: rgba(249,115,22,0.05); }}
+QPushButton#OptionCard[selected="true"] {{
+    border: 2px solid {c['orange']};
+    background-color: rgba(249,115,22,0.10);
+    font-weight: 600;
+}}
+QPushButton#OptionCard[correct="true"] {{
+    border: 2px solid {c['success']};
+    background-color: {c['success_bg']};
+}}
+QPushButton#OptionCard[incorrect="true"] {{
+    border: 2px solid {c['danger']};
+    background-color: {c['danger_bg']};
+}}
+
+QPushButton#ThemeTile {{
+    background-color: {c['surface']};
+    border: 1.5px solid {c['border']};
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: {c['text']};
+}}
+QPushButton#ThemeTile:checked {{
+    border: 2px solid {c['orange']};
+    background-color: rgba(249,115,22,0.08);
+    color: {c['orange']};
+}}
+
+/* ---------- Progress ---------- */
+QProgressBar {{
+    background-color: {c['border']};
+    border: none;
+    border-radius: 6px;
+    height: 10px;
+    text-align: center;
+    color: transparent;
+}}
+QProgressBar::chunk {{
+    background-color: {c['orange']};
+    border-radius: 6px;
+}}
+
+/* ---------- Table ---------- */
+QTableWidget {{
+    background-color: {c['surface']};
+    border: 1px solid {c['border']};
+    border-radius: 12px;
+    gridline-color: {c['border']};
+    selection-background-color: rgba(249,115,22,0.12);
+    selection-color: {c['text']};
+}}
+QHeaderView::section {{
+    background-color: {c['bg']};
+    color: {c['muted']};
+    border: none;
+    border-bottom: 1px solid {c['border']};
+    padding: 10px;
+    font-weight: 700;
+    font-size: 11.5px;
+}}
+QTableWidget::item {{ padding: 8px; border-bottom: 1px solid {c['border']}; }}
+
+/* ---------- Misc ---------- */
+/* ---------- Dropdown / context menus ---------- */
+QMenu {{
+    background-color: {c['surface']};
+    color: {c['text']};
+    border: 1px solid {c['border']};
+    border-radius: 10px;
+    padding: 6px;
+}}
+QMenu::item {{
+    background-color: transparent;
+    color: {c['text']};
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+}}
+QMenu::item:selected {{
+    background-color: rgba(249,115,22,0.12);
+    color: {c['text']};
+}}
+QMenu::item:disabled {{
+    color: {c['muted']};
+}}
+QMenu::separator {{
+    height: 1px;
+    background-color: {c['border']};
+    margin: 6px 4px;
+}}
+
+QToolTip {{
+    background-color: {c['deep_navy']};
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+}}
+QSlider::groove:horizontal {{
+    background: {c['border']};
+    height: 6px;
+    border-radius: 3px;
+}}
+QSlider::handle:horizontal {{
+    background: {c['orange']};
+    width: 16px;
+    margin: -6px 0;
+    border-radius: 8px;
+}}
+#Divider {{ background-color: {c['border']}; max-height: 1px; min-height: 1px; }}
+
+/* ---------- Mock exam / practice full-screen surfaces ---------- */
+/* These pages are built once at startup and never rebuilt, so their
+   panels/text are styled entirely via object name (this stylesheet is
+   reapplied on every theme switch) rather than inline hex, which would
+   otherwise freeze at whichever theme was active when the app started. */
+#ExamBody, #SessionBody {{ background-color: {c['bg']}; }}
+#ExamTopBar, #SessionTopBar {{ background-color: {c['surface']}; border-bottom: 1px solid {c['border']}; }}
+#ExamActionBar, #SessionActionBar {{ background-color: {c['surface']}; border-top: 1px solid {c['border']}; }}
+#ExamNavPanel {{ background-color: {c['surface']}; border-left: 1px solid {c['border']}; }}
+#ExamQuestionText, #SessionQuestionText {{ font-size: 15.5px; font-weight: 600; color: {c['text']}; }}
+#ExamNavTitle {{ font-weight: 800; font-size: 13.5px; color: {c['text']}; }}
+#ExamLegendLabel {{ font-size: 10px; color: {c['muted']}; }}
+#SessionHeaderLabel {{ font-weight: 700; font-size: 13.5px; color: {c['text']}; }}
+
+/* ---------- Auth / onboarding / splash full-screen surfaces ---------- */
+/* Same rationale as above: these are plain QWidget containers whose own
+   background must be set via object name (never via a local
+   widget.setStyleSheet() call). A local setStyleSheet() on a container
+   with styled descendants (buttons, field labels) has been observed to
+   shadow the global stylesheet for those descendants — e.g. a PrimaryBtn
+   or #FieldLabel losing its own #PrimaryBtn/#FieldLabel rule and instead
+   inheriting the ancestor's plain background/border — which is what was
+   causing the invisible auth buttons and boxed-looking field labels.
+   Routing every such background through this global stylesheet (matched
+   by object name only) avoids creating that local stylesheet scope. */
+#AuthPageBg {{ background-color: {c['bg']}; }}
+#WelcomeLeftPanel {{ background-color: {c['navy']}; }}
+#WelcomeRightPanel {{ background-color: {c['bg']}; }}
+#OnboardingRoot {{ background-color: {c['bg']}; }}
+#OnboardingHeader {{ background-color: {c['surface']}; border-bottom: 1px solid {c['border']}; }}
+#OnboardingFooter {{ background-color: {c['surface']}; border-top: 1px solid {c['border']}; }}
+#SplashRoot {{ background-color: {c['navy']}; }}
+#ExplanationBox {{
+    font-size: 12.5px; color: {c['text']};
+    background-color: {c['bg']}; border-radius: 8px; padding: 10px;
+}}
+#Toast {{
+    background-color: {c['deep_navy']};
+    border-radius: 10px;
+    color: white;
+}}
+QPushButton#PillTab {{
+    background-color: {c['surface']};
+    border: 1.5px solid {c['border']};
+    border-radius: 8px;
+    padding: 4px 16px;
+    font-weight: 600;
+    font-size: 12px;
+    color: {c['muted']};
+}}
+QPushButton#PillTab:checked {{
+    border: 1.5px solid {c['orange']};
+    color: {c['orange']};
+    background-color: rgba(249,115,22,0.08);
+}}
+#Badge {{
+    background-color: rgba(249,115,22,0.14);
+    color: {c['orange']};
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 10.5px;
+}}
+#BadgeMuted {{
+    background-color: {c['bg']};
+    color: {c['muted']};
+    border-radius: 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+}}
+"""
