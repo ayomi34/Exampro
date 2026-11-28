@@ -6,8 +6,9 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QScrollArea
 
 from app.config import EXAMINATIONS
+from app.services import exam_service
 from app.ui.components.cards import Card
-from app.ui.components.buttons import PrimaryButton
+from app.ui.components.buttons import PrimaryButton, SecondaryButton
 from app.utils.icons import icon as get_icon
 from app.utils.live_theme import c
 from PySide6.QtCore import QSize
@@ -23,6 +24,7 @@ _BLURBS = {
 
 class MockExamIntroPage(QWidget):
     continue_to_instructions = Signal(str)   # examination code
+    resume_requested = Signal(int)           # saved attempt id
     cancel = Signal()
 
     def __init__(self, parent=None):
@@ -48,6 +50,28 @@ class MockExamIntroPage(QWidget):
         sub = QLabel("Choose an examination to simulate under timed conditions.")
         sub.setObjectName("PageSubtitle")
         layout.addWidget(sub)
+
+        self.resume_attempt_id = None
+        self.resume_card = Card(padding=14)
+        self.resume_card.setObjectName("ExamResumeCard")
+        resume_row = QHBoxLayout()
+        resume_copy = QVBoxLayout()
+        self.resume_title = QLabel("Resume saved examination")
+        self.resume_title.setObjectName("SectionTitle")
+        resume_copy.addWidget(self.resume_title)
+        self.resume_detail = QLabel("")
+        self.resume_detail.setObjectName("MutedLabel")
+        resume_copy.addWidget(self.resume_detail)
+        resume_row.addLayout(resume_copy, 1)
+        resume_btn = PrimaryButton("Resume", "play")
+        resume_btn.clicked.connect(self._resume_saved)
+        resume_row.addWidget(resume_btn)
+        discard_btn = SecondaryButton("Discard")
+        discard_btn.clicked.connect(self._discard_saved)
+        resume_row.addWidget(discard_btn)
+        self.resume_card.layout_().addLayout(resume_row)
+        self.resume_card.hide()
+        layout.addWidget(self.resume_card)
 
         self.cards = {}
         for exam in EXAMINATIONS:
@@ -86,6 +110,30 @@ class MockExamIntroPage(QWidget):
 
     def refresh(self, user_id):
         self.user_id = user_id
+        attempt = exam_service.get_resumable_attempt(user_id)
+        if attempt:
+            self.resume_attempt_id = attempt.id
+            self.resume_title.setText(f"Resume {attempt.examination} examination")
+            state = attempt.resume_state if isinstance(attempt.resume_state, dict) else {}
+            answered = len(state.get("answers", {}))
+            total = len(state.get("question_ids", [])) or attempt.total_questions
+            self.resume_detail.setText(
+                f"{answered} of {total} answered • {state.get('remaining_seconds', 0) // 60} minutes remaining")
+            self.resume_card.show()
+        else:
+            self.resume_attempt_id = None
+            self.resume_card.hide()
+
+    def _resume_saved(self):
+        if self.resume_attempt_id is not None:
+            self.resume_requested.emit(self.resume_attempt_id)
+
+    def _discard_saved(self):
+        if self.resume_attempt_id is None:
+            return
+        exam_service.discard_resume_state(self.resume_attempt_id)
+        self.resume_attempt_id = None
+        self.resume_card.hide()
 
     def _select(self, exam):
         self.selected_exam = exam

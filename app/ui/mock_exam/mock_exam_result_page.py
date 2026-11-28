@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
 
 from app.repositories.repo import SessionRepository
 from app.database.db import get_session
+from app.services import exam_service
 from app.ui.components.cards import Card
 from app.ui.components.charts import ScoreRing, BarChart
 from app.ui.components.buttons import PrimaryButton, SecondaryButton
@@ -56,10 +57,13 @@ class MockExamResultPage(QWidget):
     def _render(self):
         self._clear()
         a = self.attempt
-        pct = round((a.correct_answers / a.total_questions) * 100) if a.total_questions else 0
+        pct = exam_service.score_percentage(
+            a.score or 0.0, a.max_score or 0.0,
+            a.correct_answers or 0, a.total_questions or 0)
+        timed_out = bool(getattr(a, "timed_out", False))
 
         header = QVBoxLayout()
-        badge = QLabel("EXAM COMPLETED")
+        badge = QLabel("TIME EXPIRED — AUTO-SUBMITTED" if timed_out else "EXAM COMPLETED")
         badge.setObjectName("Badge")
         badge.setFixedHeight(24)
         badge.setAlignment(Qt.AlignCenter)
@@ -85,8 +89,14 @@ class MockExamResultPage(QWidget):
 
         stats_grid = QGridLayout()
         stats_grid.setSpacing(16)
+        score = (a.score or 0.0) if a.max_score else (a.correct_answers or 0)
+        max_score = a.max_score if a.max_score else (a.total_questions or 0)
+        score_text = f"{score:g} / {max_score:g}"
+        negative_text = f"-{(a.negative_marks or 0):g} marks" if (a.negative_marks or 0) else "None"
         stats = [
             ("Correct Answers", f"{a.correct_answers} / {a.total_questions}"),
+            ("Score", score_text),
+            ("Negative Marks", negative_text),
             ("Time Used", format_seconds(a.time_used_seconds)),
             ("Accuracy", f"{pct}%"),
             ("Duration Allowed", f"{a.duration_minutes} min"),
@@ -99,7 +109,7 @@ class MockExamResultPage(QWidget):
             l = QLabel(label_text)
             l.setObjectName("MutedLabel")
             stat_card.layout_().addWidget(l)
-            stats_grid.addWidget(stat_card, 0, i)
+            stats_grid.addWidget(stat_card, i // 3, i % 3)
         self.layout_.addLayout(stats_grid)
 
         breakdown_card = Card(padding=22)
@@ -109,14 +119,18 @@ class MockExamResultPage(QWidget):
 
         chart_data = []
         for subj, d in (a.subject_breakdown or {}).items():
-            subj_pct = round((d["correct"] / d["total"]) * 100) if d["total"] else 0
+            subj_pct = exam_service.score_percentage(
+                d.get("score", 0), d.get("max_score", 0),
+                d.get("correct", 0), d.get("total", 0))
             chart_data.append((subj[:10], subj_pct))
         chart = BarChart(chart_data, max_value=100)
         chart.setMinimumHeight(200)
         breakdown_card.layout_().addWidget(chart)
 
         for subj, d in (a.subject_breakdown or {}).items():
-            subj_pct = round((d["correct"] / d["total"]) * 100) if d["total"] else 0
+            subj_pct = exam_service.score_percentage(
+                d.get("score", 0), d.get("max_score", 0),
+                d.get("correct", 0), d.get("total", 0))
             row = QHBoxLayout()
             row.addWidget(QLabel(subj))
             row.addStretch()
@@ -151,18 +165,26 @@ class MockExamResultPage(QWidget):
         if not path:
             return
         a = self.attempt
-        pct = round((a.correct_answers / a.total_questions) * 100) if a.total_questions else 0
+        pct = exam_service.score_percentage(
+            a.score or 0.0, a.max_score or 0.0,
+            a.correct_answers or 0, a.total_questions or 0)
+        score = (a.score or 0.0) if a.max_score else (a.correct_answers or 0)
+        max_score = a.max_score if a.max_score else (a.total_questions or 0)
         lines = [
             f"ExamPro Mock Exam Result — {a.examination}",
-            f"Score: {pct}%",
+            f"Score: {score:g} / {max_score:g} ({pct}%)",
             f"Correct: {a.correct_answers} / {a.total_questions}",
+            f"Negative marks: {(a.negative_marks or 0):g}",
             f"Time Used: {format_seconds(a.time_used_seconds)}",
+            f"Status: {'Time expired — auto-submitted' if a.timed_out else 'Completed'}",
             "",
             "Subject Breakdown:",
         ]
         for subj, d in (a.subject_breakdown or {}).items():
-            subj_pct = round((d["correct"] / d["total"]) * 100) if d["total"] else 0
-            lines.append(f"  {subj}: {subj_pct}% ({d['correct']}/{d['total']})")
+            subj_pct = exam_service.score_percentage(
+                d.get("score", 0), d.get("max_score", 0),
+                d.get("correct", 0), d.get("total", 0))
+            lines.append(f"  {subj}: {subj_pct}% ({d.get('correct', 0)}/{d.get('total', 0)})")
         try:
             with open(path, "w", encoding="utf-8") as f:
                 f.write("\n".join(lines))

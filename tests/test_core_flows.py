@@ -91,6 +91,76 @@ class CoreFlowTests(unittest.TestCase):
         self.assertEqual(resumed["answers"], answers)
         self.assertEqual(resumed["current_index"], 4)
 
+    def test_mock_exam_resume_state_round_trips_exact_questions(self):
+        blueprint, questions = exam_service.build_mock_exam("UTME", self.user.id)
+        attempt = exam_service.start_attempt(
+            self.user.id,
+            "UTME",
+            blueprint["subjects"],
+            blueprint["duration_minutes"],
+            len(questions),
+        )
+        selected = {questions[0].id: "A"}
+        marked = {questions[1].id}
+        exam_service.save_resume_state(
+            attempt.id,
+            index=3,
+            answers=selected,
+            marked=marked,
+            remaining_seconds=321,
+            question_ids=[question.id for question in questions],
+        )
+
+        resumed = exam_service.resume_attempt_data(self.user.id, attempt.id)
+        self.assertIsNotNone(resumed)
+        self.assertEqual(
+            [question.id for question in resumed["questions"]],
+            [question.id for question in questions],
+        )
+        self.assertEqual(resumed["index"], 3)
+        self.assertEqual(resumed["answers"], selected)
+        self.assertEqual(resumed["marked"], marked)
+        self.assertEqual(resumed["remaining_seconds"], 321)
+        self.assertEqual(
+            resumed["elapsed_seconds"],
+            blueprint["duration_minutes"] * 60 - 321,
+        )
+        self.assertEqual(attempt.scoring_rules["negative_marking"], True)
+        self.assertEqual(attempt.timing_rules["auto_submit_on_timeout"], True)
+
+        exam_service.discard_resume_state(attempt.id)
+        self.assertIsNone(exam_service.get_resumable_attempt(self.user.id))
+
+    def test_utme_negative_marking_and_timeout_are_persisted(self):
+        blueprint, questions = exam_service.build_mock_exam("UTME", self.user.id)
+        questions = questions[:3]
+        attempt = exam_service.start_attempt(
+            self.user.id,
+            "UTME",
+            blueprint["subjects"],
+            blueprint["duration_minutes"],
+            len(questions),
+        )
+        wrong_option = next(
+            option for option in "ABCD" if option != questions[1].correct_answer)
+        submitted = exam_service.submit_attempt(
+            attempt.id,
+            self.user.id,
+            questions,
+            {questions[0].id: questions[0].correct_answer,
+             questions[1].id: wrong_option},
+            time_used_seconds=blueprint["duration_minutes"] * 60,
+            marked_questions={questions[2].id},
+            timed_out=True,
+        )
+
+        self.assertEqual(submitted.correct_answers, 1)
+        self.assertEqual(submitted.score, 0.75)
+        self.assertEqual(submitted.max_score, 3.0)
+        self.assertEqual(submitted.negative_marks, 0.25)
+        self.assertTrue(submitted.timed_out)
+        self.assertEqual(submitted.subject_breakdown[questions[1].subject]["wrong"], 1)
+
     def test_mock_exam_is_unique_and_persists_review_marks(self):
         blueprint, questions = exam_service.build_mock_exam("UTME", self.user.id)
         self.assertEqual(len(questions), blueprint["questions"])

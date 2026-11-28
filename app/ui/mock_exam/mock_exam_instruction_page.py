@@ -63,6 +63,11 @@ class MockExamInstructionPage(QWidget):
         self.subjects_list_layout = QVBoxLayout()
         self.subjects_list_layout.setSpacing(4)
         card.layout_().addLayout(self.subjects_list_layout)
+
+        self.rules_label = QLabel("")
+        self.rules_label.setWordWrap(True)
+        self.rules_label.setObjectName("ExamRulesLabel")
+        card.layout_().addWidget(self.rules_label)
         card.layout_().addSpacing(14)
 
         instr_title = QLabel("Examination Instructions")
@@ -137,3 +142,18 @@ class MockExamInstructionPage(QWidget):
             row.addWidget(lbl)
             row.addStretch()
             self.subjects_list_layout.addLayout(row)
+
+        rules = exam_service.get_scoring_rules(examination)
+        timing = exam_service.get_timing_rules(examination)
+        if rules["negative_marking"]:
+            ratio = rules["negative_mark_ratio"]
+            scoring_text = (
+                f"Scoring: +1 mark for a correct answer and -{ratio:g} mark "
+                "for each wrong answer. Unanswered questions are not penalized.")
+        else:
+            scoring_text = "Scoring: +1 mark for a correct answer. Wrong and unanswered answers receive 0 marks."
+        timeout_text = (
+            "Time expires: the examination is submitted automatically; unanswered questions receive 0 marks."
+            if timing["auto_submit_on_timeout"] else
+            "Time expires: the examination will stop and keep your saved progress.")
+        self.rules_label.setText(f"{scoring_text}\n{timeout_text}")

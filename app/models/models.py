@@ -2,7 +2,7 @@
 from datetime import datetime
 
 from sqlalchemy import (
-    Boolean, Column, DateTime, ForeignKey, Integer, String, Text, JSON
+    Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text, JSON
 )
 from sqlalchemy.orm import declarative_base, relationship
 
@@ -167,7 +167,14 @@ class ExamAttempt(Base):
     started_at = Column(DateTime, default=datetime.utcnow)
     completed_at = Column(DateTime, nullable=True)
     status = Column(String(20), default="completed")
-    subject_breakdown = Column(JSON, default=dict)   # {subject: {"correct":n,"total":n}}
+    subject_breakdown = Column(JSON, default=dict)   # per-subject correct/score totals
+    resume_state = Column(JSON, nullable=True)   # {index, answers, marked, elapsed_seconds, remaining_seconds, question_ids}
+    score = Column(Float, default=0.0)
+    max_score = Column(Float, default=0.0)
+    negative_marks = Column(Float, default=0.0)
+    scoring_rules = Column(JSON, default=dict)
+    timing_rules = Column(JSON, default=dict)
+    timed_out = Column(Boolean, default=False)
 
     user = relationship("User", back_populates="attempts")
     answers = relationship("Answer", backref="attempt")

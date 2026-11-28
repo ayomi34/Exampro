@@ -449,12 +449,51 @@ QSlider::handle:horizontal {{
    reapplied on every theme switch) rather than inline hex, which would
    otherwise freeze at whichever theme was active when the app started. */
 #ExamBody, #SessionBody {{ background-color: {c['bg']}; }}
-#ExamTopBar, #SessionTopBar {{ background-color: {c['surface']}; border-bottom: 1px solid {c['border']}; }}
+#ExamTopBar {{ background-color: {c['navy']}; border: none; }}
+#SessionTopBar {{ background-color: {c['surface']}; border-bottom: 1px solid {c['border']}; }}
 #ExamActionBar, #SessionActionBar {{ background-color: {c['surface']}; border-top: 1px solid {c['border']}; }}
 #ExamNavPanel {{ background-color: {c['surface']}; border-left: 1px solid {c['border']}; }}
 #ExamQuestionText, #SessionQuestionText {{ font-size: 15.5px; font-weight: 600; color: {c['text']}; }}
 #ExamNavTitle {{ font-weight: 800; font-size: 13.5px; color: {c['text']}; }}
+QPushButton#ExamToolBtn {{
+    background-color: rgba(255,255,255,0.10);
+    color: {c['white']};
+    border: 1px solid rgba(255,255,255,0.24);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+}}
+QPushButton#ExamToolBtn:hover {{ background-color: rgba(249,115,22,0.28); }}
+QPushButton#ExamFilterBtn {{
+    background-color: {c['bg']};
+    color: {c['muted']};
+    border: 1px solid {c['border']};
+    border-radius: 7px;
+    padding: 5px 6px;
+    font-size: 10px;
+    font-weight: 700;
+}}
+QPushButton#ExamFilterBtn:hover {{ border: 1px solid {c['orange']}; color: {c['orange']}; }}
+QPushButton#ExamFilterBtn:checked {{
+    background-color: rgba(249,115,22,0.12);
+    border: 1.5px solid {c['orange']};
+    color: {c['orange']};
+}}
+#ExamResumeCard {{
+    background-color: {c['surface']};
+    border: 1px solid {c['orange']};
+    border-radius: 14px;
+}}
 #ExamLegendLabel {{ font-size: 10px; color: {c['muted']}; }}
+#ExamRulesLabel {{
+    background-color: rgba(249,115,22,0.08);
+    border: 1px solid rgba(249,115,22,0.22);
+    border-radius: 8px;
+    color: {c['text']};
+    padding: 9px 11px;
+    font-size: 11.5px;
+}}
 #SessionHeaderLabel {{ font-weight: 700; font-size: 13.5px; color: {c['text']}; }}
 
 /* ---------- Auth / onboarding / splash full-screen surfaces ---------- */
