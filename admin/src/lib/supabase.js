@@ -3,16 +3,20 @@ import { createClient } from "@supabase/supabase-js";
 const url = import.meta.env.VITE_SUPABASE_URL;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-export const supabaseConfigured = Boolean(url && anonKey);
+export const supabaseConfigured = Boolean(
+  url && anonKey && !url.includes("your-project") && !anonKey.includes("your-anon")
+);
 export const supabase = supabaseConfigured ? createClient(url, anonKey) : null;
 
 export async function getCurrentSession() {
-  if (!supabase) return { session: null, error: null };
+  if (!supabase) return { data: { session: null }, error: null };
   return supabase.auth.getSession();
 }
 
 export async function signIn(email, password) {
-  if (!supabase) return { data: { session: null }, error: null };
+  if (!supabase) {
+    return { data: { session: null }, error: new Error("Supabase is not configured.") };
+  }
   return supabase.auth.signInWithPassword({ email, password });
 }
 
@@ -20,41 +24,109 @@ export async function signOut() {
   if (supabase) await supabase.auth.signOut();
 }
 
-async function readTable(table, options = {}) {
-  if (!supabase) return { data: null, error: null };
-  let query = supabase.from(table).select(options.select || "*");
-  if (options.orderBy) query = query.order(options.orderBy, { ascending: false });
-  if (options.limit) query = query.limit(options.limit);
-  return query;
+async function readAllTable(table, options = {}) {
+  if (!supabase) return { data: [], error: new Error("Supabase is not configured.") };
+
+  const pageSize = 1000;
+  const rows = [];
+  for (let offset = 0; ; offset += pageSize) {
+    let query = supabase.from(table).select(options.select || "*");
+    if (options.orderBy) query = query.order(options.orderBy, { ascending: false });
+    if (options.secondaryOrderBy) query = query.order(options.secondaryOrderBy, { ascending: false });
+    const { data, error } = await query.range(offset, offset + pageSize - 1);
+    if (error) return { data: null, error };
+    rows.push(...(data || []));
+    if (!data || data.length < pageSize) return { data: rows, error: null };
+  }
+}
+
+function requireSupabase() {
+  if (!supabase) throw new Error("Supabase is not configured for this deployment.");
+  return supabase;
+}
+
+async function currentUserId() {
+  const client = requireSupabase();
+  const { data, error } = await client.auth.getUser();
+  if (error) throw error;
+  return data.user?.id || null;
 }
 
 export async function fetchRemoteDashboard() {
-  if (!supabase) return null;
-  const [profiles, questions, exams, attempts] = await Promise.all([
-    readTable("profiles", { select: "id,email,full_name,role,status,examination,created_at", orderBy: "created_at", limit: 100 }),
-    readTable("questions", { select: "id,examination,subject,topic,question_text,correct_answer,difficulty,marks,is_active,updated_at", orderBy: "updated_at", limit: 100 }),
-    readTable("mock_exams", { select: "id,code,name,duration_minutes,question_count,negative_marking,negative_mark_ratio,is_active,updated_at", orderBy: "updated_at", limit: 50 }),
-    readTable("exam_attempts", { select: "id,user_id,examination,total_questions,correct_answers,score,max_score,status,timed_out,submitted_at,created_at", orderBy: "created_at", limit: 100 }),
+  const client = requireSupabase();
+  const [{ data: authData, error: authError }, profiles, questions, exams, attempts] = await Promise.all([
+    client.auth.getUser(),
+    readAllTable("profiles", {
+      select: "id,email,full_name,role,status,examination,created_at",
+      orderBy: "created_at",
+      secondaryOrderBy: "id",
+    }),
+    readAllTable("questions", {
+      select: "id,legacy_id,examination,subject,topic,question_text,option_a,option_b,option_c,option_d,correct_answer,explanation,difficulty,year,marks,is_active,updated_at,deleted_at",
+      orderBy: "updated_at",
+      secondaryOrderBy: "id",
+    }),
+    readAllTable("mock_exams", {
+      select: "id,code,name,duration_minutes,question_count,negative_marking,negative_mark_ratio,is_active,updated_at",
+      orderBy: "updated_at",
+      secondaryOrderBy: "id",
+    }),
+    readAllTable("exam_attempts", {
+      select: "id,user_id,examination,total_questions,correct_answers,score,max_score,status,timed_out,started_at,submitted_at,created_at",
+      orderBy: "created_at",
+      secondaryOrderBy: "id",
+    }),
   ]);
 
-  const firstError = [profiles, questions, exams, attempts].find((result) => result?.error)?.error;
+  const firstError = [
+    authError,
+    profiles.error,
+    questions.error,
+    exams.error,
+    attempts.error,
+  ].find(Boolean);
   if (firstError) throw firstError;
+
+  const currentProfile = (profiles.data || []).find((profile) => profile.id === authData.user?.id);
+  if (!currentProfile || !["admin", "editor"].includes(currentProfile.role) || currentProfile.status !== "active") {
+    throw new Error("This Auth account is not an active admin or editor.");
+  }
+
+  const namesById = new Map((profiles.data || []).map((profile) => [
+    profile.id,
+    profile.full_name?.trim() || profile.email || "Unknown student",
+  ]));
   return {
     users: profiles.data || [],
     questions: questions.data || [],
     exams: exams.data || [],
-    attempts: attempts.data || [],
+    attempts: (attempts.data || []).map((attempt) => ({
+      ...attempt,
+      user_name: namesById.get(attempt.user_id) || "Unknown student",
+    })),
+    currentProfile,
   };
 }
 
 export async function insertRemoteQuestion(question) {
-  if (!supabase) return { data: { ...question, id: `local-${Date.now()}` }, error: null };
-  return supabase.from("questions").insert(question).select().single();
+  const client = requireSupabase();
+  const userId = await currentUserId();
+  return client.from("questions").insert({ ...question, created_by: userId }).select().single();
 }
 
 export async function updateRemoteQuestion(id, changes) {
-  if (!supabase) return { data: { id, ...changes }, error: null };
-  return supabase.from("questions").update(changes).eq("id", id).select().single();
+  const client = requireSupabase();
+  return client.from("questions").update(changes).eq("id", id).select().single();
+}
+
+export async function insertRemoteExam(exam) {
+  const client = requireSupabase();
+  return client.from("mock_exams").insert(exam).select().single();
+}
+
+export async function updateRemoteExam(id, changes) {
+  const client = requireSupabase();
+  return client.from("mock_exams").update(changes).eq("id", id).select().single();
 }
 
 export function subscribeToRemoteChanges(onChange) {
@@ -63,6 +135,8 @@ export function subscribeToRemoteChanges(onChange) {
     .channel("admin-dashboard-changes")
     .on("postgres_changes", { event: "*", schema: "public", table: "questions" }, onChange)
     .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, onChange)
+    .on("postgres_changes", { event: "*", schema: "public", table: "mock_exams" }, onChange)
+    .on("postgres_changes", { event: "*", schema: "public", table: "exam_attempts" }, onChange)
     .subscribe();
   return () => supabase.removeChannel(channel);
 }

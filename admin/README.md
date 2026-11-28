@@ -12,7 +12,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Without Supabase environment variables, the dashboard opens in a safe demo mode so the UI can be reviewed without credentials. With the variables configured, it signs administrators in through Supabase Auth and reads the protected tables.
+Supabase configuration is required. Without the environment variables, the dashboard shows a configuration screen and never fabricates records or metrics. With the variables configured, it signs administrators in through Supabase Auth and reads the protected tables.
 
 ## Supabase setup
 
@@ -35,8 +35,8 @@ Never put a Supabase service-role key in this React application. Privileged oper
 - Overview metrics, activity chart, exam health, and admin checklist
 - Student directory with search and status filters
 - Question bank with search, filters, and create/edit form
-- Mock-exam configuration summary
-- Exam-attempt monitoring
-- Supabase connection and security setup guidance
+- Mock-exam configuration management synchronized with the desktop app
+- Exam-attempt monitoring with profile-name relationships
+- Supabase connection and security status
 
 The desktop sync service consumes the same Supabase schema. Local SQLite remains the offline source for the student app, while the admin console is the shared online source for published content and configuration.
