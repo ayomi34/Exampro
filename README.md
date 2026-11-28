@@ -69,6 +69,25 @@ attempts, bookmarks, a streak, and unlocked achievements, so the dashboard
 and analytics look complete immediately. You can also register your own
 brand-new account to see the full first-time onboarding experience.
 
+## 📦 Windows executable
+
+A Windows build is defined in `packaging/ExamPro.spec` and is produced by
+GitHub Actions on a Windows runner. To build it locally on Windows:
+
+```powershell
+python -m pip install -r requirements.txt pyinstaller
+pyinstaller packaging/ExamPro.spec --clean --noconfirm
+```
+
+The executable is created at `dist/ExamPro.exe`. The packaged application
+includes the question bank, branding assets, and QtAwesome fonts; each
+student's SQLite database is still stored in their user profile under
+`~/.exampro`, so upgrading the executable does not replace their data.
+
+To create a downloadable build from GitHub, run the **Build Windows
+executable** workflow manually or push a version tag such as `v1.0.0`. The
+workflow publishes `ExamPro-Windows.zip` as a downloadable artifact.
+
 ## 🗂 Project structure
 
 ```

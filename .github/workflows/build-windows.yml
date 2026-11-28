@@ -1,0 +1,52 @@
+name: Build Windows executable
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "arena/**"
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Package ExamPro for Windows
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip; pip install -r requirements.txt "pyinstaller>=6.0"
+
+      - name: Build executable
+        run: pyinstaller packaging/ExamPro.spec --clean --noconfirm
+
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist/ExamPro.exe")) {
+            throw "PyInstaller did not produce dist/ExamPro.exe"
+          }
+
+      - name: Create distributable archive
+        shell: pwsh
+        run: Compress-Archive -Path "dist/ExamPro.exe" -DestinationPath "ExamPro-Windows.zip"
+
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExamPro-Windows
+          path: ExamPro-Windows.zip
+          if-no-files-found: error
+          retention-days: 30
