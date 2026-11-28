@@ -89,12 +89,19 @@ EXAMPRO_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 EXAMPRO_SUPABASE_ANON_KEY=your-public-anon-key
 ```
 
-Run both migrations in order:
+Run both migrations in order. The lines below are **local file paths, not SQL**:
 
 ```text
 supabase/migrations/001_admin_foundation.sql
 supabase/migrations/002_desktop_sync.sql
 ```
+
+In the Supabase dashboard, open **SQL Editor → New query**, open the first
+file from this repository, copy its entire contents into the editor, and run
+it. Then create a second query, paste the entire contents of the second file,
+and run it. Do not paste the path itself (`supabase/migrations/...`) into the
+SQL editor. Alternatively, from a terminal with the Supabase CLI linked to
+your project, run `supabase db push` from the repository root.
 
 Create/promote the admin user described in `admin/README.md`, then let
 students register/sign in with the same email and password in the desktop

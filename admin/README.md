@@ -17,10 +17,13 @@ Without Supabase environment variables, the dashboard opens in a safe demo mode 
 ## Supabase setup
 
 1. Create a Supabase project.
-2. Run `supabase/migrations/001_admin_foundation.sql`.
-3. Run `supabase/migrations/002_desktop_sync.sql` to add idempotent desktop
-   attempt/answer ingestion, practice history, bookmarks, study progress,
-   and profile progress storage.
+2. In Supabase **SQL Editor**, open the local file
+   `supabase/migrations/001_admin_foundation.sql`, copy its entire contents,
+   paste them into a new query, and run it. The file path is not SQL.
+3. Repeat with `supabase/migrations/002_desktop_sync.sql` to add idempotent
+   desktop attempt/answer ingestion, practice history, bookmarks, study
+   progress, and profile progress storage. Alternatively, from the repository
+   root with the Supabase CLI linked to the project, run `supabase db push`.
 4. Create an administrator in Supabase Auth.
 5. Promote that user's row in `public.profiles` to `role = 'admin'`.
 6. Add the project URL and anon key to `admin/.env.local`.
