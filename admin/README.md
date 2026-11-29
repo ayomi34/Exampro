@@ -39,9 +39,13 @@ Never put a Supabase service-role key in this React application. Privileged oper
 
 - Overview metrics, activity chart, exam health, and admin checklist
 - Student directory with search and status filters
-- Question bank with search, filters, and create/edit form
+- Question bank with search, filters, create/edit form, and CSV/JSON bulk import
 - Mock-exam configuration management synchronized with the desktop app
 - Exam-attempt monitoring with profile-name relationships
 - Supabase connection and security status
+
+### Bulk question import
+
+Open **Question bank** and choose **CSV template** to download a ready-to-fill file, or choose **Import questions** to upload a CSV or JSON file. Required fields are `examination`, `subject`, `question_text`, `option_a`, `option_b`, `option_c`, `option_d`, and `correct_answer`. Optional fields are `legacy_id`, `topic`, `explanation`, `difficulty`, `year`, `marks`, and `is_active`. The importer validates every row before writing, accepts common aliases such as `question`, `option_1`, and `correct`, and inserts the validated batch using the signed-in admin/editor account. Existing rows are not overwritten; a duplicate `legacy_id` is reported as an import error.
 
 The desktop sync service consumes the same Supabase schema. Local SQLite remains the offline source for the student app, while the admin console is the shared online source for published content and configuration.
