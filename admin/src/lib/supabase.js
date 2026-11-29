@@ -74,8 +74,8 @@ export async function fetchRemoteDashboard() {
       secondaryOrderBy: "id",
     }),
     readAllTable("exam_attempts", {
-      select: "id,user_id,examination,total_questions,correct_answers,score,max_score,status,timed_out,started_at,submitted_at,created_at",
-      orderBy: "created_at",
+      select: "id,user_id,examination,total_questions,answered_questions,current_question_index,progress_percent,duration_minutes,time_used_seconds,remaining_seconds,correct_answers,score,max_score,status,timed_out,started_at,submitted_at,created_at,updated_at",
+      orderBy: "updated_at",
       secondaryOrderBy: "id",
     }),
   ]);

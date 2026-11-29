@@ -312,7 +312,8 @@ class SessionRepository:
 
     # ---- exam attempts -------------------------------------------------
     def start_exam_attempt(self, user_id, examination, subjects, duration_minutes,
-                            total_questions, scoring_rules=None, timing_rules=None) -> ExamAttempt:
+                            total_questions, scoring_rules=None, timing_rules=None,
+                            commit=True) -> ExamAttempt:
         a = ExamAttempt(
             user_id=user_id, examination=examination, subjects=subjects,
             duration_minutes=duration_minutes, total_questions=total_questions,
@@ -320,8 +321,11 @@ class SessionRepository:
             status="in_progress",
         )
         self.db.add(a)
-        self.db.commit()
-        self.db.refresh(a)
+        if commit:
+            self.db.commit()
+            self.db.refresh(a)
+        else:
+            self.db.flush()
         return a
 
     def record_exam_answer(self, attempt_id, question: Question, selected_option,
@@ -337,12 +341,15 @@ class SessionRepository:
             self.db.commit()
         return ans
 
-    def save_exam_resume_state(self, attempt_id, state: dict):
+    def save_exam_resume_state(self, attempt_id, state: dict, commit=True):
         attempt = self.db.get(ExamAttempt, attempt_id)
         if not attempt or attempt.status != "in_progress":
             return None
         attempt.resume_state = state
-        self.db.commit()
+        if commit:
+            self.db.commit()
+        else:
+            self.db.flush()
         return attempt
 
     def resumable_exam_for_user(self, user_id):
@@ -353,12 +360,20 @@ class SessionRepository:
                 .order_by(ExamAttempt.started_at.desc())
                 .first())
 
-    def discard_exam_resume(self, attempt_id):
+    def discard_exam_resume(self, attempt_id, commit=True):
         attempt = self.db.get(ExamAttempt, attempt_id)
         if attempt:
+            if isinstance(attempt.resume_state, dict):
+                attempt.time_used_seconds = max(
+                    int(attempt.time_used_seconds or 0),
+                    int(attempt.resume_state.get("elapsed_seconds", 0) or 0),
+                )
             attempt.resume_state = None
             attempt.status = "abandoned"
-            self.db.commit()
+            if commit:
+                self.db.commit()
+            else:
+                self.db.flush()
         return attempt
 
     def complete_exam_attempt(self, attempt_id, correct, time_used_seconds, breakdown,
@@ -383,7 +398,7 @@ class SessionRepository:
 
     def mark_attempt_incomplete(self, attempt_id, correct, time_used_seconds, breakdown,
                                 score=0.0, max_score=0.0, negative_marks=0.0,
-                                scoring_rules=None):
+                                scoring_rules=None, commit=True):
         """Distinct from complete_exam_attempt: the student quit before
         finishing, so this is recorded as an incomplete attempt (not a
         finished result) — completed_at stays unset."""
@@ -398,7 +413,10 @@ class SessionRepository:
             a.scoring_rules = scoring_rules
         a.status = "incomplete"
         a.resume_state = None
-        self.db.commit()
+        if commit:
+            self.db.commit()
+        else:
+            self.db.flush()
         return a
 
     def attempts_for_user(self, user_id, limit=None):

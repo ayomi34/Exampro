@@ -10,8 +10,8 @@ with stable client keys.
 The first cloud contract is intentionally small and reliable:
 
 * published questions and mock-exam configuration pull down to SQLite;
-* completed mock attempts, practice sessions, bookmarks, and profile
-  progress upload through idempotent RPC/REST operations;
+* mock attempts (including live in-progress snapshots), practice sessions,
+  bookmarks, and profile progress upload through idempotent RPC/REST operations;
 * Auth links a local user to a Supabase Auth UUID, never to a password hash.
 """
 from __future__ import annotations
@@ -154,6 +154,12 @@ def _question_ref(question: Optional[Question]) -> dict[str, Any]:
     }
 
 
+def _attempt_client_key(attempt: ExamAttempt) -> str:
+    """Keep one cloud row for an attempt from start through completion."""
+    started = iso_datetime(attempt.started_at) or "unknown"
+    return _client_key("attempt", attempt.user_id, f"{attempt.id}:{started}")
+
+
 def build_exam_attempt_payload(session, attempt: ExamAttempt) -> dict[str, Any]:
     answers = (session.query(Answer)
                .filter(Answer.attempt_id == attempt.id)
@@ -169,16 +175,43 @@ def build_exam_attempt_payload(session, attempt: ExamAttempt) -> dict[str, Any]:
         }
         row.update(_question_ref(answer.question))
         payload_answers.append(row)
+
+    total_questions = int(attempt.total_questions or 0)
+    resume_state = attempt.resume_state if isinstance(attempt.resume_state, dict) else {}
+    resume_answers = resume_state.get("answers") or {}
+    answered_questions = (
+        sum(bool(answer.selected_option) for answer in answers)
+        if answers else sum(bool(value) for value in resume_answers.values())
+    )
+    duration_seconds = max(0, int(attempt.duration_minutes or 0) * 60)
+    remaining_seconds = 0
+    time_used_seconds = int(attempt.time_used_seconds or 0)
+    if attempt.status == "in_progress":
+        remaining_seconds = int(resume_state.get("remaining_seconds", duration_seconds) or 0)
+        remaining_seconds = min(duration_seconds, max(0, remaining_seconds))
+        time_used_seconds = max(
+            time_used_seconds,
+            int(resume_state.get("elapsed_seconds", duration_seconds - remaining_seconds) or 0),
+        )
+    progress_percent = 100.0 if attempt.status == "completed" else (
+        round((answered_questions / total_questions) * 100, 2)
+        if total_questions else 0.0
+    )
+
     return _json_value({
         "local_user_id": attempt.user_id,
         "local_attempt_id": attempt.id,
-        "client_attempt_id": _client_key("attempt", attempt.user_id, attempt.id),
+        "client_attempt_id": _attempt_client_key(attempt),
         "examination": attempt.examination,
         "subjects": attempt.subjects or [],
-        "total_questions": int(attempt.total_questions or 0),
+        "total_questions": total_questions,
+        "answered_questions": answered_questions,
+        "current_question_index": int(resume_state.get("index", 0) or 0),
+        "progress_percent": progress_percent,
         "correct_answers": int(attempt.correct_answers or 0),
         "duration_minutes": int(attempt.duration_minutes or 0),
-        "time_used_seconds": int(attempt.time_used_seconds or 0),
+        "time_used_seconds": time_used_seconds,
+        "remaining_seconds": remaining_seconds,
         "score": float(attempt.score or 0),
         "max_score": float(attempt.max_score or 0),
         "negative_marks": float(attempt.negative_marks or 0),
@@ -198,10 +231,9 @@ def queue_exam_attempt(session, attempt: ExamAttempt) -> SyncOutbox:
         session, attempt.user_id, EVENT_ATTEMPT, attempt.id, _OPERATION_UPSERT,
         build_exam_attempt_payload(session, attempt),
     )
-    # The outbox UUID is durable across retries and cannot be reused if a
-    # local SQLite integer ID is ever recycled after a user deletes history.
+    # Keep the client key stable so a started attempt is updated instead of
+    # duplicated when the student later resumes or completes it.
     payload = dict(event.payload or {})
-    payload["client_attempt_id"] = f"exampro:event:{event.event_id}"
     payload["event_id"] = event.event_id
     event.payload = payload
     return event

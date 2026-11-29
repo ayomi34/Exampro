@@ -131,7 +131,7 @@ class MockExamIntroPage(QWidget):
     def _discard_saved(self):
         if self.resume_attempt_id is None:
             return
-        exam_service.discard_resume_state(self.resume_attempt_id)
+        exam_service.discard_resume_state(self.resume_attempt_id, self.user_id)
         self.resume_attempt_id = None
         self.resume_card.hide()
 
