@@ -92,12 +92,13 @@ EXAMPRO_SUPABASE_ANON_KEY=your-public-anon-key
 # or EXAMPRO_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key
 ```
 
-Run all three migrations in order. The lines below are **local file paths, not SQL**:
+Run all four migrations in order. The lines below are **local file paths, not SQL**:
 
 ```text
 supabase/migrations/001_admin_foundation.sql
 supabase/migrations/002_desktop_sync.sql
 supabase/migrations/003_live_exam_progress.sql
+supabase/migrations/004_admin_notifications.sql
 ```
 
 In the Supabase dashboard, open **SQL Editor → New query**, open each file
@@ -119,11 +120,13 @@ Sync behavior:
    or profile change is written to local SQLite and its `sync_outbox` event.
 2. In-progress mock-exam snapshots include answered count and timer progress,
    so the admin console can show active students before submission.
-3. The UI stays responsive while `SyncWorker` pulls published questions and
-   mock-exam configuration and uploads pending events.
+3. The UI stays responsive while `SyncWorker` pulls published questions,
+   mock-exam configuration, and admin notifications while uploading pending events.
 4. Retries use stable client keys and the SQL RPCs in migrations 002 and 003,
    so a timeout after a successful upload cannot create a duplicate attempt.
-5. The header shows a quiet sync state; the local question bank, history, and
+5. Admin messages are delivered to each student's local notification inbox
+   and remain available offline after the next successful pull.
+6. The header shows a quiet sync state; the local question bank, history, and
    active mock-exam resume state remain usable if Supabase is unavailable. The
    durable outbox uploads the latest active snapshot when connectivity returns.
 

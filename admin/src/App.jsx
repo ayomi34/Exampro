@@ -7,6 +7,7 @@ import {
   insertRemoteQuestions,
   signIn,
   signOut,
+  sendRemoteNotifications,
   subscribeToRemoteChanges,
   supabase,
   supabaseConfigured,
@@ -19,6 +20,7 @@ const EMPTY_DATA = {
   questions: [],
   exams: [],
   attempts: [],
+  notifications: [],
   currentProfile: null,
 };
 
@@ -28,6 +30,7 @@ const navItems = [
   { id: "questions", label: "Question bank", icon: "book" },
   { id: "exams", label: "Mock exams", icon: "clock" },
   { id: "attempts", label: "Attempts", icon: "activity" },
+  { id: "notifications", label: "Notifications", icon: "bell" },
 ];
 
 const iconPaths = {
@@ -36,6 +39,8 @@ const iconPaths = {
   book: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM4 5.5v16M8 7h8M8 11h8",
   clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2",
   activity: "M3 12h4l2-7 4 14 2-7h6",
+  bell: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4",
+  send: "M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z",
   settings: "M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 1.7-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V20h-2.4v-.2a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.7-1.7.06-.06A1.7 1.7 0 0 0 8.4 15a1.7 1.7 0 0 0-1.56-1.03H6.6v-2.4h.24A1.7 1.7 0 0 0 8.4 10a1.7 1.7 0 0 0-.34-1.88L8 8.06l1.7-1.7.06.06a1.7 1.7 0 0 0 1.88.34A1.7 1.7 0 0 0 12.67 5.2V5h2.4v.2a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.7 1.7-.06.06A1.7 1.7 0 0 0 19.34 10a1.7 1.7 0 0 0 1.56 1.03h.2v2.4h-.2A1.7 1.7 0 0 0 19.4 15Z",
   search: "M10.8 18.1a7.3 7.3 0 1 0 0-14.6 7.3 7.3 0 0 0 0 14.6ZM16.2 16.2 21 21",
   plus: "M12 5v14M5 12h14",
@@ -492,14 +497,14 @@ function downloadQuestionTemplate() {
   }], "exampro-question-import-template.csv");
 }
 
-function UsersView({ users }) {
+function UsersView({ users, onNavigate }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const filtered = useMemo(() => users.filter((user) => `${user.full_name} ${user.email} ${user.examination}`.toLowerCase().includes(query.toLowerCase()) && (status === "all" || user.status === status)), [users, query, status]);
   const active = users.filter((user) => user.status === "active").length;
   const pending = users.filter((user) => user.status === "pending").length;
   const suspended = users.filter((user) => user.status === "suspended").length;
-  return <><SectionHeading eyebrow="DIRECTORY" title="Users" /><div className="sub-metrics"><div><span>All users</span><strong>{formatNumber(users.length)}</strong></div><div><span>Active accounts</span><strong>{formatNumber(active)}</strong></div><div><span>Pending review</span><strong>{formatNumber(pending)}</strong></div><div><span>Suspended</span><strong>{formatNumber(suspended)}</strong></div></div><section className="panel list-panel"><div className="list-toolbar"><label className="table-search"><Icon name="search" size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, email, or exam" /></label><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All statuses</option><option value="active">Active</option><option value="pending">Pending</option><option value="suspended">Suspended</option></select><button className="secondary-button" onClick={() => exportCsv(filtered, "exampro-users.csv")} disabled={!filtered.length}><Icon name="download" size={15} /> Export</button></div><div className="responsive-table"><table><thead><tr><th>Student</th><th>Examination</th><th>Role</th><th>Status</th><th>Joined</th></tr></thead><tbody>{filtered.map((user) => <tr key={user.id}><td><div className="table-person"><div className="avatar avatar-tiny avatar-color">{initials(user.full_name || user.email)}</div><div><strong>{user.full_name || "—"}</strong><small>{user.email}</small></div></div></td><td>{user.examination || "—"}</td><td><Pill>{user.role || "—"}</Pill></td><td><StatusPill status={user.status} /></td><td className="date-cell">{formatDate(user.created_at)}</td></tr>)}</tbody></table>{!filtered.length && <EmptyState title="No matching users" description="Try another search or status." />}</div></section></>;
+  return <><SectionHeading eyebrow="DIRECTORY" title="Users" action={<button className="primary-button" onClick={() => onNavigate("notifications")}><Icon name="bell" size={16} /> Send notification</button>} /><div className="sub-metrics"><div><span>All users</span><strong>{formatNumber(users.length)}</strong></div><div><span>Active accounts</span><strong>{formatNumber(active)}</strong></div><div><span>Pending review</span><strong>{formatNumber(pending)}</strong></div><div><span>Suspended</span><strong>{formatNumber(suspended)}</strong></div></div><section className="panel list-panel"><div className="list-toolbar"><label className="table-search"><Icon name="search" size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, email, or exam" /></label><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All statuses</option><option value="active">Active</option><option value="pending">Pending</option><option value="suspended">Suspended</option></select><button className="secondary-button" onClick={() => exportCsv(filtered, "exampro-users.csv")} disabled={!filtered.length}><Icon name="download" size={15} /> Export</button></div><div className="responsive-table"><table><thead><tr><th>Student</th><th>Examination</th><th>Role</th><th>Status</th><th>Joined</th></tr></thead><tbody>{filtered.map((user) => <tr key={user.id}><td><div className="table-person"><div className="avatar avatar-tiny avatar-color">{initials(user.full_name || user.email)}</div><div><strong>{user.full_name || "—"}</strong><small>{user.email}</small></div></div></td><td>{user.examination || "—"}</td><td><Pill>{user.role || "—"}</Pill></td><td><StatusPill status={user.status} /></td><td className="date-cell">{formatDate(user.created_at)}</td></tr>)}</tbody></table>{!filtered.length && <EmptyState title="No matching users" description="Try another search or status." />}</div></section></>;
 }
 
 function QuestionsView({ questions, onQuestionChange }) {
@@ -571,6 +576,83 @@ function ExamModal({ exam, onClose, onSave }) {
   function update(field, value) { setForm((current) => ({ ...current, [field]: value })); }
   async function submit(event) { event.preventDefault(); if (!form.name.trim() || !form.code.trim()) { setError("Exam code and name are required."); return; } setSaving(true); setError(""); try { await onSave({ ...form, code: form.code.trim().toUpperCase(), duration_minutes: Number(form.duration_minutes), question_count: Number(form.question_count), negative_marking: Boolean(form.negative_marking), negative_mark_ratio: Number(form.negative_mark_ratio), is_active: Boolean(form.is_active) }); } catch (err) { setError(err.message || "Unable to save exam configuration."); } finally { setSaving(false); } }
   return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}><section className="modal-card"><div className="modal-heading"><div><p className="eyebrow">EXAM CONFIGURATION</p><h2>{exam ? "Edit mock exam" : "Add mock exam"}</h2></div><button type="button" className="icon-button" onClick={onClose}><Icon name="close" size={18} /></button></div><form onSubmit={submit} className="question-form"><div className="form-grid two"><label>Code<input value={form.code} onChange={(e) => update("code", e.target.value)} placeholder="UTME" /></label><label>Name<input value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="UTME Mock Examination" /></label></div><div className="form-grid two"><label>Duration in minutes<input type="number" min="1" value={form.duration_minutes} onChange={(e) => update("duration_minutes", e.target.value)} /></label><label>Question count<input type="number" min="0" value={form.question_count} onChange={(e) => update("question_count", e.target.value)} /></label></div><div className="form-grid two"><label>Negative mark ratio<input type="number" min="0" step="0.01" value={form.negative_mark_ratio} onChange={(e) => update("negative_mark_ratio", e.target.value)} /></label><label className="checkbox-row"><input type="checkbox" checked={form.negative_marking} onChange={(e) => update("negative_marking", e.target.checked)} /> Enable negative marking</label></div><label className="checkbox-row"><input type="checkbox" checked={form.is_active} onChange={(e) => update("is_active", e.target.checked)} /> Published and available to students</label>{error && <div className="form-error">{error}</div>}<div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" disabled={saving}>{saving ? "Saving…" : exam ? "Save configuration" : "Create exam"}</button></div></form></section></div>;
+}
+
+function NotificationsView({ users, notifications, onSent }) {
+  const [recipient, setRecipient] = useState("all");
+  const [title, setTitle] = useState("");
+  const [message, setMessage] = useState("");
+  const [icon, setIcon] = useState("bell");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const recipients = useMemo(
+    () => users.filter((user) => user.status === "active" && user.role === "student"),
+    [users],
+  );
+
+  useEffect(() => {
+    if (recipient !== "all" && !recipients.some((user) => user.id === recipient)) {
+      setRecipient("all");
+    }
+  }, [recipient, recipients]);
+
+  async function submit(event) {
+    event.preventDefault();
+    const cleanTitle = title.trim();
+    const cleanMessage = message.trim();
+    if (!cleanTitle || !cleanMessage) {
+      setError("A title and message are required.");
+      return;
+    }
+    const targetIds = recipient === "all"
+      ? recipients.map((user) => user.id)
+      : [recipient];
+    if (!targetIds.length) {
+      setError("There are no active student accounts to notify.");
+      return;
+    }
+    setSending(true);
+    setError("");
+    try {
+      const result = await sendRemoteNotifications({
+        recipientIds: targetIds,
+        title: cleanTitle,
+        message: cleanMessage,
+        icon,
+      });
+      if (result.error) throw result.error;
+      await onSent(targetIds.length);
+      setTitle("");
+      setMessage("");
+      setRecipient("all");
+    } catch (sendError) {
+      setError(sendError.message || "Unable to send notification.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return <>
+    <SectionHeading eyebrow="COMMUNICATION" title="Notifications" />
+    <div className="notification-admin-grid">
+      <section className="panel notification-compose">
+        <div className="panel-heading"><div><p className="eyebrow">SEND A MESSAGE</p><h3>Notify students</h3></div><div className="notification-compose-icon"><Icon name="send" size={18} /></div></div>
+        <form className="notification-form" onSubmit={submit}>
+          <label>Recipients<select value={recipient} onChange={(event) => setRecipient(event.target.value)}><option value="all">All active students ({recipients.length})</option>{recipients.map((user) => <option key={user.id} value={user.id}>{user.full_name || user.email} · {user.email}</option>)}</select></label>
+          <label>Title<input value={title} maxLength={160} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Mock exam schedule update" /></label>
+          <label>Message<textarea value={message} maxLength={1000} onChange={(event) => setMessage(event.target.value)} rows="6" placeholder="Write the message students should see in their ExamPro notification inbox…" /></label>
+          <label>Notification icon<select value={icon} onChange={(event) => setIcon(event.target.value)}><option value="bell">Bell</option><option value="info">Information</option><option value="award">Achievement</option><option value="clock">Schedule</option><option value="warning">Important</option></select></label>
+          <p className="notification-form-hint">The message will appear in the desktop app after the student's next background sync. Offline students receive it when they reconnect.</p>
+          {error && <div className="form-error">{error}</div>}
+          <div className="modal-actions"><button className="primary-button" disabled={sending}><Icon name="send" size={15} /> {sending ? "Sending…" : "Send notification"}</button></div>
+        </form>
+      </section>
+      <section className="panel notification-history">
+        <div className="panel-heading"><div><p className="eyebrow">SENT MESSAGES</p><h3>Notification history</h3></div><Pill tone="neutral">{formatNumber(notifications.length)} total</Pill></div>
+        {notifications.length ? <div className="notification-history-list">{notifications.slice(0, 30).map((notification) => <article className="notification-history-item" key={notification.id}><div className="notification-history-icon"><Icon name={notification.icon || "bell"} size={16} /></div><div className="notification-history-copy"><div className="notification-history-title"><strong>{notification.title}</strong><Pill tone="neutral">{notification.user_name}</Pill></div><p>{notification.message}</p><small>Sent {formatDateTime(notification.created_at)} by {notification.sender_name || "Admin"}</small></div></article>)}</div> : <EmptyState title="No messages sent" description="Messages you send to students will appear here." />}
+      </section>
+    </div>
+  </>;
 }
 
 function AttemptsView({ attempts }) {
@@ -664,10 +746,14 @@ export default function App() {
 
   function updateQuestions(nextQuestions, message = "Question saved to Supabase") { setData((current) => ({ ...current, questions: nextQuestions })); showToast(message); }
   function updateExams(nextExams) { setData((current) => ({ ...current, exams: nextExams })); showToast("Exam configuration saved to Supabase"); }
+  async function handleNotificationsSent(count) {
+    await loadData();
+    showToast(`${count} notification${count === 1 ? "" : "s"} sent`);
+  }
 
   if (!supabaseConfigured) return <ConfigurationScreen />;
   if (!authChecked || loading) return <div className="app-loading"><Logo /><span>Loading live workspace…</span></div>;
   if (!authenticated) return <LoginScreen onLogin={handleLogin} />;
 
-  return <div className="admin-app"><Sidebar activeView={activeView} onNavigate={setActiveView} onLogout={handleLogout} userCount={data.users.length} /><div className="main-column"><Topbar activeView={activeView} onRefresh={() => loadData(true)} refreshing={refreshing} profile={data.currentProfile} /><main className="content-area">{dataError && <div className="form-error">Live data error: {dataError}</div>}{activeView === "overview" && <Overview data={data} onNavigate={setActiveView} />}{activeView === "users" && <UsersView users={data.users} />}{activeView === "questions" && <QuestionsView questions={data.questions} onQuestionChange={updateQuestions} />}{activeView === "exams" && <ExamsView exams={data.exams} onExamChange={updateExams} />}{activeView === "attempts" && <AttemptsView attempts={data.attempts} />}{activeView === "settings" && <SettingsView profile={data.currentProfile} dataError={dataError} lastSyncedAt={lastSyncedAt} onRefresh={() => loadData(true)} onLogout={handleLogout} refreshing={refreshing} />}</main></div><Toast message={toast} onClose={() => setToast("")} /></div>;
+  return <div className="admin-app"><Sidebar activeView={activeView} onNavigate={setActiveView} onLogout={handleLogout} userCount={data.users.length} /><div className="main-column"><Topbar activeView={activeView} onRefresh={() => loadData(true)} refreshing={refreshing} profile={data.currentProfile} /><main className="content-area">{dataError && <div className="form-error">Live data error: {dataError}</div>}{activeView === "overview" && <Overview data={data} onNavigate={setActiveView} />}{activeView === "users" && <UsersView users={data.users} onNavigate={setActiveView} />}{activeView === "questions" && <QuestionsView questions={data.questions} onQuestionChange={updateQuestions} />}{activeView === "exams" && <ExamsView exams={data.exams} onExamChange={updateExams} />}{activeView === "attempts" && <AttemptsView attempts={data.attempts} />}{activeView === "notifications" && <NotificationsView users={data.users} notifications={data.notifications} onSent={handleNotificationsSent} />}{activeView === "settings" && <SettingsView profile={data.currentProfile} dataError={dataError} lastSyncedAt={lastSyncedAt} onRefresh={() => loadData(true)} onLogout={handleLogout} refreshing={refreshing} />}</main></div><Toast message={toast} onClose={() => setToast("")} /></div>;
 }
