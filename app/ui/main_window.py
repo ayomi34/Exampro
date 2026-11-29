@@ -291,6 +291,10 @@ class MainWindow(QMainWindow):
         self.sidebar.setVisible(True)
         self.header.setVisible(True)
         self.page_stack.setCurrentIndex(APP_PAGE_INDEX[key])
+        if key == "notifications":
+            # A user opening the inbox should not have to wait for the next
+            # background timer tick to see an admin message.
+            self.sync_controller.trigger()
         if key in self.sidebar.nav_buttons:
             self.sidebar.set_active(key)
         self._refresh_page(key)

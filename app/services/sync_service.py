@@ -376,6 +376,7 @@ class SyncManager:
         self.client = client or SupabaseClient()
         self.batch_size = max(1, int(batch_size))
         self.last_upload_error: Optional[str] = None
+        self.last_download_error: Optional[str] = None
 
     @property
     def configured(self) -> bool:
@@ -455,25 +456,36 @@ class SyncManager:
 
         downloaded = 0
         uploaded = 0
+        self.last_download_error = None
         try:
+            # Notifications are user-facing and must not be blocked by an
+            # unrelated catalogue problem. Pull them first, then continue
+            # with questions and exam configuration.
+            if cloud_user_id:
+                try:
+                    downloaded += self._pull_notifications(cloud_user_id)
+                except SupabaseAuthError:
+                    raise
+                except Exception as error:
+                    self.last_download_error = str(error)
+                    logger.warning("Notification pull failed: %s", error)
             downloaded += self._pull_questions()
             downloaded += self._pull_mock_exams()
-            if cloud_user_id:
-                downloaded += self._pull_notifications(cloud_user_id)
             uploaded = self._upload_outbox()
             db = get_session()
             try:
                 state = self._state(db)
                 state.last_success_at = utc_now()
-                state.last_error = self.last_upload_error
+                state.last_error = self.last_upload_error or self.last_download_error
                 db.commit()
             finally:
                 db.close()
-            result_status = "offline" if self.last_upload_error else "synced"
+            sync_error = self.last_upload_error or self.last_download_error
+            result_status = "offline" if sync_error else "synced"
             result = {"status": result_status, "uploaded": uploaded,
                       "downloaded": downloaded, "pending": self.pending_count()}
-            if self.last_upload_error:
-                result["error"] = self.last_upload_error
+            if sync_error:
+                result["error"] = sync_error
             return result
         except SupabaseAuthError as error:
             self._record_error(str(error))
@@ -635,12 +647,27 @@ class SyncManager:
             filters = {"user_id": f"eq.{cloud_user_id}"}
             if state.notifications_cursor:
                 filters["updated_at"] = f"gt.{state.notifications_cursor}"
+            select = "id,title,message,icon,created_at,updated_at"
             rows = self._pull_paginated(
                 "notifications",
-                select="id,title,message,icon,created_at,updated_at",
+                select=select,
                 filters=filters,
                 order="updated_at.asc",
             )
+            # A cursor can survive a clock adjustment or a first sync that
+            # happened while the row was being inserted. Recheck the recent
+            # inbox when the incremental query is empty so a message is never
+            # silently skipped.
+            if not rows and state.notifications_cursor:
+                recent = self.client.get(
+                    "notifications",
+                    select=select,
+                    filters={"user_id": f"eq.{cloud_user_id}"},
+                    order="updated_at.desc",
+                    limit=100,
+                    offset=0,
+                ) or []
+                rows = recent if isinstance(recent, list) else []
             newest = parse_datetime(state.notifications_cursor)
             applied = 0
             for row in rows:
