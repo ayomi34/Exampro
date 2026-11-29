@@ -1,4 +1,4 @@
-name: Build Windows executable
+name: Build Windows executable and installer
 
 on:
   workflow_dispatch:
@@ -39,12 +39,44 @@ jobs:
             throw "PyInstaller did not produce dist/ExamPro.exe"
           }
 
-      - name: Upload executable artifact
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --no-progress --yes
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            throw "Inno Setup compiler was not found"
+          }
+          & $iscc "packaging/ExamPro.iss"
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Verify installer
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist/installer/ExamPro-Setup.exe")) {
+            throw "Inno Setup did not produce dist/installer/ExamPro-Setup.exe"
+          }
+
+      - name: Upload portable executable
         uses: actions/upload-artifact@v4
         with:
-          name: ExamPro-Windows
-          # GitHub already wraps artifacts in a ZIP. Uploading the EXE
-          # directly avoids giving users a confusing ZIP-inside-a-ZIP file.
+          name: ExamPro-Windows-Portable
           path: dist/ExamPro.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExamPro-Windows-Installer
+          path: dist/installer/ExamPro-Setup.exe
           if-no-files-found: error
           retention-days: 30
