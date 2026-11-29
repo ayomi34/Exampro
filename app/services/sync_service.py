@@ -41,6 +41,7 @@ from app.services.supabase_client import (
     SupabaseAuthError,
     SupabaseClient,
     SupabaseError,
+    is_invalid_credentials,
 )
 
 logger = logging.getLogger("exampro.sync")
@@ -282,8 +283,11 @@ def queue_practice_session(session, practice: PracticeSession) -> SyncOutbox:
         session, practice.user_id, EVENT_PRACTICE, practice.id, _OPERATION_UPSERT,
         build_practice_payload(session, practice),
     )
+    # build_practice_payload already gives the snapshot its stable entity key
+    # (exampro:practice:<user>:<session>), so re-queuing the same session or
+    # retrying after an outage upserts one cloud row instead of duplicating
+    # one row per outbox event.
     payload = dict(event.payload or {})
-    payload["client_session_id"] = f"exampro:event:{event.event_id}"
     payload["event_id"] = event.event_id
     event.payload = payload
     return event
@@ -413,9 +417,45 @@ class SyncManager:
             # the identity is linked; a later normal sign-in will finish it.
             return "confirmation_required"
         if auth_session is None:
-            auth_session = self.client.sign_in(email, password)
+            auth_session = self._sign_in_or_reconcile(email, password)
+        if auth_session is None:
+            # The local account predates cloud registration (or was created
+            # while sync was unconfigured). Create its Supabase identity with
+            # the same credentials so "sign in with the same email and
+            # password" keeps working for existing students too.
+            auth_session = self.client.sign_up(email, password, self._local_name())
+            if auth_session is None:
+                return "confirmation_required"
         self.link_cloud_identity(auth_session.user_id)
         return "linked"
+
+    def _sign_in_or_reconcile(self, email: str, password: str):
+        """Sign in, healing a stale cloud password when that is the problem."""
+        try:
+            return self.client.sign_in(email, password)
+        except SupabaseError as error:
+            if not is_invalid_credentials(error):
+                raise
+            return self._heal_cloud_password(email, password)
+
+    def _heal_cloud_password(self, email: str, password: str):
+        """Bring the Supabase password back in line with the desktop one.
+
+        A password change that could not reach Supabase (offline machine)
+        leaves the two out of step, and every later sign-in would fail while
+        sync slowly dies. The student just proved the local password at
+        login; if this machine still holds that account's refresh session,
+        push the same password to Auth and sign in again instead.
+        """
+        cloud_user_id = self._cloud_user_id()
+        session = getattr(self.client, "session", None)
+        if not cloud_user_id or not session or session.user_id != cloud_user_id:
+            return None
+        try:
+            self.client.update_password(password)
+            return self.client.sign_in(email, password)
+        except SupabaseError:
+            return None
 
     def _local_name(self) -> str:
         db = get_session()
@@ -594,7 +634,10 @@ class SyncManager:
                 local.difficulty = row.get("difficulty") or "Medium"
                 local.year = row.get("year") or 2024
                 try:
-                    local.marks = int(float(row.get("marks") or 1))
+                    # The admin console allows fractional marks (0.25 steps);
+                    # round instead of truncating so the desktop scoring
+                    # matches the configuration the admin published.
+                    local.marks = max(1, int(round(float(row.get("marks") or 1))))
                 except (TypeError, ValueError):
                     local.marks = 1
                 local.is_active = bool(row.get("is_active", True))
@@ -602,10 +645,43 @@ class SyncManager:
                 applied += 1
             if newest:
                 state.questions_cursor = iso_datetime(newest)
+            deactivated, reactivated = self._reconcile_question_activity(db)
             db.commit()
-            return applied
+            return applied + deactivated + reactivated
         finally:
             db.close()
+
+    def _reconcile_question_activity(self, db):
+        """Mirror admin publish/unpublish decisions into the local bank.
+
+        Students can only read active rows (RLS hides everything else), so a
+        deactivation never arrives through the incremental cursor pull — the
+        question would silently stay in every student's practice and mock
+        exams after an admin took it down.  The complete set of visible cloud
+        ids is therefore the contract: a linked question missing from that
+        set was unpublished or deleted, and one that reappears was published
+        again.  Local-only (seeded, never uploaded) questions are untouched.
+        """
+        active_ids = set()
+        for row in self._pull_paginated(
+                "questions",
+                select="id",
+                filters={"is_active": "eq.true", "deleted_at": "is.null"}):
+            remote_id = row.get("id") if isinstance(row, dict) else None
+            if remote_id:
+                active_ids.add(str(remote_id))
+        deactivated = 0
+        reactivated = 0
+        linked = db.query(Question).filter(Question.remote_id.isnot(None)).all()
+        for question in linked:
+            is_active = str(question.remote_id) in active_ids
+            if is_active and question.is_active is False:
+                question.is_active = True
+                reactivated += 1
+            elif not is_active and question.is_active is not False:
+                question.is_active = False
+                deactivated += 1
+        return deactivated, reactivated
 
     def _pull_mock_exams(self) -> int:
         db = get_session()
@@ -644,10 +720,43 @@ class SyncManager:
                 applied += 1
             if newest:
                 state.mock_exams_cursor = iso_datetime(newest)
+            deactivated, reactivated = self._reconcile_exam_activity(db)
             db.commit()
-            return applied
+            return applied + deactivated + reactivated
         finally:
             db.close()
+
+    def _reconcile_exam_activity(self, db):
+        """Mirror admin mock-exam deactivation into the desktop catalogue.
+
+        Same RLS blind spot as questions: an exam set inactive in the admin
+        console disappears from the student's readable rows, so the sync
+        cursor would never deliver the change and the exam would stay in the
+        desktop mock-exam selection forever.  Absence from the active id set
+        deactivates the local row (``available_examinations`` and
+        ``get_blueprint`` already honour that flag), and a re-published exam
+        returns through the normal incremental pull.
+        """
+        active_ids = set()
+        for row in self._pull_paginated(
+                "mock_exams",
+                select="id",
+                filters=self._cursor_filters(None, "mock_exams")):
+            remote_id = row.get("id") if isinstance(row, dict) else None
+            if remote_id:
+                active_ids.add(str(remote_id))
+        deactivated = 0
+        reactivated = 0
+        linked = db.query(Exam).filter(Exam.remote_id.isnot(None)).all()
+        for exam in linked:
+            is_active = str(exam.remote_id) in active_ids
+            if is_active and exam.is_active is False:
+                exam.is_active = True
+                reactivated += 1
+            elif not is_active and exam.is_active is not False:
+                exam.is_active = False
+                deactivated += 1
+        return deactivated, reactivated
 
     def _pull_current_profile(self, cloud_user_id: str) -> str:
         """Mirror admin-controlled account access into the local user row."""

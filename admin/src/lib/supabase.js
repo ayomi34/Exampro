@@ -56,7 +56,7 @@ async function currentUserId() {
 
 export async function fetchRemoteDashboard() {
   const client = requireSupabase();
-  const [{ data: authData, error: authError }, profiles, questions, exams, attempts, notifications] = await Promise.all([
+  const [{ data: authData, error: authError }, profiles, questions, exams, attempts, notifications, progress] = await Promise.all([
     client.auth.getUser(),
     readAllTable("profiles", {
       select: "id,email,full_name,role,status,examination,created_at",
@@ -83,6 +83,11 @@ export async function fetchRemoteDashboard() {
       orderBy: "created_at",
       secondaryOrderBy: "id",
     }),
+    readAllTable("student_progress", {
+      select: "user_id,profile,updated_at",
+      orderBy: "updated_at",
+      secondaryOrderBy: "user_id",
+    }),
   ]);
 
   const firstError = [
@@ -92,6 +97,7 @@ export async function fetchRemoteDashboard() {
     exams.error,
     attempts.error,
     notifications.error,
+    progress.error,
   ].find(Boolean);
   if (firstError) throw firstError;
 
@@ -104,8 +110,24 @@ export async function fetchRemoteDashboard() {
     profile.id,
     profile.full_name?.trim() || profile.email || "Unknown student",
   ]));
+  // The desktop app syncs each student's chosen examination and progress
+  // into student_progress (the student role cannot edit profiles directly).
+  // Merge that snapshot into the directory so the admin sees what students
+  // selected during onboarding; an admin-edited profiles.examination always
+  // stays authoritative and mirrors back down to the desktop app.
+  const progressById = new Map((progress.data || []).map((row) => [
+    row.user_id,
+    row.profile && typeof row.profile === "object" ? row.profile : {},
+  ]));
+  const users = (profiles.data || []).map((profile) => {
+    const synced = progressById.get(profile.id) || {};
+    return {
+      ...profile,
+      examination: profile.examination || synced.examination || null,
+    };
+  });
   return {
-    users: profiles.data || [],
+    users,
     questions: questions.data || [],
     exams: exams.data || [],
     attempts: (attempts.data || []).map((attempt) => ({

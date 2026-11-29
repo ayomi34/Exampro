@@ -46,6 +46,27 @@ class SupabaseAuthError(SupabaseError):
     pass
 
 
+def is_invalid_credentials(error: SupabaseError) -> bool:
+    """True when GoTrue rejected the email/password pair itself.
+
+    A bad password grant comes back as HTTP 400 ``invalid_grant`` with the
+    description "Invalid login credentials".  Other auth problems ("Email
+    not confirmed", rate limits, …) share the 400 status but must not be
+    mistaken for a wrong password, so the message is inspected too.
+    """
+    if not isinstance(error, SupabaseError) or error.status != 400:
+        return False
+    body = error.body if isinstance(error.body, dict) else {}
+    text = " ".join(str(part) for part in (
+        str(error),
+        body.get("error_description"),
+        body.get("msg"),
+        body.get("message"),
+        body.get("error_code"),
+    )).lower()
+    return "invalid login credentials" in text or "invalid credentials" in text
+
+
 @dataclass
 class AuthSession:
     access_token: str
@@ -308,6 +329,17 @@ class SupabaseClient:
 
     def clear_session(self):
         self.tokens.clear()
+
+    def update_password(self, new_password: str) -> Any:
+        """Change the signed-in Auth user's password (GoTrue ``PUT /user``).
+
+        Used to keep the Supabase password in step with the desktop app's
+        local password so the admin console and the desktop continue to
+        sign in with the same credentials.  The password lives only in this
+        request body.
+        """
+        return self._authenticated_request(
+            "PUT", "/auth/v1/user", body={"password": new_password})
 
     def rpc(self, function_name: str, payload: dict[str, Any]) -> Any:
         return self._authenticated_request(
