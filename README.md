@@ -92,13 +92,14 @@ EXAMPRO_SUPABASE_ANON_KEY=your-public-anon-key
 # or EXAMPRO_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key
 ```
 
-Run all four migrations in order. The lines below are **local file paths, not SQL**:
+Run all five migrations in order. The lines below are **local file paths, not SQL**:
 
 ```text
 supabase/migrations/001_admin_foundation.sql
 supabase/migrations/002_desktop_sync.sql
 supabase/migrations/003_live_exam_progress.sql
 supabase/migrations/004_admin_notifications.sql
+supabase/migrations/005_protect_admin_account_controls.sql
 ```
 
 In the Supabase dashboard, open **SQL Editor → New query**, open each file
