@@ -33,6 +33,7 @@ class SyncWorker(QObject):
         self.timer: QTimer | None = None
         self.busy = False
         self.stopping = False
+        self.awaiting_confirmation = False
 
     @Slot()
     def start(self):
@@ -41,7 +42,8 @@ class SyncWorker(QObject):
         self.timer.timeout.connect(self.sync_now)
         if self.email and self.password:
             self._authenticate()
-        self.sync_now()
+        if not self.awaiting_confirmation:
+            self.sync_now()
         self.timer.start()
 
     @Slot(str, str, bool)
@@ -60,9 +62,11 @@ class SyncWorker(QObject):
     def _authenticate(self):
         if not self.password:
             return
+        self.awaiting_confirmation = False
         try:
             result = self.manager.authenticate(
                 self.email, self.password, create=self.create_account)
+            self.awaiting_confirmation = result == "confirmation_required"
             self.status_changed.emit(result, {"status": result})
         except SupabaseError as error:
             # A local account remains fully usable; the next timer tick will
@@ -76,6 +80,13 @@ class SyncWorker(QObject):
     @Slot()
     def sync_now(self):
         if self.busy or self.stopping:
+            return
+        if self.awaiting_confirmation:
+            self.status_changed.emit(
+                "confirmation_required",
+                {"status": "confirmation_required",
+                 "error": "Confirm your email, then sign in to enable cloud sync."},
+            )
             return
         self.busy = True
         self.status_changed.emit("syncing", {"status": "syncing"})
