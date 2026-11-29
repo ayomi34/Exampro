@@ -53,6 +53,11 @@ class SyncWorker(QObject):
         The password is cleared as soon as the one network call finishes and
         is never handed to a serializer or written to persistent storage.
         """
+        if self.stopping:
+            # This worker belongs to a logged-out session.  A queued call
+            # must never authenticate (and link cloud identities) after the
+            # user it was started for has signed out.
+            return
         self.email = email or ""
         self.password = password or ""
         self.create_account = bool(create_account)
@@ -104,6 +109,12 @@ class SyncWorker(QObject):
         self.stopping = True
         if self.timer:
             self.timer.stop()
+            # Tear the timer (and this worker) down in the thread that owns
+            # them: the deferred deletions flush when this thread's event
+            # loop exits, so nothing is destroyed from the UI thread.
+            self.timer.deleteLater()
+            self.timer = None
+        self.deleteLater()
         self.finished.emit()
 
 
@@ -120,6 +131,10 @@ class SyncController(QObject):
         self.thread: QThread | None = None
         self.worker: SyncWorker | None = None
         self.user_id: int | None = None
+        # (worker, thread) pairs that are winding down after logout.  Keep
+        # hard references here so Python's garbage collector can never
+        # destroy a still-running QThread behind our back.
+        self._retired: list = []
 
     def start(self, user_id: int, email: str = "", password: str = "",
               create_account: bool = False):
@@ -133,7 +148,10 @@ class SyncController(QObject):
         self.stop()
         self.user_id = user_id
         self.worker = SyncWorker(user_id, email, password, create_account)
-        self.thread = QThread(self)
+        # Deliberately unparented: a winding-down thread must be able to
+        # outlive this controller (e.g. after logout) without being destroyed
+        # mid-run.  _thread_finished disposes of it when it exits.
+        self.thread = QThread()
         self.worker.moveToThread(self.thread)
         self.thread.started.connect(self.worker.start)
         self.credentials_requested.connect(
@@ -141,41 +159,92 @@ class SyncController(QObject):
         self.trigger_requested.connect(self.worker.sync_now, Qt.QueuedConnection)
         self.stop_requested.connect(self.worker.stop, Qt.QueuedConnection)
         self.worker.status_changed.connect(self.status_changed.emit)
-        self.worker.finished.connect(self.thread.quit)
-        self.thread.finished.connect(self._thread_finished)
+        # DirectConnection is essential: when the worker emits finished from
+        # its own thread it must synchronously quit its own event loop.  A
+        # queued (auto) connection would schedule thread.quit() on the UI
+        # thread — which may be blocked in stop()'s wait() — and the thread
+        # would never exit.
+        self.worker.finished.connect(self.thread.quit, Qt.DirectConnection)
+        self.thread.finished.connect(
+            lambda w=self.worker, t=self.thread: self._thread_finished(w, t))
         self.thread.start()
 
-    def _thread_finished(self):
-        # The next start creates fresh objects.  Do not delete the worker from
-        # inside its own thread while a status signal is being delivered.
-        if self.worker:
-            self.worker.deleteLater()
-        if self.thread:
-            self.thread.deleteLater()
-        self.worker = None
-        self.thread = None
-        self.user_id = None
+    def _thread_finished(self, worker, thread):
+        # The worker deletes itself inside its own thread (SyncWorker.stop);
+        # only the QThread object — which lives in this thread — is deleted
+        # here.  Dropping the captured pair matters because the controller
+        # may already have started a fresh pair for the next login while
+        # this thread was winding down.
+        self._retired = [pair for pair in self._retired if pair[1] is not thread]
+        try:
+            worker.deleteLater()
+        except RuntimeError:
+            pass  # the worker already deleted itself in its own thread
+        thread.deleteLater()
 
     def trigger(self):
         if self.thread and self.thread.isRunning():
             self.trigger_requested.emit()
 
-    def stop(self):
-        if not self.thread:
-            self.worker = None
-            self.user_id = None
-            return
-        if self.worker:
-            # Stop through a queued signal so QTimer is touched in its own
-            # thread rather than from the UI thread.
-            self.stop_requested.emit()
-        self.thread.wait(2_000)
-        if self.thread.isRunning():
-            # Closing the desktop should not leave an orphaned worker.  The
-            # HTTP client has a short timeout, so this is only a final safety
-            # net for an unusual Qt shutdown race.
-            self.thread.terminate()
-            self.thread.wait(1_000)
+    def stop(self, wait_ms: int = 1_500, force: bool = False):
+        """Gracefully wind the worker down — never kill the thread by default.
+
+        ``QThread.terminate()`` used to be the routine shutdown path when a
+        sync was mid-upload, but killing a thread that may hold the Python
+        GIL or a SQLite lock can freeze or crash the whole process — in the
+        packaged Windows app this presented as "clicking Logout quits the
+        app".  Instead the worker gets a stop request and a moment to leave
+        its current network call; if it needs longer, it finishes on its own
+        and the finished handler cleans both objects up.
+
+        ``force=True`` (app-close only) may fall back to terminating the
+        thread after the grace period, so process exit cannot leave a stray
+        thread behind.  Logout never takes this path.
+        """
+        worker, thread = self.worker, self.thread
         self.worker = None
         self.thread = None
         self.user_id = None
+        if thread:
+            # Hold on to the pair until its thread exits (see _retired).
+            self._retired.append((worker, thread))
+            if worker:
+                # Reject any queued calls aimed at the old session
+                # immediately; credentials from the next login must never
+                # reach it.
+                worker.stopping = True
+                self.stop_requested.emit()
+                # Deliberately NO thread.quit() here: while the worker is
+                # mid-sync its event loop has not started yet, and an early
+                # quit() makes that loop exit without ever delivering this
+                # stop request.  SyncWorker.stop() ends the thread via
+                # finished -> thread.quit once the request actually runs.
+            else:
+                thread.quit()
+            thread.wait(max(0, int(wait_ms)))
+            if not force:
+                # If the thread is still finishing a request, leave it
+                # alone: it is already marked stopping (no further ticks)
+                # and _thread_finished disposes of it when it exits.
+                return
+        if not force:
+            return
+        # Force is app exit only: reap everything still winding down —
+        # including threads retired by an earlier logout — so no worker can
+        # outlive the process (a live QThread at interpreter shutdown
+        # aborts the app).
+        for retired_worker, retired_thread in list(self._retired):
+            if retired_thread is not thread:
+                retired_thread.wait(max(0, int(wait_ms)))
+            if retired_thread.isRunning():
+                # Give up waiting: make sure no thread outlives the process.
+                retired_thread.terminate()
+                retired_thread.wait(2_000)
+            self._retired = [pair for pair in self._retired
+                             if pair[1] is not retired_thread]
+            for obj in (retired_worker, retired_thread):
+                if obj is not None:
+                    try:
+                        obj.deleteLater()
+                    except RuntimeError:
+                        pass  # already deleted in its own thread

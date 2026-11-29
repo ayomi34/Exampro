@@ -1,7 +1,8 @@
 """Card widgets: statistic tiles, exam cards, subject cards, hero card."""
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtWidgets import (
-    QFrame, QHBoxLayout, QVBoxLayout, QLabel, QGraphicsDropShadowEffect, QProgressBar,
+    QFrame, QHBoxLayout, QVBoxLayout, QLabel, QGraphicsDropShadowEffect,
+    QProgressBar, QSizePolicy,
 )
 from PySide6.QtGui import QColor
 
@@ -30,6 +31,41 @@ class Card(QFrame):
 
     def layout_(self):
         return self._layout
+
+
+class DetailTile(QFrame):
+    """A labelled fact tile for briefing screens (duration, subjects, …).
+
+    Gives summary values their own tinted panel with breathing room instead
+    of squeezing bare label pairs together, so instruction screens read as a
+    proper briefing rather than a cramped form.
+    """
+
+    def __init__(self, label, value, parent=None):
+        super().__init__(parent)
+        self.setObjectName("DetailTile")
+        self.setProperty("class", "DetailTile")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 16, 20, 16)
+        layout.setSpacing(4)
+
+        self.value_lbl = QLabel(str(value))
+        self.value_lbl.setWordWrap(True)
+        self.value_lbl.setStyleSheet(
+            f"font-size: 19px; font-weight: 800; color: {c_helper.c('text')};"
+            " background: transparent; border: none;")
+        layout.addWidget(self.value_lbl)
+
+        self.name_lbl = QLabel(str(label))
+        self.name_lbl.setStyleSheet(
+            f"font-size: 11px; font-weight: 600; letter-spacing: 1px;"
+            f" color: {c_helper.c('muted')}; background: transparent; border: none;")
+        layout.addWidget(self.name_lbl)
+
+    def set_value(self, value):
+        self.value_lbl.setText(str(value))
 
 
 class StatCard(Card):

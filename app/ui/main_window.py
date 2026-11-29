@@ -57,6 +57,12 @@ class MainWindow(QMainWindow):
         # outside this window's UI thread.
         self.sync_controller = SyncController(self)
         self.sync_controller.status_changed.connect(self._on_sync_status)
+        # Any exit route — window close, app.quit(), or OS session end —
+        # must wind the sync thread down before Qt tears the process apart;
+        # a QThread still running at interpreter shutdown aborts the app.
+        app_instance = QApplication.instance()
+        if app_instance is not None:
+            app_instance.aboutToQuit.connect(self._sync_shutdown)
         self._set_initial_window_geometry()
 
         self.root = QWidget()
@@ -597,13 +603,20 @@ class MainWindow(QMainWindow):
         self.sidebar.apply_theme(mode)
 
     # ---- Prevent accidental exit during an active session -----------------
+    def _sync_shutdown(self):
+        """Last-chance graceful sync shutdown for exits that skip closeEvent
+        (app.quit(), OS session end).  Pauses briefly so an almost-finished
+        write lands, then falls back to terminating the thread — at process
+        exit there must be no stray worker left."""
+        self.sync_controller.stop(wait_ms=2_500, force=True)
+
     def closeEvent(self, event):
         """Guards against losing progress if the student closes the
         window (or presses Alt+F4) while a practice session or mock exam
         is actually on screen. Confirming saves state exactly like the
         in-session Quit button would; nothing is silently discarded."""
         if self.outer_stack.currentWidget() is not self.shell:
-            self.sync_controller.stop()
+            self.sync_controller.stop(wait_ms=3_000, force=True)
             event.accept()
             return
 
@@ -628,7 +641,7 @@ class MainWindow(QMainWindow):
                 practice_service.save_quit_state(
                     psp.session_id, psp.index, psp.answers, psp.seconds_elapsed,
                     question_ids=[q.id for q in psp.questions])
-            self.sync_controller.stop()
+            self.sync_controller.stop(wait_ms=3_000, force=True)
             event.accept()
         elif current_key == "mock_exam":
             ok = ConfirmDialog.ask(
@@ -655,8 +668,8 @@ class MainWindow(QMainWindow):
                     exam_service.quit_attempt(
                         mep.attempt_id, mep.user_id, mep.questions, mep.answers,
                         time_used, marked_questions=mep.marked)
-            self.sync_controller.stop()
+            self.sync_controller.stop(wait_ms=3_000, force=True)
             event.accept()
         else:
-            self.sync_controller.stop()
+            self.sync_controller.stop(wait_ms=3_000, force=True)
             event.accept()
