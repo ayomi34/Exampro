@@ -156,8 +156,15 @@ user profile under `~/.exampro`, so installing or upgrading ExamPro does not
 replace their data.
 
 GitHub Actions builds both artifacts on pushes to an `arena/**` branch, manual
-runs, and version tags such as `v1.0.0`. Download **ExamPro-Windows-Installer**
-for the setup wizard or **ExamPro-Windows-Portable** for the standalone EXE.
+runs, and version tags such as `v1.0.0`. For the most reliable download, use
+the direct `ExamPro-Setup.exe` asset from a GitHub Release instead of the
+outer ZIP generated for an Actions artifact. The release also includes the
+portable EXE and `SHA256SUMS.txt`, and tagged builds verify the downloaded
+assets before publishing them.
+
+If you use an Actions artifact, download it completely before extracting it.
+The installer itself is an `.exe` and should be run directly after extraction;
+it does not need to be extracted a second time.
 
 ### Windows code signing
 
