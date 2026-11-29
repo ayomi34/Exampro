@@ -116,6 +116,16 @@ export async function insertRemoteQuestion(question) {
   return client.from("questions").insert({ ...question, created_by: userId }).select().single();
 }
 
+export async function insertRemoteQuestions(questions) {
+  const client = requireSupabase();
+  const userId = await currentUserId();
+  if (!questions.length) return { data: [], error: null };
+  return client
+    .from("questions")
+    .insert(questions.map((question) => ({ ...question, created_by: userId })))
+    .select();
+}
+
 export async function updateRemoteQuestion(id, changes) {
   const client = requireSupabase();
   return client.from("questions").update(changes).eq("id", id).select().single();

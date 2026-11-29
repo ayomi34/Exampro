@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchRemoteDashboard,
   getCurrentSession,
   insertRemoteExam,
   insertRemoteQuestion,
+  insertRemoteQuestions,
   signIn,
   signOut,
   subscribeToRemoteChanges,
@@ -43,6 +44,7 @@ const iconPaths = {
   check: "m5 12 4 4L19 6",
   close: "m6 6 12 12M18 6 6 18",
   download: "M12 3v12M7 10l5 5 5-5M4 21h16",
+  upload: "M12 15V3M7 8l5-5 5 5M4 21h16",
   shield: "M12 3 20 7v5c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V7l8-4Z",
   refresh: "M20 11a8 8 0 0 0-14.7-4L3 10M3 5v5h5M4 13a8 8 0 0 0 14.7 4L21 14M21 19v-5h-5",
 };
@@ -253,6 +255,211 @@ function exportCsv(rows, filename) {
   URL.revokeObjectURL(url);
 }
 
+const QUESTION_IMPORT_ALIASES = {
+  exam: "examination",
+  exam_name: "examination",
+  examination_name: "examination",
+  question: "question_text",
+  prompt: "question_text",
+  question_prompt: "question_text",
+  text: "question_text",
+  option_1: "option_a",
+  option1: "option_a",
+  answer_a: "option_a",
+  choice_a: "option_a",
+  a: "option_a",
+  option_2: "option_b",
+  option2: "option_b",
+  answer_b: "option_b",
+  choice_b: "option_b",
+  b: "option_b",
+  option_3: "option_c",
+  option3: "option_c",
+  answer_c: "option_c",
+  choice_c: "option_c",
+  c: "option_c",
+  option_4: "option_d",
+  option4: "option_d",
+  answer_d: "option_d",
+  choice_d: "option_d",
+  d: "option_d",
+  correct: "correct_answer",
+  answer: "correct_answer",
+  correct_option: "correct_answer",
+  level: "difficulty",
+  mark: "marks",
+  active: "is_active",
+  published: "is_active",
+  id_legacy: "legacy_id",
+};
+
+function normalizeImportHeader(value) {
+  return String(value ?? "")
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    const next = text[index + 1];
+    if (character === '"' && quoted && next === '"') {
+      field += '"';
+      index += 1;
+    } else if (character === '"') {
+      quoted = !quoted;
+    } else if (character === "," && !quoted) {
+      row.push(field);
+      field = "";
+    } else if ((character === "\n" || character === "\r") && !quoted) {
+      if (character === "\r" && next === "\n") index += 1;
+      row.push(field);
+      field = "";
+      if (row.some((value) => value.trim() !== "")) rows.push(row);
+      row = [];
+    } else {
+      field += character;
+    }
+  }
+  if (quoted) throw new Error("CSV contains an unclosed quoted field.");
+  if (field.length || row.length) {
+    row.push(field);
+    if (row.some((value) => value.trim() !== "")) rows.push(row);
+  }
+  return rows;
+}
+
+function canonicalizeQuestionRow(row) {
+  return Object.entries(row).reduce((result, [key, value]) => {
+    const normalized = normalizeImportHeader(key);
+    const target = QUESTION_IMPORT_ALIASES[normalized] || normalized;
+    result[target] = value;
+    return result;
+  }, {});
+}
+
+function normalizeQuestionImportRow(row, rowNumber, seenLegacyIds) {
+  const value = (field) => String(row[field] ?? "").trim();
+  const required = ["examination", "subject", "question_text", "option_a", "option_b", "option_c", "option_d"];
+  const missing = required.filter((field) => !value(field));
+  const errors = missing.length ? [`missing ${missing.join(", ")}`] : [];
+
+  const answerValue = value("correct_answer").toUpperCase().replace(/^(OPTION|CHOICE)[\s_-]*/, "");
+  const correctAnswer = answerValue.length === 1 ? answerValue : answerValue[0];
+  if (!["A", "B", "C", "D"].includes(correctAnswer)) errors.push("correct_answer must be A, B, C, or D");
+
+  const difficultyValue = value("difficulty");
+  const difficulty = difficultyValue ? `${difficultyValue[0].toUpperCase()}${difficultyValue.slice(1).toLowerCase()}` : "Medium";
+  if (!["Easy", "Medium", "Hard"].includes(difficulty)) errors.push("difficulty must be Easy, Medium, or Hard");
+
+  const marksValue = value("marks");
+  const marks = marksValue ? Number(marksValue) : 1;
+  if (!Number.isFinite(marks) || marks <= 0) errors.push("marks must be a positive number");
+
+  const yearValue = value("year");
+  const year = yearValue ? Number(yearValue) : null;
+  if (yearValue && (!Number.isInteger(year) || year < 1900 || year > 2200)) errors.push("year must be a valid four-digit year");
+
+  const legacyValue = value("legacy_id");
+  const legacyId = legacyValue ? Number(legacyValue) : null;
+  if (legacyValue && (!Number.isInteger(legacyId) || legacyId < 0)) errors.push("legacy_id must be a whole number");
+  if (legacyValue && Number.isInteger(legacyId)) {
+    if (seenLegacyIds.has(legacyId)) errors.push(`duplicate legacy_id ${legacyId} in this file`);
+    seenLegacyIds.add(legacyId);
+  }
+
+  if (errors.length) return { error: `Row ${rowNumber}: ${errors.join("; ")}` };
+  const activeValue = value("is_active").toLowerCase();
+  return {
+    question: {
+      ...(legacyId === null ? {} : { legacy_id: legacyId }),
+      examination: value("examination"),
+      subject: value("subject"),
+      topic: value("topic") || null,
+      question_text: value("question_text"),
+      option_a: value("option_a"),
+      option_b: value("option_b"),
+      option_c: value("option_c"),
+      option_d: value("option_d"),
+      correct_answer: correctAnswer,
+      explanation: value("explanation") || null,
+      difficulty,
+      year,
+      marks,
+      is_active: !["false", "0", "no", "n", "draft", "unpublished"].includes(activeValue),
+      deleted_at: null,
+    },
+  };
+}
+
+async function readQuestionImport(file) {
+  const text = await file.text();
+  const isJson = file.name.toLowerCase().endsWith(".json");
+  let rows;
+  if (isJson) {
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      throw new Error("The JSON file could not be parsed.");
+    }
+    rows = Array.isArray(parsed) ? parsed : parsed?.questions;
+    if (!Array.isArray(rows)) throw new Error("JSON must contain an array of questions or a questions array property.");
+  } else {
+    const parsed = parseCsv(text);
+    if (parsed.length < 2) throw new Error("The CSV file must contain a header row and at least one question.");
+    const headers = parsed[0].map(normalizeImportHeader);
+    rows = parsed.slice(1).map((values) => headers.reduce((result, header, index) => {
+      result[header] = values[index] ?? "";
+      return result;
+    }, {}));
+  }
+  if (!rows.length) throw new Error("The import file does not contain any questions.");
+
+  const seenLegacyIds = new Set();
+  const questions = [];
+  const errors = [];
+  rows.forEach((row, index) => {
+    const result = normalizeQuestionImportRow(canonicalizeQuestionRow(row), index + 2, seenLegacyIds);
+    if (result.error) errors.push(result.error);
+    else questions.push(result.question);
+  });
+  if (errors.length) {
+    const preview = errors.slice(0, 8).join("\n");
+    const suffix = errors.length > 8 ? `\n…and ${errors.length - 8} more row errors.` : "";
+    throw new Error(`${errors.length} question${errors.length === 1 ? "" : "s"} could not be imported:\n${preview}${suffix}`);
+  }
+  return questions;
+}
+
+function downloadQuestionTemplate() {
+  exportCsv([{
+    legacy_id: "",
+    examination: "UTME",
+    subject: "Mathematics",
+    topic: "Algebra",
+    question_text: "If 2x + 3 = 7, what is x?",
+    option_a: "1",
+    option_b: "2",
+    option_c: "3",
+    option_d: "4",
+    correct_answer: "B",
+    explanation: "Subtract 3 and divide by 2.",
+    difficulty: "Easy",
+    year: "2025",
+    marks: "1",
+    is_active: "true",
+  }], "exampro-question-import-template.csv");
+}
+
 function UsersView({ users }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
@@ -268,8 +475,28 @@ function QuestionsView({ questions, onQuestionChange }) {
   const [exam, setExam] = useState("all");
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState("");
+  const importInputRef = useRef(null);
   const examinations = useMemo(() => Array.from(new Set(questions.map((question) => question.examination).filter(Boolean))).sort(), [questions]);
   const filtered = useMemo(() => questions.filter((question) => `${question.question_text} ${question.subject} ${question.topic}`.toLowerCase().includes(query.toLowerCase()) && (exam === "all" || question.examination === exam)), [questions, query, exam]);
+  async function importQuestions(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setImporting(true);
+    setImportError("");
+    try {
+      const imported = await readQuestionImport(file);
+      const result = await insertRemoteQuestions(imported);
+      if (result.error) throw result.error;
+      onQuestionChange([...(result.data || []), ...questions], `${imported.length} question${imported.length === 1 ? "" : "s"} imported to Supabase`);
+    } catch (error) {
+      setImportError(error.message || "Unable to import questions.");
+    } finally {
+      setImporting(false);
+    }
+  }
   async function saveQuestion(payload) {
     const result = editing ? await updateRemoteQuestion(editing.id, payload) : await insertRemoteQuestion(payload);
     if (result.error) throw result.error;
@@ -279,7 +506,7 @@ function QuestionsView({ questions, onQuestionChange }) {
     setEditing(null);
   }
   const unpublished = questions.filter((question) => question.is_active === false || question.deleted_at).length;
-  return <><SectionHeading eyebrow="CONTENT MANAGEMENT" title="Question bank" description="Create and publish the real content downloaded by student devices." action={<button className="primary-button" onClick={() => { setEditing(null); setShowModal(true); }}><Icon name="plus" size={16} /> Add question</button>} /><div className="sub-metrics question-metrics"><div><span>Total questions</span><strong>{formatNumber(questions.length)}</strong></div><div><span>Published</span><strong>{formatNumber(questions.length - unpublished)}</strong></div><div><span>Unpublished</span><strong>{formatNumber(unpublished)}</strong></div><div><span>Subjects</span><strong>{formatNumber(new Set(questions.map((q) => q.subject).filter(Boolean)).size)}</strong></div></div><section className="panel list-panel"><div className="list-toolbar"><label className="table-search wide"><Icon name="search" size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search question text, subject, or topic" /></label><select value={exam} onChange={(event) => setExam(event.target.value)}><option value="all">All exams</option>{examinations.map((value) => <option key={value} value={value}>{value}</option>)}</select><button className="secondary-button" onClick={() => exportCsv(filtered, "exampro-questions.csv")} disabled={!filtered.length}><Icon name="download" size={15} /> Export live data</button></div><div className="responsive-table"><table><thead><tr><th>Question</th><th>Exam</th><th>Subject</th><th>Difficulty</th><th>Marks</th><th>Status</th><th /></tr></thead><tbody>{filtered.map((question) => <tr key={question.id}><td><div className="question-cell"><strong>{question.question_text}</strong><small>{question.topic || "—"} · Correct answer {question.correct_answer}</small></div></td><td><Pill tone="neutral">{question.examination}</Pill></td><td>{question.subject}</td><td><Pill tone={question.difficulty === "Hard" ? "danger" : question.difficulty === "Easy" ? "success" : "warning"}>{question.difficulty}</Pill></td><td>{question.marks}</td><td><StatusPill status={question.is_active === false || question.deleted_at ? "suspended" : "active"} /></td><td><button className="row-menu" onClick={() => { setEditing(question); setShowModal(true); }}>Edit</button></td></tr>)}</tbody></table>{!filtered.length && <EmptyState title="No matching questions" description="No live question matches this search or examination filter." />}</div></section>{showModal && <QuestionModal question={editing} onClose={() => { setShowModal(false); setEditing(null); }} onSave={saveQuestion} />}</>;
+  return <><SectionHeading eyebrow="CONTENT MANAGEMENT" title="Question bank" description="Create and publish the real content downloaded by student devices." action={<div className="section-actions"><button className="secondary-button" onClick={downloadQuestionTemplate}><Icon name="download" size={15} /> CSV template</button><button className="secondary-button" onClick={() => importInputRef.current?.click()} disabled={importing}><Icon name="upload" size={15} /> {importing ? "Importing…" : "Import questions"}</button><input ref={importInputRef} type="file" accept=".csv,.json,text/csv,application/json" onChange={importQuestions} style={{ display: "none" }} /><button className="primary-button" onClick={() => { setEditing(null); setShowModal(true); }}><Icon name="plus" size={16} /> Add question</button></div>} />{importError && <div className="form-error import-error">Import failed: {importError}</div>}<div className="sub-metrics question-metrics"><div><span>Total questions</span><strong>{formatNumber(questions.length)}</strong></div><div><span>Published</span><strong>{formatNumber(questions.length - unpublished)}</strong></div><div><span>Unpublished</span><strong>{formatNumber(unpublished)}</strong></div><div><span>Subjects</span><strong>{formatNumber(new Set(questions.map((q) => q.subject).filter(Boolean)).size)}</strong></div></div><section className="panel list-panel"><div className="list-toolbar"><label className="table-search wide"><Icon name="search" size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search question text, subject, or topic" /></label><select value={exam} onChange={(event) => setExam(event.target.value)}><option value="all">All exams</option>{examinations.map((value) => <option key={value} value={value}>{value}</option>)}</select><button className="secondary-button" onClick={() => exportCsv(filtered, "exampro-questions.csv")} disabled={!filtered.length}><Icon name="download" size={15} /> Export live data</button></div><div className="responsive-table"><table><thead><tr><th>Question</th><th>Exam</th><th>Subject</th><th>Difficulty</th><th>Marks</th><th>Status</th><th /></tr></thead><tbody>{filtered.map((question) => <tr key={question.id}><td><div className="question-cell"><strong>{question.question_text}</strong><small>{question.topic || "—"} · Correct answer {question.correct_answer}</small></div></td><td><Pill tone="neutral">{question.examination}</Pill></td><td>{question.subject}</td><td><Pill tone={question.difficulty === "Hard" ? "danger" : question.difficulty === "Easy" ? "success" : "warning"}>{question.difficulty}</Pill></td><td>{question.marks}</td><td><StatusPill status={question.is_active === false || question.deleted_at ? "suspended" : "active"} /></td><td><button className="row-menu" onClick={() => { setEditing(question); setShowModal(true); }}>Edit</button></td></tr>)}</tbody></table>{!filtered.length && <EmptyState title="No matching questions" description="No live question matches this search or examination filter." />}</div></section>{showModal && <QuestionModal question={editing} onClose={() => { setShowModal(false); setEditing(null); }} onSave={saveQuestion} />}</>;
 }
 
 function QuestionModal({ question, onClose, onSave }) {
@@ -403,7 +630,7 @@ export default function App() {
     showToast("Signed out");
   }
 
-  function updateQuestions(nextQuestions) { setData((current) => ({ ...current, questions: nextQuestions })); showToast("Question saved to Supabase"); }
+  function updateQuestions(nextQuestions, message = "Question saved to Supabase") { setData((current) => ({ ...current, questions: nextQuestions })); showToast(message); }
   function updateExams(nextExams) { setData((current) => ({ ...current, exams: nextExams })); showToast("Exam configuration saved to Supabase"); }
 
   if (!supabaseConfigured) return <ConfigurationScreen />;
