@@ -131,25 +131,33 @@ publishable key, so users do not need to edit the executable. A nearby
 configuration for another project. Never put a service-role key in the
 executable, desktop environment, or React bundle.
 
-## 📦 Windows executable
+## 📦 Windows installer
 
-A Windows build is defined in `packaging/ExamPro.spec` and is produced by
-GitHub Actions on a Windows runner. To build it locally on Windows:
+The Windows build includes both a portable executable and a normal setup
+wizard. The installer creates Start-menu and desktop shortcuts, installs
+ExamPro under the current user's Windows programs directory, and registers a
+standard uninstaller. It does not require Python or administrator access.
+
+To build locally on Windows, install Python, PyInstaller, and Inno Setup, then
+run:
 
 ```powershell
 python -m pip install -r requirements.txt pyinstaller
 pyinstaller packaging/ExamPro.spec --clean --noconfirm
+iscc packaging/ExamPro.iss
 ```
 
-The executable is created at `dist/ExamPro.exe`. The packaged application
-includes the question bank, branding assets, and QtAwesome fonts; each
-student's SQLite database is still stored in their user profile under
-`~/.exampro`, so upgrading the executable does not replace their data.
+The setup file is created at `dist/installer/ExamPro-Setup.exe`. The portable
+executable remains available at `dist/ExamPro.exe`.
 
-To create a downloadable build from GitHub, run the **Build Windows
-executable** workflow manually or push a version tag such as `v1.0.0`. The
-workflow publishes an `ExamPro-Windows` artifact. GitHub supplies the outer
-ZIP automatically; extract it once to get `ExamPro.exe`.
+The packaged application includes the question bank, branding assets, and
+QtAwesome fonts. Each student's SQLite database is stored separately in their
+user profile under `~/.exampro`, so installing or upgrading ExamPro does not
+replace their data.
+
+GitHub Actions builds both artifacts on pushes to an `arena/**` branch, manual
+runs, and version tags such as `v1.0.0`. Download **ExamPro-Windows-Installer**
+for the setup wizard or **ExamPro-Windows-Portable** for the standalone EXE.
 
 ## 🗂 Project structure
 
