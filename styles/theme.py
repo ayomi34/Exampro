@@ -489,10 +489,15 @@ QPushButton#ExamFilterBtn:checked {{
 #ExamRulesLabel {{
     background-color: rgba(249,115,22,0.08);
     border: 1px solid rgba(249,115,22,0.22);
-    border-radius: 8px;
+    border-radius: 10px;
     color: {c['text']};
-    padding: 9px 11px;
-    font-size: 11.5px;
+    padding: 13px 16px;
+    font-size: 12.5px;
+}}
+#DetailTile {{
+    background-color: rgba(249,115,22,0.08);
+    border: 1px solid rgba(249,115,22,0.22);
+    border-radius: 12px;
 }}
 /* The calculator stays light even when the student uses ExamPro's dark
    theme, so number keys and the display remain familiar and high contrast. */
