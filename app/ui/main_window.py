@@ -1,5 +1,6 @@
 """Top-level application window: auth flow, onboarding, and the main app shell."""
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QStackedWidget, QApplication,
     QMessageBox,
@@ -56,7 +57,7 @@ class MainWindow(QMainWindow):
         # outside this window's UI thread.
         self.sync_controller = SyncController(self)
         self.sync_controller.status_changed.connect(self._on_sync_status)
-        self.resize(1440, 900)
+        self._set_initial_window_geometry()
 
         self.root = QWidget()
         self.root.setObjectName("AppRoot")
@@ -89,6 +90,39 @@ class MainWindow(QMainWindow):
         self._wire_shell_events()
 
         self.outer_stack.setCurrentWidget(self.splash_page)
+
+    def _set_initial_window_geometry(self):
+        """Fit the first normal window to the usable screen area.
+
+        The old fixed 1440x900 startup size can extend below the Windows
+        taskbar on a laptop or a smaller monitor. In that state the onboarding
+        Back/Continue footer (and other bottom actions) appears missing until
+        the user maximizes the window. Keep the normal window usable from the
+        first launch while retaining the generous desktop size on larger
+        screens.
+        """
+        screen = QGuiApplication.primaryScreen()
+        if screen is None:
+            self.resize(1440, 900)
+            return
+
+        available = screen.availableGeometry()
+        edge_padding = 24
+        fit_width = max(1, available.width() - (edge_padding * 2))
+        fit_height = max(1, available.height() - (edge_padding * 2))
+
+        # On small screens the available area can be smaller than the
+        # desktop-oriented minimum. Lower the effective minimum only as much
+        # as necessary so the window, including its frame, remains on-screen.
+        self.setMinimumSize(
+            min(WINDOW_MIN_WIDTH, fit_width),
+            min(WINDOW_MIN_HEIGHT, fit_height),
+        )
+        self.resize(min(1440, fit_width), min(900, fit_height))
+
+        frame = self.frameGeometry()
+        frame.moveCenter(available.center())
+        self.move(frame.topLeft())
 
     # =====================================================================
     # App shell (sidebar + header + page stack) construction
