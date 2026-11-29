@@ -7,7 +7,7 @@ The admin console is a React/Vite application for managing ExamPro's Supabase-ba
 The console is optimised for both desktop and mobile:
 
 - **Desktop** keeps the persistent sidebar navigation with the full section list.
-- **Mobile** (≤760px) hides the sidebar and switches to a fixed bottom navigation bar with the four day-to-day sections (Overview, Users, Questions, Exams) plus a **More** sheet holding Attempts, Notifications, Settings, and Sign out. Forms, modals, tables, and touch targets are adapted for small screens.
+- **Mobile and small tablets** (≤860px, covering phones in every orientation and 768–834px portrait tablets) hide the sidebar and switch to a fixed bottom navigation bar with the four day-to-day sections (Overview, Users, Questions, Exams) plus a **More** sheet holding Attempts, Notifications, Settings, and Sign out. Forms, modals, tables, and touch targets are adapted for small screens.
 
 ## Run locally
 

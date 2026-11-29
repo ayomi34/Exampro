@@ -28,9 +28,13 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; background: var(--canvas); }
+/* Stop mobile browsers re-scaling text on rotation ("text inflation"),
+   which shows up as the page zooming in and out on phones. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* The layout must fit the viewport exactly: no sideways panning. */
+body { margin: 0; min-width: 320px; max-width: 100%; overflow-x: hidden; background: var(--canvas); }
 button, input, select, textarea { font: inherit; }
-button { cursor: pointer; }
+button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: not-allowed; opacity: 0.68; }
 
 .admin-app { min-height: 100vh; display: flex; }
@@ -143,11 +147,20 @@ button:disabled { cursor: not-allowed; opacity: 0.68; }
 .login-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f5f7fa; }.login-glow, .login-glow-one, .login-glow-two { display: none; }
 .login-card { width: min(420px, 100%); border: 1px solid #e3e8ee; border-radius: 14px; background: #fff; box-shadow: 0 18px 50px rgba(16, 42, 67, 0.09); padding: 38px; }.login-card > .brand-lockup { color: var(--navy-900); }.login-card > .brand-lockup .brand-mark { color: #fff; background: var(--navy-900); }.login-copy { margin: 52px 0 27px; }.login-copy h1 { color: var(--navy-900); font: 800 30px Manrope, sans-serif; letter-spacing: -0.06em; line-height: 1.13; margin: 0; }.login-form { display: grid; gap: 17px; }.login-form input { height: 45px; }.remember-row { display: block !important; margin-top: -2px; }.remember-label { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 11px; font-weight: 500; }.remember-label input { width: 15px; height: 15px; margin: 0; accent-color: var(--navy-900); }.login-button { height: 44px; width: 100%; margin-top: 4px; background: var(--navy-900); }.login-button:hover { background: #173b5b; }.app-loading { min-height: 100vh; display: grid; place-items: center; align-content: center; gap: 14px; color: var(--muted); font-size: 11px; }.app-loading .brand-lockup { color: var(--navy-900); }
 
+/* Mobile-only navigation surfaces — hidden on desktop by default. These
+   defaults MUST stay above the media queries: media queries add no
+   specificity, so an equal base rule placed later always wins and the
+   bottom navigation would never appear. */
+.topbar-title, .bottom-nav, .more-sheet-backdrop { display: none; }
+
 @media (max-width: 1120px) { .sidebar { width: 216px; flex-basis: 216px; }.topbar { padding: 0 25px; }.content-area { padding-left: 25px; padding-right: 25px; }.metric-grid { grid-template-columns: repeat(2, 1fr); }.dashboard-grid, .lower-grid, .notification-admin-grid { grid-template-columns: 1fr; }.exam-card-grid { grid-template-columns: repeat(2, 1fr); } }
-/* ---- Mobile layout (≤760px): sidebar hides, bottom navigation takes over */
-@media (max-width: 760px) {
+/* ---- Mobile layout (≤860px): sidebar hides, bottom navigation takes over.
+   The breakpoint covers phones in every orientation and small tablets
+   (768–834px portrait), which must get the mobile layout too. */
+@media (max-width: 860px) {
   .sidebar { display: none; }
   .bottom-nav { display: flex; }
+  .more-sheet-backdrop { display: block; }
   .topbar { padding: 0 16px; height: 62px; }
   .breadcrumb { display: none; }
   .topbar-title { display: block; font: 800 15px Manrope, sans-serif; color: var(--navy-900); letter-spacing: -0.03em; }
@@ -183,19 +196,18 @@ button:disabled { cursor: not-allowed; opacity: 0.68; }
   /* Roomier touch targets. */
   .primary-button, .secondary-button { min-height: 44px; }
   .icon-button { width: 40px; height: 40px; }
-  /* 16px keeps iOS Safari from zooming into focused fields. */
-  .question-form input, .question-form select, .question-form textarea,
-  .login-form input, .notification-form input, .notification-form select,
-  .notification-form textarea, .list-toolbar select, .table-search input { font-size: 16px; }
+  /* 16px on every text field keeps iOS Safari from zooming in when a
+     field is focused and back out when it is dismissed. */
+  input, select, textarea { font-size: 16px; }
 }
 @media (max-width: 480px) { .topbar-actions { gap: 5px; }.content-area { padding-left: 11px; padding-right: 11px; }.metric-grid { grid-template-columns: 1fr 1fr; }.metric-top > span { max-width: 75px; line-height: 1.25; }.metric-detail { flex-direction: column; gap: 2px; }.panel { padding: 15px; }.ring-wrap { justify-content: flex-start; }.ring-stats { gap: 12px; }.login-card { padding: 26px 20px; }.login-copy { margin: 36px 0 22px; }.login-copy h1 { font-size: 26px; } }
 
 .settings-card-single { max-width: 720px; min-height: 0; }.settings-meta { color: var(--muted); font-size: 10px; }.settings-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }.logout-primary { min-height: 35px; border: 1px solid #e1b6b6; border-radius: 7px; padding: 0 13px; display: inline-flex; align-items: center; gap: 8px; color: #a34848; background: #fff7f7; font: 700 10px Manrope, sans-serif; cursor: pointer; }.logout-primary:hover { color: #8f3030; background: #ffefef; }
 
-/* ---- Mobile bottom navigation + "More" sheet (visible ≤760px) --------- */
-.topbar-title { display: none; }
+/* ---- Mobile bottom navigation + "More" sheet (visible ≤860px) ---------
+   Display is controlled by the hidden-defaults block above the media
+   queries plus the ≤860px media query — keep no `display` rules here. */
 .bottom-nav {
-  display: none;
   position: fixed;
   z-index: 30;
   left: 0;
@@ -231,7 +243,7 @@ button:disabled { cursor: not-allowed; opacity: 0.68; }
 .bottom-nav-item.active { color: var(--navy-900); background: rgba(242, 140, 40, 0.13); }
 .bottom-nav-item.active svg { color: var(--orange); }
 
-.more-sheet-backdrop { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(7, 26, 45, 0.45); }
+.more-sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(7, 26, 45, 0.45); }
 .more-sheet {
   position: absolute;
   left: 0;
