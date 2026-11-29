@@ -36,6 +36,21 @@ const navItems = [
   { id: "notifications", label: "Notifications", icon: "bell" },
 ];
 
+// Mobile bottom bar: the four day-to-day sections stay one tap away; the
+// rest live behind a "More" sheet so every target stays comfortably large.
+const bottomNavItems = [
+  { id: "overview", label: "Overview", icon: "grid" },
+  { id: "users", label: "Users", icon: "users" },
+  { id: "questions", label: "Questions", icon: "book" },
+  { id: "exams", label: "Exams", icon: "clock" },
+];
+
+const moreNavItems = [
+  { id: "attempts", label: "Attempts", icon: "activity", detail: "Student exam activity" },
+  { id: "notifications", label: "Notifications", icon: "bell", detail: "Message students" },
+  { id: "settings", label: "Settings", icon: "settings", detail: "Account and connection" },
+];
+
 const iconPaths = {
   grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   users: "M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20M9.5 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM17 11a3 3 0 1 0-1.2-5.75M17 14.5h.5a4 4 0 0 1 4 4V20",
@@ -52,6 +67,7 @@ const iconPaths = {
   trend: "M4 16l5-5 4 3 7-8M15 6h5v5",
   check: "m5 12 4 4L19 6",
   close: "m6 6 12 12M18 6 6 18",
+  more: "M6 12h.01M12 12h.01M18 12h.01",
   download: "M12 3v12M7 10l5 5 5-5M4 21h16",
   upload: "M12 15V3M7 8l5-5 5 5M4 21h16",
   shield: "M12 3 20 7v5c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V7l8-4Z",
@@ -241,7 +257,61 @@ function Sidebar({ activeView, onNavigate, onLogout, userCount }) {
 function Topbar({ activeView, onRefresh, refreshing, profile }) {
   const label = navItems.find((item) => item.id === activeView)?.label || "Settings";
   const displayName = profile?.full_name?.trim() || profile?.email || "Admin account";
-  return <header className="topbar"><div className="breadcrumb"><span>Admin</span><b>/</b><strong>{label}</strong></div><div className="topbar-actions"><button className={`icon-button ${refreshing ? "spinning" : ""}`} onClick={onRefresh} title="Refresh live data"><Icon name="refresh" size={18} /></button><div className="topbar-divider" /><div className="admin-identity"><div className="avatar avatar-small">{initials(displayName)}</div><div><strong>{displayName}</strong><span>{profile?.email || "Supabase workspace"}</span></div></div></div></header>;
+  return <header className="topbar"><div className="breadcrumb"><span>Admin</span><b>/</b><strong>{label}</strong></div><strong className="topbar-title">{label}</strong><div className="topbar-actions"><button className={`icon-button ${refreshing ? "spinning" : ""}`} onClick={onRefresh} title="Refresh live data"><Icon name="refresh" size={18} /></button><div className="topbar-divider" /><div className="admin-identity"><div className="avatar avatar-small">{initials(displayName)}</div><div><strong>{displayName}</strong><span>{profile?.email || "Supabase workspace"}</span></div></div></div></header>;
+}
+
+function BottomNav({ activeView, onNavigate, onOpenMore }) {
+  const moreActive = moreNavItems.some((item) => item.id === activeView);
+  return (
+    <nav className="bottom-nav" aria-label="Admin sections">
+      {bottomNavItems.map((item) => (
+        <button
+          key={item.id}
+          className={`bottom-nav-item ${activeView === item.id ? "active" : ""}`}
+          onClick={() => onNavigate(item.id)}
+          aria-current={activeView === item.id ? "page" : undefined}
+        >
+          <Icon name={item.icon} size={19} />
+          <span>{item.label}</span>
+        </button>
+      ))}
+      <button
+        className={`bottom-nav-item ${moreActive ? "active" : ""}`}
+        onClick={onOpenMore}
+        aria-haspopup="dialog"
+      >
+        <Icon name="more" size={19} />
+        <span>More</span>
+      </button>
+    </nav>
+  );
+}
+
+function MoreSheet({ open, activeView, onNavigate, onClose, onLogout }) {
+  if (!open) return null;
+  return (
+    <div className="more-sheet-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <section className="more-sheet" role="dialog" aria-label="More sections">
+        <div className="more-sheet-handle" />
+        <p className="more-sheet-heading">MORE SECTIONS</p>
+        {moreNavItems.map((item) => (
+          <button
+            key={item.id}
+            className={`more-sheet-item ${activeView === item.id ? "active" : ""}`}
+            onClick={() => onNavigate(item.id)}
+          >
+            <span className="more-sheet-icon"><Icon name={item.icon} size={17} /></span>
+            <span className="more-sheet-copy"><strong>{item.label}</strong><small>{item.detail}</small></span>
+            <Icon name="arrow" size={15} />
+          </button>
+        ))}
+        <button className="more-sheet-item more-sheet-signout" onClick={onLogout}>
+          <span className="more-sheet-icon"><Icon name="close" size={16} /></span>
+          <span className="more-sheet-copy"><strong>Sign out</strong><small>End this admin session</small></span>
+        </button>
+      </section>
+    </div>
+  );
 }
 
 function MetricCard({ label, value, detail, icon, tone = "blue" }) {
@@ -762,6 +832,26 @@ export default function App() {
   const [dataError, setDataError] = useState("");
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
   const [toast, setToast] = useState("");
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  function navigate(view) {
+    setMoreOpen(false);
+    setActiveView(view);
+    window.scrollTo({ top: 0 });
+  }
+
+  useEffect(() => {
+    if (!moreOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setMoreOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [moreOpen]);
 
   function showToast(message) {
     setToast(message);
@@ -859,5 +949,5 @@ export default function App() {
   if (!authChecked || loading) return <div className="app-loading"><Logo /><span>Loading live workspace…</span></div>;
   if (!authenticated) return <LoginScreen onLogin={handleLogin} />;
 
-  return <div className="admin-app"><Sidebar activeView={activeView} onNavigate={setActiveView} onLogout={handleLogout} userCount={data.users.length} /><div className="main-column"><Topbar activeView={activeView} onRefresh={() => loadData(true)} refreshing={refreshing} profile={data.currentProfile} /><main className="content-area">{dataError && <div className="form-error">Live data error: {dataError}</div>}{activeView === "overview" && <Overview data={data} onNavigate={setActiveView} />}{activeView === "users" && <UsersView users={data.users} onNavigate={setActiveView} onUserChange={updateUsers} currentProfile={data.currentProfile} onPasswordReset={handlePasswordReset} />}{activeView === "questions" && <QuestionsView questions={data.questions} onQuestionChange={updateQuestions} />}{activeView === "exams" && <ExamsView exams={data.exams} onExamChange={updateExams} />}{activeView === "attempts" && <AttemptsView attempts={data.attempts} />}{activeView === "notifications" && <NotificationsView users={data.users} notifications={data.notifications} onSent={handleNotificationsSent} />}{activeView === "settings" && <SettingsView profile={data.currentProfile} dataError={dataError} lastSyncedAt={lastSyncedAt} onRefresh={() => loadData(true)} onLogout={handleLogout} refreshing={refreshing} />}</main></div><Toast message={toast} onClose={() => setToast("")} /></div>;
+  return <div className="admin-app"><Sidebar activeView={activeView} onNavigate={navigate} onLogout={handleLogout} userCount={data.users.length} /><div className="main-column"><Topbar activeView={activeView} onRefresh={() => loadData(true)} refreshing={refreshing} profile={data.currentProfile} /><main className="content-area">{dataError && <div className="form-error">Live data error: {dataError}</div>}{activeView === "overview" && <Overview data={data} onNavigate={navigate} />}{activeView === "users" && <UsersView users={data.users} onNavigate={navigate} onUserChange={updateUsers} currentProfile={data.currentProfile} onPasswordReset={handlePasswordReset} />}{activeView === "questions" && <QuestionsView questions={data.questions} onQuestionChange={updateQuestions} />}{activeView === "exams" && <ExamsView exams={data.exams} onExamChange={updateExams} />}{activeView === "attempts" && <AttemptsView attempts={data.attempts} />}{activeView === "notifications" && <NotificationsView users={data.users} notifications={data.notifications} onSent={handleNotificationsSent} />}{activeView === "settings" && <SettingsView profile={data.currentProfile} dataError={dataError} lastSyncedAt={lastSyncedAt} onRefresh={() => loadData(true)} onLogout={handleLogout} refreshing={refreshing} />}</main></div><BottomNav activeView={activeView} onNavigate={navigate} onOpenMore={() => setMoreOpen(true)} /><MoreSheet open={moreOpen} activeView={activeView} onNavigate={navigate} onClose={() => setMoreOpen(false)} onLogout={async () => { setMoreOpen(false); await handleLogout(); }} /><Toast message={toast} onClose={() => setToast("")} /></div>;
 }
