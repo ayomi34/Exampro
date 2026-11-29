@@ -43,6 +43,8 @@ def _migrate_schema():
         for column, ddl in {
             "cloud_user_id": "ALTER TABLE users ADD COLUMN cloud_user_id VARCHAR(64)",
             "cloud_auth_linked_at": "ALTER TABLE users ADD COLUMN cloud_auth_linked_at DATETIME",
+            "cloud_status": "ALTER TABLE users ADD COLUMN cloud_status VARCHAR(20)",
+            "cloud_role": "ALTER TABLE users ADD COLUMN cloud_role VARCHAR(20)",
         }.items():
             if column not in user_cols:
                 conn.exec_driver_sql(ddl)

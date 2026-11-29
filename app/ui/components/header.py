@@ -181,6 +181,8 @@ class TopHeader(QWidget):
             "confirmation_required": ("Confirm email", "#B54708"),
             "auth_failed": ("Cloud unavailable", "#B42318"),
             "identity_conflict": ("Cloud account conflict", "#B42318"),
+            "account_suspended": ("Account suspended", "#B42318"),
+            "account_pending": ("Account pending", "#B54708"),
             "error": ("Sync issue", "#B42318"),
         }
         text, color = labels.get(status, ("Offline", "#667085"))

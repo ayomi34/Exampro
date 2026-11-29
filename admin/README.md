@@ -27,23 +27,26 @@ Supabase configuration is required. Without the environment variables, the dashb
    mock-exam snapshots and realtime updates for the admin panel.
 5. Run `supabase/migrations/004_admin_notifications.sql` to enable admin-authored
    messages for individual students or all active students.
-6. Alternatively, from the repository root with the Supabase CLI linked to the
+6. Run `supabase/migrations/005_protect_admin_account_controls.sql` to prevent
+   an administrator/editor from changing their own role or account status
+   through direct API calls.
+7. Alternatively, from the repository root with the Supabase CLI linked to the
    project, run `supabase db push`.
-7. Create an administrator in Supabase Auth.
-8. Promote that user's row in `public.profiles` to `role = 'admin'`.
-9. Add the project URL and browser-safe key to `admin/.env.local` using
-   `VITE_SUPABASE_URL` and either `VITE_SUPABASE_ANON_KEY` or
-   `VITE_SUPABASE_PUBLISHABLE_KEY`.
-10. For a hosted deployment, add those same `VITE_` variables in the hosting
-   provider's environment settings for the deployed admin project, then
-   rebuild. A local `.env.local` file is ignored and is not deployed.
+8. Create an administrator in Supabase Auth.
+9. Promote that user's row in `public.profiles` to `role = 'admin'`.
+10. Add the project URL and browser-safe key to `admin/.env.local` using
+    `VITE_SUPABASE_URL` and either `VITE_SUPABASE_ANON_KEY` or
+    `VITE_SUPABASE_PUBLISHABLE_KEY`.
+11. For a hosted deployment, add those same `VITE_` variables in the hosting
+    provider's environment settings for the deployed admin project, then
+    rebuild. A local `.env.local` file is ignored and is not deployed.
 
 Never put a Supabase service-role key in this React application. Privileged operations belong in protected server routes or Supabase Edge Functions.
 
 ## Current dashboard areas
 
 - Overview metrics, activity chart, exam health, and admin checklist
-- Student directory with search and status filters
+- Student directory with search, profile management, role/status controls, and password-reset email actions
 - Question bank with search, filters, create/edit form, and CSV/JSON bulk import
 - Mock-exam configuration management synchronized with the desktop app
 - Exam-attempt monitoring with profile-name relationships and live in-progress progress

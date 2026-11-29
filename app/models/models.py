@@ -31,6 +31,8 @@ class User(Base):
     # locally; the bcrypt password_hash is never part of a sync payload.
     cloud_user_id = Column(String(64), unique=True, nullable=True, index=True)
     cloud_auth_linked_at = Column(DateTime, nullable=True)
+    cloud_status = Column(String(20), nullable=True)
+    cloud_role = Column(String(20), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     profile = relationship("Profile", back_populates="user", uselist=False,

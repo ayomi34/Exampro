@@ -27,10 +27,11 @@ class FakeCloud:
     cloud_user_id = "cloud-user-1"
 
     def __init__(self, question_rows=None, exam_rows=None, notification_rows=None,
-                 fail_rpc=False):
+                 profile_rows=None, fail_rpc=False):
         self.question_rows = question_rows or []
         self.exam_rows = exam_rows or []
         self.notification_rows = notification_rows or []
+        self.profile_rows = profile_rows or []
         self.fail_rpc = fail_rpc
         self.rpc_calls = []
         self.upsert_calls = []
@@ -42,6 +43,8 @@ class FakeCloud:
             return self.exam_rows
         if table == "notifications":
             return self.notification_rows
+        if table == "profiles":
+            return self.profile_rows
         return []
 
     def rpc(self, name, payload):
@@ -269,6 +272,24 @@ class SyncTests(unittest.TestCase):
             remote_id="notification-cloud-1").all()
         self.assertEqual(len(notifications), 1)
         self.assertTrue(notifications[0].is_read)
+
+    def test_admin_suspension_is_mirrored_to_local_account_status(self):
+        manager = SyncManager(
+            self.user.id,
+            FakeCloud(profile_rows=[{
+                "id": "cloud-user-1",
+                "full_name": "Offline Student",
+                "role": "student",
+                "status": "suspended",
+                "examination": "UTME",
+            }]),
+        )
+        result = manager.sync_once()
+        self.assertEqual(result["status"], "account_suspended")
+        db = get_session()
+        user = db.get(User, self.user.id)
+        self.assertEqual(user.cloud_status, "suspended")
+        self.assertEqual(user.cloud_role, "student")
 
     def test_catalog_filters_match_each_remote_table_schema(self):
         manager = SyncManager(self.user.id, FakeCloud())

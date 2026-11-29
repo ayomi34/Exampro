@@ -166,6 +166,23 @@ export async function updateRemoteExam(id, changes) {
   return client.from("mock_exams").update(changes).eq("id", id).select().single();
 }
 
+export async function updateRemoteProfile(id, changes) {
+  const client = requireSupabase();
+  return client.from("profiles").update(changes).eq("id", id).select().single();
+}
+
+export async function sendRemotePasswordReset(email) {
+  const client = requireSupabase();
+  return client.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: `${window.location.origin}/?reset=1`,
+  });
+}
+
+export async function updateCurrentPassword(password) {
+  const client = requireSupabase();
+  return client.auth.updateUser({ password });
+}
+
 export function subscribeToRemoteChanges(onChange) {
   if (!supabase) return () => {};
   const channel = supabase

@@ -456,8 +456,17 @@ class SyncManager:
 
         downloaded = 0
         uploaded = 0
+        account_status = "active"
         self.last_download_error = None
         try:
+            if cloud_user_id:
+                try:
+                    account_status = self._pull_current_profile(cloud_user_id)
+                except SupabaseAuthError:
+                    raise
+                except Exception as error:
+                    self.last_download_error = str(error)
+                    logger.warning("Account profile pull failed: %s", error)
             # Notifications are user-facing and must not be blocked by an
             # unrelated catalogue problem. Pull them first, then continue
             # with questions and exam configuration.
@@ -471,7 +480,8 @@ class SyncManager:
                     logger.warning("Notification pull failed: %s", error)
             downloaded += self._pull_questions()
             downloaded += self._pull_mock_exams()
-            uploaded = self._upload_outbox()
+            if account_status == "active":
+                uploaded = self._upload_outbox()
             db = get_session()
             try:
                 state = self._state(db)
@@ -481,9 +491,15 @@ class SyncManager:
             finally:
                 db.close()
             sync_error = self.last_upload_error or self.last_download_error
-            result_status = "offline" if sync_error else "synced"
-            result = {"status": result_status, "uploaded": uploaded,
-                      "downloaded": downloaded, "pending": self.pending_count()}
+            if account_status == "suspended":
+                result_status = "account_suspended"
+            elif account_status != "active":
+                result_status = "account_pending"
+            else:
+                result_status = "offline" if sync_error else "synced"
+            result = {"status": result_status, "account_status": account_status,
+                      "uploaded": uploaded, "downloaded": downloaded,
+                      "pending": self.pending_count()}
             if sync_error:
                 result["error"] = sync_error
             return result
@@ -630,6 +646,35 @@ class SyncManager:
                 state.mock_exams_cursor = iso_datetime(newest)
             db.commit()
             return applied
+        finally:
+            db.close()
+
+    def _pull_current_profile(self, cloud_user_id: str) -> str:
+        """Mirror admin-controlled account access into the local user row."""
+        rows = self.client.get(
+            "profiles",
+            select="id,full_name,role,status,examination",
+            filters={"id": f"eq.{cloud_user_id}"},
+            limit=1,
+            offset=0,
+        ) or []
+        if not isinstance(rows, list) or not rows:
+            return "active"
+        remote = rows[0]
+        status = str(remote.get("status") or "active").lower()
+        db = get_session()
+        try:
+            user = db.get(User, self.user_id)
+            if not user:
+                return status
+            user.cloud_status = status
+            user.cloud_role = remote.get("role")
+            if remote.get("full_name"):
+                user.full_name = str(remote["full_name"])[:120]
+            if user.profile and remote.get("examination"):
+                user.profile.examination = str(remote["examination"])[:40]
+            db.commit()
+            return status
         finally:
             db.close()
 

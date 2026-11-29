@@ -2,6 +2,7 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QStackedWidget, QApplication,
+    QMessageBox,
 )
 from app.config import APP_NAME, WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT
 from app.state import state
@@ -519,12 +520,28 @@ class MainWindow(QMainWindow):
             self.header.set_sync_status(status, details)
         if hasattr(self, "auth_page"):
             self.auth_page.set_cloud_status(status, details)
+        if status in {"account_suspended", "account_pending"}:
+            self._lock_cloud_account(status)
+            return
         if status in {"synced", "offline"} and state.current_user:
             self._update_notif_badge()
             if self.page_stack.currentIndex() == APP_PAGE_INDEX.get("overview"):
                 self.dashboard_page.refresh_notifications(state.current_user.id)
             elif self.page_stack.currentIndex() == APP_PAGE_INDEX.get("notifications"):
                 self.notifications_page.refresh(state.current_user.id)
+
+    def _lock_cloud_account(self, status):
+        """Stop a locally running session when Supabase revokes access."""
+        message = (
+            "An administrator suspended this account. Desktop access has been locked."
+            if status == "account_suspended" else
+            "This account is still pending administrator approval. Desktop access is locked."
+        )
+        self.sync_controller.stop()
+        state.clear()
+        self.outer_stack.setCurrentWidget(self.auth_page)
+        self.auth_page.show_sign_in()
+        QMessageBox.warning(self, "ExamPro account access", message)
 
     # ---- Theming -----------------------------------------------------------
     def _apply_theme(self, mode):

@@ -79,6 +79,8 @@ class AuthenticationPage(QWidget):
             "auth_failed": "Cloud: Authentication failed",
             "offline": "Cloud: Offline",
             "identity_conflict": "Cloud: Account conflict",
+            "account_suspended": "Cloud: Account suspended",
+            "account_pending": "Cloud: Account pending",
             "error": "Cloud: Sync issue",
         }
         text = labels.get(status, "Cloud: Checking…")
