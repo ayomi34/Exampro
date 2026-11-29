@@ -56,7 +56,7 @@ async function currentUserId() {
 
 export async function fetchRemoteDashboard() {
   const client = requireSupabase();
-  const [{ data: authData, error: authError }, profiles, questions, exams, attempts] = await Promise.all([
+  const [{ data: authData, error: authError }, profiles, questions, exams, attempts, notifications] = await Promise.all([
     client.auth.getUser(),
     readAllTable("profiles", {
       select: "id,email,full_name,role,status,examination,created_at",
@@ -78,6 +78,11 @@ export async function fetchRemoteDashboard() {
       orderBy: "updated_at",
       secondaryOrderBy: "id",
     }),
+    readAllTable("notifications", {
+      select: "id,user_id,title,message,icon,created_by,created_at,updated_at",
+      orderBy: "created_at",
+      secondaryOrderBy: "id",
+    }),
   ]);
 
   const firstError = [
@@ -86,6 +91,7 @@ export async function fetchRemoteDashboard() {
     questions.error,
     exams.error,
     attempts.error,
+    notifications.error,
   ].find(Boolean);
   if (firstError) throw firstError;
 
@@ -106,8 +112,27 @@ export async function fetchRemoteDashboard() {
       ...attempt,
       user_name: namesById.get(attempt.user_id) || "Unknown student",
     })),
+    notifications: (notifications.data || []).map((notification) => ({
+      ...notification,
+      user_name: namesById.get(notification.user_id) || "Unknown student",
+      sender_name: namesById.get(notification.created_by) || "Admin",
+    })),
     currentProfile,
   };
+}
+
+export async function sendRemoteNotifications({ recipientIds, title, message, icon = "bell" }) {
+  const client = requireSupabase();
+  const senderId = await currentUserId();
+  const rows = recipientIds.map((userId) => ({
+    user_id: userId,
+    title: title.trim(),
+    message: message.trim(),
+    icon,
+    created_by: senderId,
+  }));
+  if (!rows.length) return { data: [], error: new Error("Select at least one active student.") };
+  return client.from("notifications").insert(rows).select();
 }
 
 export async function insertRemoteQuestion(question) {
@@ -149,6 +174,7 @@ export function subscribeToRemoteChanges(onChange) {
     .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, onChange)
     .on("postgres_changes", { event: "*", schema: "public", table: "mock_exams" }, onChange)
     .on("postgres_changes", { event: "*", schema: "public", table: "exam_attempts" }, onChange)
+    .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, onChange)
     .subscribe();
   return () => supabase.removeChannel(channel);
 }

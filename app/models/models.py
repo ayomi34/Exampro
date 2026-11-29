@@ -296,11 +296,15 @@ class Notification(Base):
     __tablename__ = "notifications"
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"))
+    # Remote notifications are additive so seeded/local notifications keep
+    # working and can never be confused with a cloud message.
+    remote_id = Column(String(64), unique=True, nullable=True, index=True)
     title = Column(String(160))
-    message = Column(String(255))
+    message = Column(Text)
     icon = Column(String(30), default="bell")
     is_read = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+    remote_updated_at = Column(DateTime, nullable=True)
 
     user = relationship("User", back_populates="notifications")
 
@@ -318,6 +322,7 @@ class SyncState(Base):
     user_id = Column(Integer, ForeignKey("users.id"), unique=True, nullable=False)
     questions_cursor = Column(String(80), nullable=True)
     mock_exams_cursor = Column(String(80), nullable=True)
+    notifications_cursor = Column(String(80), nullable=True)
     last_success_at = Column(DateTime, nullable=True)
     last_error = Column(Text, nullable=True)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

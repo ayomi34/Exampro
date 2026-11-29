@@ -91,6 +91,20 @@ def _migrate_schema():
         if "resume_state" not in session_cols:
             conn.exec_driver_sql("ALTER TABLE practice_sessions ADD COLUMN resume_state TEXT")
 
+        notification_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(notifications)")}
+        notification_migrations = {
+            "remote_id": "ALTER TABLE notifications ADD COLUMN remote_id VARCHAR(64)",
+            "remote_updated_at": "ALTER TABLE notifications ADD COLUMN remote_updated_at DATETIME",
+        }
+        for column, ddl in notification_migrations.items():
+            if column not in notification_cols:
+                conn.exec_driver_sql(ddl)
+
+        sync_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(sync_state)")}
+        if "notifications_cursor" not in sync_cols:
+            conn.exec_driver_sql(
+                "ALTER TABLE sync_state ADD COLUMN notifications_cursor VARCHAR(80)")
+
         attempt_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(exam_attempts)")}
         attempt_migrations = {
             "resume_state": "ALTER TABLE exam_attempts ADD COLUMN resume_state TEXT",
@@ -116,6 +130,9 @@ def _migrate_schema():
         conn.exec_driver_sql(
             "CREATE UNIQUE INDEX IF NOT EXISTS exams_remote_id_idx "
             "ON exams(remote_id) WHERE remote_id IS NOT NULL")
+        conn.exec_driver_sql(
+            "CREATE UNIQUE INDEX IF NOT EXISTS notifications_remote_id_idx "
+            "ON notifications(remote_id) WHERE remote_id IS NOT NULL")
         conn.commit()
 
 

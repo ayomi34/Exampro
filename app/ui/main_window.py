@@ -243,6 +243,7 @@ class MainWindow(QMainWindow):
         self.dashboard_page.navigate_practice_generic.connect(lambda: self._navigate("practice"))
         self.dashboard_page.start_practice_requested.connect(self._start_practice_for_study_plan)
         self.dashboard_page.view_study_plan_requested.connect(lambda: self._navigate("study_plan"))
+        self.dashboard_page.view_notifications_requested.connect(lambda: self._navigate("notifications"))
 
         self.practice_setup_page.start_practice.connect(self._show_practice_instructions)
         self.practice_setup_page.resume_requested.connect(self._resume_practice_session)
@@ -514,6 +515,12 @@ class MainWindow(QMainWindow):
             self.header.set_sync_status(status, details)
         if hasattr(self, "auth_page"):
             self.auth_page.set_cloud_status(status, details)
+        if status in {"synced", "offline"} and state.current_user:
+            self._update_notif_badge()
+            if self.page_stack.currentIndex() == APP_PAGE_INDEX.get("overview"):
+                self.dashboard_page.refresh_notifications(state.current_user.id)
+            elif self.page_stack.currentIndex() == APP_PAGE_INDEX.get("notifications"):
+                self.notifications_page.refresh(state.current_user.id)
 
     # ---- Theming -----------------------------------------------------------
     def _apply_theme(self, mode):

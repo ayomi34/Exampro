@@ -1,13 +1,15 @@
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, Signal, QSize
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QScrollArea, QProgressBar,
 )
 
 from app.services.stats_service import dashboard_stats
-from app.services import study_plan_service
+from app.services import study_plan_service, notification_service
 from app.ui.components.cards import StatCard, HeroCard, ExamCard, Card
 from app.ui.components.buttons import PrimaryButton, SecondaryButton
-from app.utils.live_theme import c
+from app.utils.helpers import time_ago
+from app.utils.icons import icon as get_icon
+from app.utils.live_theme import c, neutral_tint_bg
 
 
 class DashboardPage(QWidget):
@@ -15,6 +17,7 @@ class DashboardPage(QWidget):
     navigate_practice_generic = Signal()
     start_practice_requested = Signal(int)   # study_plan_entry id
     view_study_plan_requested = Signal()
+    view_notifications_requested = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -42,6 +45,9 @@ class DashboardPage(QWidget):
 
         self.today_plan_card = Card(padding=22)
         self.layout_.addWidget(self.today_plan_card)
+
+        self.notifications_card = Card(padding=22)
+        self.layout_.addWidget(self.notifications_card)
 
         self.hero_container = QVBoxLayout()
         self.layout_.addLayout(self.hero_container)
@@ -73,6 +79,7 @@ class DashboardPage(QWidget):
             self.stats_grid.addWidget(c_, 0, i)
 
         self._render_today_plan()
+        self._render_notifications()
 
         self._clear_layout(self.hero_container)
         hero = HeroCard(
@@ -152,9 +159,69 @@ class DashboardPage(QWidget):
             start_btn.clicked.connect(lambda: self.start_practice_requested.emit(entry["id"]))
             layout.addWidget(start_btn, alignment=Qt.AlignLeft)
 
+    def refresh_notifications(self, user_id):
+        """Refresh only the dashboard inbox preview after a background pull."""
+        self.user_id = user_id
+        self._render_notifications()
+
+    def _render_notifications(self):
+        layout = self.notifications_card.layout_()
+        self._clear_layout(layout)
+
+        header = QHBoxLayout()
+        title = QLabel("Recent Notifications")
+        title.setObjectName("SectionTitle")
+        header.addWidget(title)
+        header.addStretch()
+        view_btn = SecondaryButton("View all", "notifications")
+        view_btn.clicked.connect(self.view_notifications_requested.emit)
+        header.addWidget(view_btn)
+        layout.addLayout(header)
+
+        if not self.user_id:
+            return
+        notifications = notification_service.get_notifications(self.user_id, limit=3)
+        if not notifications:
+            empty_lbl = QLabel("No new messages from ExamPro yet.")
+            empty_lbl.setObjectName("MutedLabel")
+            layout.addWidget(empty_lbl)
+            return
+
+        for notification in notifications:
+            row = QHBoxLayout()
+            row.setSpacing(10)
+            icon_lbl = QLabel()
+            icon_lbl.setFixedSize(32, 32)
+            icon_lbl.setAlignment(Qt.AlignCenter)
+            bg = "rgba(249,115,22,0.12)" if not notification.is_read else neutral_tint_bg()
+            icon_lbl.setStyleSheet(f"background-color: {bg}; border-radius: 9px;")
+            icon_lbl.setPixmap(get_icon(notification.icon or "bell", "#F97316").pixmap(QSize(14, 14)))
+            row.addWidget(icon_lbl)
+
+            text_col = QVBoxLayout()
+            text_col.setSpacing(2)
+            title_lbl = QLabel(notification.title or "Notification")
+            title_lbl.setStyleSheet(
+                f"font-weight: {'800' if not notification.is_read else '600'}; "
+                f"font-size: 12px; color: {c('text')};")
+            text_col.addWidget(title_lbl)
+            message_lbl = QLabel(notification.message or "")
+            message_lbl.setWordWrap(True)
+            message_lbl.setObjectName("MutedLabel")
+            text_col.addWidget(message_lbl)
+            row.addLayout(text_col, 1)
+
+            time_lbl = QLabel(time_ago(notification.created_at))
+            time_lbl.setObjectName("MutedLabel")
+            row.addWidget(time_lbl, alignment=Qt.AlignTop)
+            layout.addLayout(row)
+
     def _clear_layout(self, layout):
         while layout.count():
             item = layout.takeAt(0)
             w = item.widget()
             if w:
                 w.deleteLater()
+            elif item.layout():
+                self._clear_layout(item.layout())
+                item.layout().deleteLater()

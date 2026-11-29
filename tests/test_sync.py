@@ -8,7 +8,7 @@ from sqlalchemy.pool import StaticPool
 import app.database.db as db_module
 from app.database.db import get_session
 from app.models.models import (
-    Base, Exam, ExamAttempt, Profile, Question, SyncOutbox, User,
+    Base, Exam, ExamAttempt, Notification, Profile, Question, SyncOutbox, User,
 )
 from app.repositories.repo import BookmarkRepository, SessionRepository
 from app.services import exam_service, practice_service
@@ -26,9 +26,11 @@ class FakeCloud:
     session = object()
     cloud_user_id = "cloud-user-1"
 
-    def __init__(self, question_rows=None, exam_rows=None, fail_rpc=False):
+    def __init__(self, question_rows=None, exam_rows=None, notification_rows=None,
+                 fail_rpc=False):
         self.question_rows = question_rows or []
         self.exam_rows = exam_rows or []
+        self.notification_rows = notification_rows or []
         self.fail_rpc = fail_rpc
         self.rpc_calls = []
         self.upsert_calls = []
@@ -38,6 +40,8 @@ class FakeCloud:
             return self.question_rows
         if table == "mock_exams":
             return self.exam_rows
+        if table == "notifications":
+            return self.notification_rows
         return []
 
     def rpc(self, name, payload):
@@ -237,6 +241,34 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(exam.duration_minutes, 75)
         self.assertEqual(exam.question_count, 25)
         self.assertTrue(exam.negative_marking)
+
+    def test_admin_notifications_pull_into_local_inbox_idempotently(self):
+        remote_notification = {
+            "id": "notification-cloud-1",
+            "title": "Exam schedule update",
+            "message": "The Saturday mock exam starts at 9:00 AM.",
+            "icon": "clock",
+            "created_at": "2026-11-29T08:00:00Z",
+            "updated_at": "2026-11-29T08:00:00Z",
+        }
+        manager = SyncManager(
+            self.user.id, FakeCloud(notification_rows=[remote_notification]))
+        result = manager.sync_once()
+        self.assertEqual(result["status"], "synced")
+
+        db = get_session()
+        notification = db.query(Notification).filter_by(
+            remote_id="notification-cloud-1").one()
+        self.assertEqual(notification.user_id, self.user.id)
+        self.assertFalse(notification.is_read)
+        notification.is_read = True
+        db.commit()
+
+        manager.sync_once()
+        notifications = db.query(Notification).filter_by(
+            remote_id="notification-cloud-1").all()
+        self.assertEqual(len(notifications), 1)
+        self.assertTrue(notifications[0].is_read)
 
     def test_catalog_filters_match_each_remote_table_schema(self):
         manager = SyncManager(self.user.id, FakeCloud())

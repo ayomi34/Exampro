@@ -12,6 +12,7 @@ The first cloud contract is intentionally small and reliable:
 * published questions and mock-exam configuration pull down to SQLite;
 * mock attempts (including live in-progress snapshots), practice sessions,
   bookmarks, and profile progress upload through idempotent RPC/REST operations;
+* admin-authored student notifications pull into the local notification inbox;
 * Auth links a local user to a Supabase Auth UUID, never to a password hash.
 """
 from __future__ import annotations
@@ -30,6 +31,7 @@ from app.models.models import (
     PracticeSession,
     Profile,
     Question,
+    Notification,
     StudyPlanEntry,
     SyncOutbox,
     SyncState,
@@ -444,7 +446,7 @@ class SyncManager:
         if not getattr(self.client, "session", None):
             return {"status": "unauthenticated", "uploaded": 0, "downloaded": 0}
 
-        cloud_user_id = getattr(self.client, "cloud_user_id", None)
+        cloud_user_id = getattr(self.client, "cloud_user_id", None) or self._cloud_user_id()
         if cloud_user_id:
             try:
                 self.link_cloud_identity(cloud_user_id)
@@ -456,6 +458,8 @@ class SyncManager:
         try:
             downloaded += self._pull_questions()
             downloaded += self._pull_mock_exams()
+            if cloud_user_id:
+                downloaded += self._pull_notifications(cloud_user_id)
             uploaded = self._upload_outbox()
             db = get_session()
             try:
@@ -612,6 +616,63 @@ class SyncManager:
                 applied += 1
             if newest:
                 state.mock_exams_cursor = iso_datetime(newest)
+            db.commit()
+            return applied
+        finally:
+            db.close()
+
+    def _pull_notifications(self, cloud_user_id: str) -> int:
+        """Pull admin messages into the local inbox without touching read state.
+
+        Read/unread is intentionally local: opening the desktop inbox should
+        not let one device change the presentation on another device or
+        expose a write path for student accounts. The cursor and remote key
+        make repeated offline recovery idempotent.
+        """
+        db = get_session()
+        try:
+            state = self._state(db)
+            filters = {"user_id": f"eq.{cloud_user_id}"}
+            if state.notifications_cursor:
+                filters["updated_at"] = f"gt.{state.notifications_cursor}"
+            rows = self._pull_paginated(
+                "notifications",
+                select="id,title,message,icon,created_at,updated_at",
+                filters=filters,
+                order="updated_at.asc",
+            )
+            newest = parse_datetime(state.notifications_cursor)
+            applied = 0
+            for row in rows:
+                remote_id = str(row.get("id") or "").strip()
+                if not remote_id:
+                    continue
+                remote_updated = parse_datetime(row.get("updated_at")) or utc_now()
+                newest = max(filter(None, [newest, remote_updated]), default=remote_updated)
+                notification = (db.query(Notification)
+                                .filter(Notification.remote_id == remote_id)
+                                .first())
+                is_new = notification is None
+                if is_new:
+                    notification = Notification(
+                        user_id=self.user_id,
+                        remote_id=remote_id,
+                        is_read=False,
+                    )
+                    db.add(notification)
+                notification.user_id = self.user_id
+                notification.title = str(row.get("title") or "Notification")[:160]
+                notification.message = str(row.get("message") or "")
+                notification.icon = str(row.get("icon") or "bell")[:30]
+                notification.created_at = (
+                    parse_datetime(row.get("created_at"))
+                    or notification.created_at
+                    or utc_now()
+                )
+                notification.remote_updated_at = remote_updated
+                applied += 1
+            if newest:
+                state.notifications_cursor = iso_datetime(newest)
             db.commit()
             return applied
         finally:
