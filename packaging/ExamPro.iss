@@ -2,7 +2,7 @@
 ; Build the PyInstaller executable first, then compile this file with ISCC.
 
 #define MyAppName "ExamPro"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "1.0.0"
 #define MyAppPublisher "ExamPro"
 #define MyAppExeName "ExamPro.exe"
 
