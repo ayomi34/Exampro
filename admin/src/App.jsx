@@ -8,11 +8,14 @@ import {
   signIn,
   signOut,
   sendRemoteNotifications,
+  sendRemotePasswordReset,
   subscribeToRemoteChanges,
   supabase,
   supabaseConfigured,
   updateRemoteExam,
+  updateRemoteProfile,
   updateRemoteQuestion,
+  updateCurrentPassword,
 } from "./lib/supabase";
 
 const EMPTY_DATA = {
@@ -41,6 +44,7 @@ const iconPaths = {
   activity: "M3 12h4l2-7 4 14 2-7h6",
   bell: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4",
   send: "M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z",
+  mail: "M4 5h16v14H4zM4 7l8 6 8-6",
   settings: "M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 1.7-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V20h-2.4v-.2a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.7-1.7.06-.06A1.7 1.7 0 0 0 8.4 15a1.7 1.7 0 0 0-1.56-1.03H6.6v-2.4h.24A1.7 1.7 0 0 0 8.4 10a1.7 1.7 0 0 0-.34-1.88L8 8.06l1.7-1.7.06.06a1.7 1.7 0 0 0 1.88.34A1.7 1.7 0 0 0 12.67 5.2V5h2.4v.2a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.7 1.7-.06.06A1.7 1.7 0 0 0 19.34 10a1.7 1.7 0 0 0 1.56 1.03h.2v2.4h-.2A1.7 1.7 0 0 0 19.4 15Z",
   search: "M10.8 18.1a7.3 7.3 0 1 0 0-14.6 7.3 7.3 0 0 0 0 14.6ZM16.2 16.2 21 21",
   plus: "M12 5v14M5 12h14",
@@ -191,6 +195,31 @@ function LoginScreen({ onLogin }) {
       </section>
     </main>
   );
+}
+
+function PasswordRecoveryScreen({ onComplete }) {
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(event) {
+    event.preventDefault();
+    if (password.length < 8 || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+      setError("Password must be at least 8 characters and include an uppercase letter and a number.");
+      return;
+    }
+    if (password !== confirm) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    const result = await updateCurrentPassword(password);
+    if (result.error) setError(result.error.message || "Unable to update the password.");
+    else onComplete();
+    setBusy(false);
+  }
+  return <main className="login-page"><section className="login-card"><Logo /><div className="login-copy"><p className="eyebrow">ACCOUNT SECURITY</p><h1>Choose a new password</h1></div><form className="login-form" onSubmit={submit}><label>New password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" /></label><label>Confirm password<input type="password" value={confirm} onChange={(event) => setConfirm(event.target.value)} autoComplete="new-password" /></label>{error && <div className="form-error">{error}</div>}<button className="primary-button login-button" disabled={busy}>{busy ? "Updating…" : "Update password"}</button></form></section></main>;
 }
 
 function Sidebar({ activeView, onNavigate, onLogout, userCount }) {
@@ -497,14 +526,66 @@ function downloadQuestionTemplate() {
   }], "exampro-question-import-template.csv");
 }
 
-function UsersView({ users, onNavigate }) {
+function UsersView({ users, onNavigate, onUserChange, currentProfile, onPasswordReset }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
+  const [editing, setEditing] = useState(null);
   const filtered = useMemo(() => users.filter((user) => `${user.full_name} ${user.email} ${user.examination}`.toLowerCase().includes(query.toLowerCase()) && (status === "all" || user.status === status)), [users, query, status]);
   const active = users.filter((user) => user.status === "active").length;
   const pending = users.filter((user) => user.status === "pending").length;
   const suspended = users.filter((user) => user.status === "suspended").length;
-  return <><SectionHeading eyebrow="DIRECTORY" title="Users" action={<button className="primary-button" onClick={() => onNavigate("notifications")}><Icon name="bell" size={16} /> Send notification</button>} /><div className="sub-metrics"><div><span>All users</span><strong>{formatNumber(users.length)}</strong></div><div><span>Active accounts</span><strong>{formatNumber(active)}</strong></div><div><span>Pending review</span><strong>{formatNumber(pending)}</strong></div><div><span>Suspended</span><strong>{formatNumber(suspended)}</strong></div></div><section className="panel list-panel"><div className="list-toolbar"><label className="table-search"><Icon name="search" size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, email, or exam" /></label><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All statuses</option><option value="active">Active</option><option value="pending">Pending</option><option value="suspended">Suspended</option></select><button className="secondary-button" onClick={() => exportCsv(filtered, "exampro-users.csv")} disabled={!filtered.length}><Icon name="download" size={15} /> Export</button></div><div className="responsive-table"><table><thead><tr><th>Student</th><th>Examination</th><th>Role</th><th>Status</th><th>Joined</th></tr></thead><tbody>{filtered.map((user) => <tr key={user.id}><td><div className="table-person"><div className="avatar avatar-tiny avatar-color">{initials(user.full_name || user.email)}</div><div><strong>{user.full_name || "—"}</strong><small>{user.email}</small></div></div></td><td>{user.examination || "—"}</td><td><Pill>{user.role || "—"}</Pill></td><td><StatusPill status={user.status} /></td><td className="date-cell">{formatDate(user.created_at)}</td></tr>)}</tbody></table>{!filtered.length && <EmptyState title="No matching users" description="Try another search or status." />}</div></section></>;
+  async function saveUser(payload) {
+    const result = await updateRemoteProfile(editing.id, payload);
+    if (result.error) throw result.error;
+    const saved = result.data;
+    onUserChange(users.map((user) => user.id === editing.id ? { ...user, ...saved } : user));
+    setEditing(null);
+  }
+  return <><SectionHeading eyebrow="DIRECTORY" title="Users" action={<button className="primary-button" onClick={() => onNavigate("notifications")}><Icon name="bell" size={16} /> Send notification</button>} /><div className="sub-metrics"><div><span>All users</span><strong>{formatNumber(users.length)}</strong></div><div><span>Active accounts</span><strong>{formatNumber(active)}</strong></div><div><span>Pending review</span><strong>{formatNumber(pending)}</strong></div><div><span>Suspended</span><strong>{formatNumber(suspended)}</strong></div></div><section className="panel list-panel"><div className="list-toolbar"><label className="table-search"><Icon name="search" size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, email, or exam" /></label><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All statuses</option><option value="active">Active</option><option value="pending">Pending</option><option value="suspended">Suspended</option></select><button className="secondary-button" onClick={() => exportCsv(filtered, "exampro-users.csv")} disabled={!filtered.length}><Icon name="download" size={15} /> Export</button></div><div className="responsive-table"><table><thead><tr><th>Student</th><th>Examination</th><th>Role</th><th>Status</th><th>Joined</th><th /></tr></thead><tbody>{filtered.map((user) => <tr key={user.id}><td><div className="table-person"><div className="avatar avatar-tiny avatar-color">{initials(user.full_name || user.email)}</div><div><strong>{user.full_name || "—"}</strong><small>{user.email}</small></div></div></td><td>{user.examination || "—"}</td><td><Pill>{user.role || "—"}</Pill></td><td><StatusPill status={user.status} /></td><td className="date-cell">{formatDate(user.created_at)}</td><td><button className="row-menu" onClick={() => setEditing(user)}>Manage</button></td></tr>)}</tbody></table>{!filtered.length && <EmptyState title="No matching users" description="Try another search or status." />}</div></section>{editing && <UserManagementModal user={editing} currentProfile={currentProfile} onClose={() => setEditing(null)} onSave={saveUser} onPasswordReset={onPasswordReset} />}</>;
+}
+
+function UserManagementModal({ user, currentProfile, onClose, onSave, onPasswordReset }) {
+  const [form, setForm] = useState({
+    full_name: user.full_name || "",
+    examination: user.examination || "",
+    role: user.role || "student",
+    status: user.status || "active",
+  });
+  const [saving, setSaving] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [error, setError] = useState("");
+  const isSelf = currentProfile?.id === user.id;
+  function update(field, value) { setForm((current) => ({ ...current, [field]: value })); }
+  async function save(event) {
+    event.preventDefault();
+    if (!form.full_name.trim()) {
+      setError("Full name is required.");
+      return;
+    }
+    if (form.status === "suspended" && user.status !== "suspended" && !window.confirm("Suspend this user? Their desktop session will be locked after the next sync.")) return;
+    setSaving(true);
+    setError("");
+    try {
+      await onSave({ ...form, full_name: form.full_name.trim(), examination: form.examination.trim() || null });
+    } catch (saveError) {
+      setError(saveError.message || "Unable to update this user.");
+    } finally {
+      setSaving(false);
+    }
+  }
+  async function resetPassword() {
+    if (!window.confirm(`Send a password reset email to ${user.email}?`)) return;
+    setResetting(true);
+    setError("");
+    try {
+      await onPasswordReset(user.email);
+    } catch (resetError) {
+      setError(resetError.message || "Unable to send the password reset email.");
+    } finally {
+      setResetting(false);
+    }
+  }
+  return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}><section className="modal-card user-management-modal"><div className="modal-heading"><div><p className="eyebrow">USER MANAGEMENT</p><h2>{user.full_name || user.email}</h2></div><button type="button" className="icon-button" onClick={onClose}><Icon name="close" size={18} /></button></div><div className="user-management-meta"><span>{user.email}</span><span>Joined {formatDate(user.created_at)}</span></div><form onSubmit={save} className="question-form"><label>Full name<input value={form.full_name} onChange={(event) => update("full_name", event.target.value)} /></label><div className="form-grid two"><label>Examination<input value={form.examination} onChange={(event) => update("examination", event.target.value)} placeholder="UTME" /></label><label>Role<select value={form.role} onChange={(event) => update("role", event.target.value)} disabled={isSelf}><option value="student">Student</option><option value="editor">Editor</option><option value="admin">Admin</option></select></label></div><label>Status<select value={form.status} onChange={(event) => update("status", event.target.value)} disabled={isSelf}><option value="active">Active — can use ExamPro</option><option value="pending">Pending — access not approved</option><option value="suspended">Suspended — desktop access locked</option></select></label>{isSelf && <p className="notification-form-hint">Your own role and status cannot be changed from this screen.</p>}{error && <div className="form-error">{error}</div>}<div className="modal-actions"><button type="button" className="secondary-button" onClick={resetPassword} disabled={resetting}><Icon name="mail" size={15} /> {resetting ? "Sending…" : "Send password reset"}</button><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" disabled={saving}>{saving ? "Saving…" : "Save user"}</button></div></form><p className="user-management-note">User history is preserved. Suspend an account instead of deleting it.</p></section></div>;
 }
 
 function QuestionsView({ questions, onQuestionChange }) {
@@ -672,6 +753,7 @@ function Toast({ message, onClose }) { if (!message) return null; return <div cl
 
 export default function App() {
   const [authenticated, setAuthenticated] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   const [data, setData] = useState(EMPTY_DATA);
   const [activeView, setActiveView] = useState("overview");
@@ -720,8 +802,15 @@ export default function App() {
       setAuthChecked(true);
       if (session) loadData(); else setLoading(false);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
+      if (event === "PASSWORD_RECOVERY") {
+        setPasswordRecovery(true);
+        setAuthenticated(Boolean(session));
+        setLoading(false);
+        return;
+      }
+      setPasswordRecovery(false);
       setAuthenticated(Boolean(session));
       if (session) { setLoading(true); loadData(); } else { setData(EMPTY_DATA); setLoading(false); }
     });
@@ -738,6 +827,7 @@ export default function App() {
   async function handleLogout() {
     await signOut();
     setAuthenticated(false);
+    setPasswordRecovery(false);
     setData(EMPTY_DATA);
     setDataError("");
     setLastSyncedAt(null);
@@ -746,14 +836,28 @@ export default function App() {
 
   function updateQuestions(nextQuestions, message = "Question saved to Supabase") { setData((current) => ({ ...current, questions: nextQuestions })); showToast(message); }
   function updateExams(nextExams) { setData((current) => ({ ...current, exams: nextExams })); showToast("Exam configuration saved to Supabase"); }
+  function updateUsers(nextUsers) { setData((current) => ({ ...current, users: nextUsers })); showToast("User account updated"); }
+  async function handlePasswordReset(email) {
+    const result = await sendRemotePasswordReset(email);
+    if (result.error) throw result.error;
+    showToast("Password reset email sent");
+  }
   async function handleNotificationsSent(count) {
     await loadData();
     showToast(`${count} notification${count === 1 ? "" : "s"} sent`);
   }
+  async function completePasswordRecovery() {
+    await signOut();
+    setPasswordRecovery(false);
+    setAuthenticated(false);
+    setData(EMPTY_DATA);
+    showToast("Password updated; sign in again");
+  }
 
   if (!supabaseConfigured) return <ConfigurationScreen />;
+  if (passwordRecovery) return <PasswordRecoveryScreen onComplete={completePasswordRecovery} />;
   if (!authChecked || loading) return <div className="app-loading"><Logo /><span>Loading live workspace…</span></div>;
   if (!authenticated) return <LoginScreen onLogin={handleLogin} />;
 
-  return <div className="admin-app"><Sidebar activeView={activeView} onNavigate={setActiveView} onLogout={handleLogout} userCount={data.users.length} /><div className="main-column"><Topbar activeView={activeView} onRefresh={() => loadData(true)} refreshing={refreshing} profile={data.currentProfile} /><main className="content-area">{dataError && <div className="form-error">Live data error: {dataError}</div>}{activeView === "overview" && <Overview data={data} onNavigate={setActiveView} />}{activeView === "users" && <UsersView users={data.users} onNavigate={setActiveView} />}{activeView === "questions" && <QuestionsView questions={data.questions} onQuestionChange={updateQuestions} />}{activeView === "exams" && <ExamsView exams={data.exams} onExamChange={updateExams} />}{activeView === "attempts" && <AttemptsView attempts={data.attempts} />}{activeView === "notifications" && <NotificationsView users={data.users} notifications={data.notifications} onSent={handleNotificationsSent} />}{activeView === "settings" && <SettingsView profile={data.currentProfile} dataError={dataError} lastSyncedAt={lastSyncedAt} onRefresh={() => loadData(true)} onLogout={handleLogout} refreshing={refreshing} />}</main></div><Toast message={toast} onClose={() => setToast("")} /></div>;
+  return <div className="admin-app"><Sidebar activeView={activeView} onNavigate={setActiveView} onLogout={handleLogout} userCount={data.users.length} /><div className="main-column"><Topbar activeView={activeView} onRefresh={() => loadData(true)} refreshing={refreshing} profile={data.currentProfile} /><main className="content-area">{dataError && <div className="form-error">Live data error: {dataError}</div>}{activeView === "overview" && <Overview data={data} onNavigate={setActiveView} />}{activeView === "users" && <UsersView users={data.users} onNavigate={setActiveView} onUserChange={updateUsers} currentProfile={data.currentProfile} onPasswordReset={handlePasswordReset} />}{activeView === "questions" && <QuestionsView questions={data.questions} onQuestionChange={updateQuestions} />}{activeView === "exams" && <ExamsView exams={data.exams} onExamChange={updateExams} />}{activeView === "attempts" && <AttemptsView attempts={data.attempts} />}{activeView === "notifications" && <NotificationsView users={data.users} notifications={data.notifications} onSent={handleNotificationsSent} />}{activeView === "settings" && <SettingsView profile={data.currentProfile} dataError={dataError} lastSyncedAt={lastSyncedAt} onRefresh={() => loadData(true)} onLogout={handleLogout} refreshing={refreshing} />}</main></div><Toast message={toast} onClose={() => setToast("")} /></div>;
 }

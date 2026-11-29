@@ -43,7 +43,7 @@ Never put a Supabase service-role key in this React application. Privileged oper
 ## Current dashboard areas
 
 - Overview metrics, activity chart, exam health, and admin checklist
-- Student directory with search and status filters
+- Student directory with search, profile management, role/status controls, and password-reset email actions
 - Question bank with search, filters, create/edit form, and CSV/JSON bulk import
 - Mock-exam configuration management synchronized with the desktop app
 - Exam-attempt monitoring with profile-name relationships and live in-progress progress

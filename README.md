@@ -126,7 +126,9 @@ Sync behavior:
    so a timeout after a successful upload cannot create a duplicate attempt.
 5. Admin messages are delivered to each student's local notification inbox
    and remain available offline after the next successful pull.
-6. The header shows a quiet sync state; the local question bank, history, and
+6. Admin-controlled profile status is mirrored to the desktop app; suspended
+   or pending accounts are locked after the next authenticated sync.
+7. The header shows a quiet sync state; the local question bank, history, and
    active mock-exam resume state remain usable if Supabase is unavailable. The
    durable outbox uploads the latest active snapshot when connectivity returns.
 
