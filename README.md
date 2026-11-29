@@ -92,19 +92,19 @@ EXAMPRO_SUPABASE_ANON_KEY=your-public-anon-key
 # or EXAMPRO_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key
 ```
 
-Run both migrations in order. The lines below are **local file paths, not SQL**:
+Run all three migrations in order. The lines below are **local file paths, not SQL**:
 
 ```text
 supabase/migrations/001_admin_foundation.sql
 supabase/migrations/002_desktop_sync.sql
+supabase/migrations/003_live_exam_progress.sql
 ```
 
-In the Supabase dashboard, open **SQL Editor → New query**, open the first
-file from this repository, copy its entire contents into the editor, and run
-it. Then create a second query, paste the entire contents of the second file,
-and run it. Do not paste the path itself (`supabase/migrations/...`) into the
-SQL editor. Alternatively, from a terminal with the Supabase CLI linked to
-your project, run `supabase db push` from the repository root.
+In the Supabase dashboard, open **SQL Editor → New query**, open each file
+from this repository, copy its entire contents into the editor, and run the
+queries in order. Do not paste the paths themselves (`supabase/migrations/...`)
+into the SQL editor. Alternatively, from a terminal with the Supabase CLI
+linked to the project, run `supabase db push` from the repository root.
 
 Create/promote the admin user described in `admin/README.md`, then let
 students register/sign in with the same email and password in the desktop
@@ -115,15 +115,17 @@ Qt settings.
 
 Sync behavior:
 
-1. A completed exam/practice result, answer set, bookmark, or profile change
-   is written to local SQLite and its `sync_outbox` event in one transaction.
-2. The UI stays responsive while `SyncWorker` pulls published questions and
+1. A started or completed mock exam, practice result, answer set, bookmark,
+   or profile change is written to local SQLite and its `sync_outbox` event.
+2. In-progress mock-exam snapshots include answered count and timer progress,
+   so the admin console can show active students before submission.
+3. The UI stays responsive while `SyncWorker` pulls published questions and
    mock-exam configuration and uploads pending events.
-3. Retries use stable client keys and the SQL RPCs in migration 002, so a
-   timeout after a successful upload cannot create a duplicate attempt.
-4. The header shows a quiet sync state; the local question bank and history
-   remain usable if Supabase is unavailable. Cloud resume-state syncing is
-   intentionally deferred until this core queue is proven reliable.
+4. Retries use stable client keys and the SQL RPCs in migrations 002 and 003,
+   so a timeout after a successful upload cannot create a duplicate attempt.
+5. The header shows a quiet sync state; the local question bank, history, and
+   active mock-exam resume state remain usable if Supabase is unavailable. The
+   durable outbox uploads the latest active snapshot when connectivity returns.
 
 The packaged desktop build includes the configured public project URL and
 publishable key, so users do not need to edit the executable. A nearby

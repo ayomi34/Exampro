@@ -85,6 +85,32 @@ function percentage(attempt) {
   return 0;
 }
 
+function formatDuration(seconds) {
+  const value = Math.max(0, Number(seconds || 0));
+  if (!Number.isFinite(value)) return "—";
+  const hours = Math.floor(value / 3600);
+  const minutes = Math.floor((value % 3600) / 60);
+  if (hours) return `${hours}h ${minutes}m`;
+  return `${minutes}m`;
+}
+
+function attemptProgress(attempt) {
+  const total = Number(attempt?.total_questions || 0);
+  const completed = attempt?.status === "completed";
+  const answered = completed ? total : Number(attempt?.answered_questions || 0);
+  const storedPercent = Number(attempt?.progress_percent);
+  const percent = completed
+    ? 100
+    : Number.isFinite(storedPercent)
+      ? Math.round(storedPercent)
+      : total
+        ? Math.round((answered / total) * 100)
+        : 0;
+  const elapsed = Number(attempt?.time_used_seconds || 0);
+  const remaining = Number(attempt?.remaining_seconds || 0);
+  return { answered, total, percent, elapsed, remaining };
+}
+
 function statusLabel(value) {
   return String(value || "unknown").replaceAll("_", " ");
 }
@@ -239,7 +265,11 @@ function ChecklistItem({ icon, title, detail, tone, onClick }) { return <button 
 
 function AttemptsTable({ attempts, compact = false }) {
   if (!attempts.length) return <EmptyState title="No attempts yet" description="No attempts have been recorded." />;
-  return <div className="responsive-table"><table><thead><tr><th>Student</th><th>Exam</th><th>Score</th><th>Status</th><th>{compact ? "Date" : "Submitted"}</th></tr></thead><tbody>{attempts.map((attempt) => <tr key={attempt.id}><td><div className="table-person"><div className="avatar avatar-tiny">{initials(attempt.user_name || "Unknown student")}</div><strong>{attempt.user_name || "Unknown student"}</strong></div></td><td><Pill tone="neutral">{attempt.examination || "—"}</Pill></td><td><strong className={percentage(attempt) >= 70 ? "score-good" : "score-low"}>{percentage(attempt)}%</strong><small className="cell-muted"> {attempt.correct_answers || 0}/{attempt.total_questions || 0}</small></td><td><StatusPill status={attempt.timed_out ? "timed_out" : attempt.status} /></td><td className="date-cell">{formatDate(attempt.submitted_at || attempt.created_at)}</td></tr>)}</tbody></table></div>;
+  return <div className="responsive-table"><table><thead><tr><th>Student</th><th>Exam</th><th>Progress</th><th>Score</th><th>Status</th><th>{compact ? "Date" : "Started"}</th></tr></thead><tbody>{attempts.map((attempt) => {
+    const progress = attemptProgress(attempt);
+    const isCompleted = attempt.status === "completed";
+    return <tr key={attempt.id}><td><div className="table-person"><div className="avatar avatar-tiny">{initials(attempt.user_name || "Unknown student")}</div><strong>{attempt.user_name || "Unknown student"}</strong></div></td><td><Pill tone="neutral">{attempt.examination || "—"}</Pill></td><td><div className="attempt-progress"><strong>{progress.percent}%</strong><small>{progress.answered}/{progress.total}</small><small>{isCompleted ? `${formatDuration(progress.elapsed)} elapsed` : `${formatDuration(progress.remaining)} left · ${formatDuration(progress.elapsed)} elapsed`}</small></div></td><td>{isCompleted ? <><strong className={percentage(attempt) >= 70 ? "score-good" : "score-low"}>{percentage(attempt)}%</strong><small className="cell-muted"> {attempt.correct_answers || 0}/{attempt.total_questions || 0}</small></> : <span className="cell-muted">—</span>}</td><td><StatusPill status={attempt.timed_out ? "timed_out" : attempt.status} /></td><td className="date-cell">{formatDate(attempt.submitted_at || attempt.started_at || attempt.created_at)}</td></tr>;
+  })}</tbody></table></div>;
 }
 
 function exportCsv(rows, filename) {

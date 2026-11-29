@@ -22,14 +22,17 @@ Supabase configuration is required. Without the environment variables, the dashb
    paste them into a new query, and run it. The file path is not SQL.
 3. Repeat with `supabase/migrations/002_desktop_sync.sql` to add idempotent
    desktop attempt/answer ingestion, practice history, bookmarks, study
-   progress, and profile progress storage. Alternatively, from the repository
-   root with the Supabase CLI linked to the project, run `supabase db push`.
-4. Create an administrator in Supabase Auth.
-5. Promote that user's row in `public.profiles` to `role = 'admin'`.
-6. Add the project URL and browser-safe key to `admin/.env.local` using
+   progress, and profile progress storage.
+4. Run `supabase/migrations/003_live_exam_progress.sql` to add live in-progress
+   mock-exam snapshots and realtime updates for the admin panel.
+5. Alternatively, from the repository root with the Supabase CLI linked to the
+   project, run `supabase db push`.
+6. Create an administrator in Supabase Auth.
+7. Promote that user's row in `public.profiles` to `role = 'admin'`.
+8. Add the project URL and browser-safe key to `admin/.env.local` using
    `VITE_SUPABASE_URL` and either `VITE_SUPABASE_ANON_KEY` or
    `VITE_SUPABASE_PUBLISHABLE_KEY`.
-7. For a hosted deployment, add those same `VITE_` variables in the hosting
+9. For a hosted deployment, add those same `VITE_` variables in the hosting
    provider's environment settings for the deployed admin project, then
    rebuild. A local `.env.local` file is ignored and is not deployed.
 
@@ -41,11 +44,11 @@ Never put a Supabase service-role key in this React application. Privileged oper
 - Student directory with search and status filters
 - Question bank with search, filters, create/edit form, and CSV/JSON bulk import
 - Mock-exam configuration management synchronized with the desktop app
-- Exam-attempt monitoring with profile-name relationships
+- Exam-attempt monitoring with profile-name relationships and live in-progress progress
 - Supabase connection and security status
 
 ### Bulk question import
 
 Open **Question bank** and choose **CSV template** to download a ready-to-fill file, or choose **Import questions** to upload a CSV or JSON file. Required fields are `examination`, `subject`, `question_text`, `option_a`, `option_b`, `option_c`, `option_d`, and `correct_answer`. Optional fields are `legacy_id`, `topic`, `explanation`, `difficulty`, `year`, `marks`, and `is_active`. The importer validates every row before writing, accepts common aliases such as `question`, `option_1`, and `correct`, and inserts the validated batch using the signed-in admin/editor account. Existing rows are not overwritten; a duplicate `legacy_id` is reported as an import error.
 
-The desktop sync service consumes the same Supabase schema. Local SQLite remains the offline source for the student app, while the admin console is the shared online source for published content and configuration.
+The desktop sync service consumes the same Supabase schema. Local SQLite remains the offline source for the student app, while the admin console is the shared online source for published content, configuration, and live mock-exam progress. The attempts view refreshes from Supabase Realtime when an active snapshot changes.

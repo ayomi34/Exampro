@@ -153,6 +153,56 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(len(events), 2)
         self.assertEqual({row.operation for row in events}, {"upsert", "delete"})
 
+    def test_started_exam_queues_live_progress_snapshot(self):
+        attempt = exam_service.start_attempt(
+            self.user.id, "UTME", ["Mathematics"], 60, 2)
+        exam_service.save_resume_state(
+            attempt.id, 1, {self.questions[0].id: "B"}, set(), 3_000,
+            [self.questions[0].id, self.questions[1].id],
+        )
+
+        db = get_session()
+        event = db.query(SyncOutbox).filter_by(
+            user_id=self.user.id, entity_type="exam_attempt").one()
+        client_key = event.payload["client_attempt_id"]
+        self.assertEqual(event.payload["status"], "in_progress")
+        self.assertEqual(event.payload["answered_questions"], 1)
+        self.assertEqual(event.payload["total_questions"], 2)
+        self.assertEqual(event.payload["progress_percent"], 50.0)
+        self.assertEqual(event.payload["current_question_index"], 1)
+        self.assertEqual(event.payload["remaining_seconds"], 3_000)
+        self.assertTrue(client_key.startswith("exampro:attempt:"))
+
+        submitted = exam_service.submit_attempt(
+            attempt.id, self.user.id, self.questions,
+            {self.questions[0].id: "B", self.questions[1].id: "A"}, 42)
+        event = db.query(SyncOutbox).filter_by(
+            user_id=self.user.id, entity_type="exam_attempt").one()
+        self.assertEqual(submitted.status, "completed")
+        self.assertEqual(event.payload["status"], "completed")
+        self.assertEqual(event.payload["client_attempt_id"], client_key)
+        self.assertEqual(event.payload["remaining_seconds"], 0)
+
+    def test_abandoning_attempt_updates_the_existing_cloud_snapshot(self):
+        attempt = exam_service.start_attempt(
+            self.user.id, "UTME", ["Mathematics"], 30, 2)
+        exam_service.save_resume_state(
+            attempt.id, 0, {self.questions[0].id: "B"}, set(), 1_200,
+            [self.questions[0].id, self.questions[1].id],
+        )
+        db = get_session()
+        before = db.query(SyncOutbox).filter_by(
+            user_id=self.user.id, entity_type="exam_attempt").one()
+        client_key = before.payload["client_attempt_id"]
+
+        abandoned = exam_service.discard_resume_state(attempt.id, self.user.id)
+        after = db.query(SyncOutbox).filter_by(
+            user_id=self.user.id, entity_type="exam_attempt").one()
+        self.assertEqual(abandoned.status, "abandoned")
+        self.assertEqual(after.payload["status"], "abandoned")
+        self.assertEqual(after.payload["client_attempt_id"], client_key)
+        self.assertEqual(after.payload["remaining_seconds"], 0)
+
     def test_pull_updates_questions_and_mock_exam_settings_for_offline_use(self):
         remote_question = {
             "id": "question-cloud-1",

@@ -194,10 +194,17 @@ def build_mock_exam(examination, user_id=None):
 
 def start_attempt(user_id, examination, subjects, duration_minutes, total_questions):
     db = get_session()
-    return SessionRepository(db).start_exam_attempt(
+    attempt = SessionRepository(db).start_exam_attempt(
         user_id, examination, subjects, duration_minutes, total_questions,
         scoring_rules=get_scoring_rules(examination),
-        timing_rules=get_timing_rules(examination))
+        timing_rules=get_timing_rules(examination), commit=False)
+    # Publish an in-progress snapshot immediately. The outbox keeps this
+    # offline-safe and lets the admin console see a started exam before it is
+    # submitted.
+    from app.services.sync_service import queue_exam_attempt
+    queue_exam_attempt(db, attempt)
+    db.commit()
+    return attempt
 
 
 def save_resume_state(attempt_id, index, answers, marked, remaining_seconds,
@@ -218,7 +225,14 @@ def save_resume_state(attempt_id, index, answers, marked, remaining_seconds,
         "remaining_seconds": remaining,
         "question_ids": [int(qid) for qid in (question_ids or [])],
     }
-    return repo.save_exam_resume_state(attempt_id, state)
+    saved = repo.save_exam_resume_state(attempt_id, state, commit=False)
+    if saved:
+        # Coalesce frequent autosaves into the same offline outbox entity so
+        # the cloud row reflects the latest answered count and timer state.
+        from app.services.sync_service import queue_exam_attempt
+        queue_exam_attempt(db, saved)
+        db.commit()
+    return saved
 
 
 def get_resumable_attempt(user_id):
@@ -266,9 +280,18 @@ def resume_attempt_data(user_id, attempt_id):
     }
 
 
-def discard_resume_state(attempt_id):
+def discard_resume_state(attempt_id, user_id=None):
     db = get_session()
-    return SessionRepository(db).discard_exam_resume(attempt_id)
+    repo = SessionRepository(db)
+    attempt = repo.attempt_by_id(attempt_id)
+    if not attempt or (user_id is not None and attempt.user_id != user_id):
+        return None
+    attempt = repo.discard_exam_resume(attempt_id, commit=False)
+    if attempt:
+        from app.services.sync_service import queue_exam_attempt
+        queue_exam_attempt(db, attempt)
+        db.commit()
+    return attempt
 
 
 def submit_attempt(attempt_id, user_id, questions, answers_map, time_used_seconds,
@@ -375,7 +398,11 @@ def quit_attempt(attempt_id, user_id, questions, answers_map, time_used_seconds,
         max_score=result["max_score"],
         negative_marks=result["negative_marks"],
         scoring_rules=rules,
+        commit=False,
     )
+    from app.services.sync_service import queue_exam_attempt
+    queue_exam_attempt(db, attempt)
+    db.commit()
 
     answered_count = sum(bool(answers_map.get(question.id)) for question in questions)
     if answered_count:
