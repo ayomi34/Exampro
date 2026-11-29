@@ -14,12 +14,6 @@ from app.utils.live_theme import c
 from PySide6.QtCore import QSize
 
 _ICONS = {"WAEC": "waec", "NECO": "neco", "UTME": "utme", "Mixed Practice": "shuffle"}
-_BLURBS = {
-    "WAEC": "West African Examinations Council",
-    "NECO": "National Examinations Council",
-    "UTME": "Joint Admissions and Matriculation Board",
-    "Mixed Practice": "Practice across all examination types",
-}
 
 
 class MockExamIntroPage(QWidget):
@@ -74,42 +68,64 @@ class MockExamIntroPage(QWidget):
         layout.addWidget(self.resume_card)
 
         self.cards = {}
-        for exam in EXAMINATIONS:
+        self.exam_cards_layout = QVBoxLayout()
+        self.exam_cards_layout.setSpacing(18)
+        layout.addLayout(self.exam_cards_layout)
+        layout.addStretch()
+        self.refresh_catalog()
+
+    def refresh_catalog(self):
+        """Rebuild the choices from the local synced exam catalogue."""
+        current = self.selected_exam
+        self.cards.clear()
+        while self.exam_cards_layout.count():
+            item = self.exam_cards_layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+
+        examinations = exam_service.available_examinations()
+        available_codes = {exam["code"] for exam in examinations}
+        if current not in available_codes:
+            current = examinations[0]["code"] if examinations else EXAMINATIONS[0]
+            self.selected_exam = current
+
+        for exam in examinations:
+            code = exam["code"]
             card = Card(padding=18)
             row = QHBoxLayout()
             icon_lbl = QLabel()
             icon_lbl.setFixedSize(40, 40)
             icon_lbl.setAlignment(Qt.AlignCenter)
             icon_lbl.setStyleSheet("background-color: rgba(11,31,58,0.06); border-radius: 10px;")
-            icon_lbl.setPixmap(get_icon(_ICONS[exam], "#0B1F3A").pixmap(QSize(18, 18)))
+            icon_lbl.setPixmap(
+                get_icon(_ICONS.get(code, "mock-exam"), "#0B1F3A").pixmap(QSize(18, 18)))
             row.addWidget(icon_lbl)
 
             text_col = QVBoxLayout()
             text_col.setSpacing(2)
-            name_lbl = QLabel(exam)
+            name_lbl = QLabel(exam["name"])
             name_lbl.setStyleSheet(f"font-size: 15px; font-weight: 800; color: {c('text')};")
             text_col.addWidget(name_lbl)
-            blurb_lbl = QLabel(_BLURBS[exam])
+            blurb_lbl = QLabel(exam["description"])
             blurb_lbl.setObjectName("MutedLabel")
             blurb_lbl.setWordWrap(True)
             text_col.addWidget(blurb_lbl)
             row.addLayout(text_col, 1)
 
             select_btn = PrimaryButton("Select")
-            select_btn.clicked.connect(lambda checked=False, e=exam: self._select(e))
+            select_btn.clicked.connect(lambda checked=False, e=code: self._select(e))
             row.addWidget(select_btn)
             card.layout_().addLayout(row)
-            self.cards[exam] = card
-            layout.addWidget(card)
-
-        layout.addStretch()
+            self.cards[code] = card
+            self.exam_cards_layout.addWidget(card)
 
     def preset(self, examination):
-        if examination in EXAMINATIONS:
+        if examination:
             self._select(examination)
 
     def refresh(self, user_id):
         self.user_id = user_id
+        self.refresh_catalog()
         attempt = exam_service.get_resumable_attempt(user_id)
         if attempt:
             self.resume_attempt_id = attempt.id

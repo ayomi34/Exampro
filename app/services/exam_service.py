@@ -8,12 +8,66 @@ blueprint without making the offline app depend on the network.
 """
 from copy import deepcopy
 
-from app.config import MOCK_EXAM_BLUEPRINTS
+from app.config import EXAMINATIONS, MOCK_EXAM_BLUEPRINTS
 from app.database.db import get_session
+from app.models.models import Exam
 from app.repositories.repo import QuestionRepository, SessionRepository, ProfileRepository
 from app.services.achievement_service import evaluate_achievements
 from app.services.notification_service import notify
 from app.services.onboarding_service import get_active_subjects
+
+
+_DEFAULT_EXAM_DESCRIPTIONS = {
+    "WAEC": "West African Examinations Council",
+    "NECO": "National Examinations Council",
+    "UTME": "Joint Admissions and Matriculation Board",
+    "Mixed Practice": "Practice across all examination types",
+}
+
+
+def available_examinations():
+    """Return built-in and admin-published mock examinations.
+
+    The built-in choices remain available offline. Active rows pulled from
+    Supabase are appended so a new exam code created in the admin console is
+    selectable in the desktop mock-exam flow after the next sync.
+    """
+    db = get_session()
+    try:
+        local_rows = (db.query(Exam)
+                      .filter(Exam.is_active.isnot(False))
+                      .order_by(Exam.code.asc())
+                      .all())
+        local_by_code = {
+            str(row.code).strip(): row for row in local_rows
+            if row.code and str(row.code).strip()
+        }
+    finally:
+        db.close()
+
+    result = []
+    seen = set()
+    for code in EXAMINATIONS:
+        row = local_by_code.get(code)
+        result.append({
+            "code": code,
+            "name": (row.name if row and row.name else code),
+            "description": (
+                row.description if row and row.description
+                else _DEFAULT_EXAM_DESCRIPTIONS.get(code, "Admin-published mock examination")
+            ),
+        })
+        seen.add(code)
+
+    for code, row in local_by_code.items():
+        if code in seen:
+            continue
+        result.append({
+            "code": code,
+            "name": row.name or code,
+            "description": row.description or "Admin-published mock examination",
+        })
+    return result
 
 
 def get_blueprint(examination):
@@ -22,8 +76,6 @@ def get_blueprint(examination):
         MOCK_EXAM_BLUEPRINTS.get(examination, MOCK_EXAM_BLUEPRINTS["UTME"])
     )
     try:
-        from app.database.db import get_session
-        from app.models.models import Exam
         db = get_session()
         try:
             remote = db.query(Exam).filter(Exam.code == examination).first()

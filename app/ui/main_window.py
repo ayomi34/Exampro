@@ -558,6 +558,11 @@ class MainWindow(QMainWindow):
             self._lock_cloud_account(status)
             return
         if status in {"synced", "offline"} and state.current_user:
+            # A mock exam created in the admin console is first written to
+            # SQLite by the background sync. Refresh the selection catalogue
+            # immediately so a student already viewing that page sees it
+            # without navigating away or restarting the app.
+            self.mock_exam_intro_page.refresh_catalog()
             self._update_notif_badge()
             if self.page_stack.currentIndex() == APP_PAGE_INDEX.get("overview"):
                 self.dashboard_page.refresh_notifications(state.current_user.id)

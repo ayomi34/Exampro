@@ -245,6 +245,27 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(exam.question_count, 25)
         self.assertTrue(exam.negative_marking)
 
+    def test_admin_mock_exam_pull_is_available_to_desktop_selection(self):
+        remote_exam = {
+            "id": "exam-cloud-bece",
+            "code": "BECE",
+            "name": "Basic Education Certificate Examination",
+            "duration_minutes": 60,
+            "question_count": 80,
+            "negative_marking": False,
+            "negative_mark_ratio": 0,
+            "is_active": True,
+            "updated_at": "2026-11-29T10:05:05Z",
+        }
+        manager = SyncManager(self.user.id, FakeCloud(exam_rows=[remote_exam]))
+        result = manager.sync_once()
+        self.assertEqual(result["status"], "synced")
+
+        choices = exam_service.available_examinations()
+        bece = next(choice for choice in choices if choice["code"] == "BECE")
+        self.assertEqual(bece["name"], "Basic Education Certificate Examination")
+        self.assertEqual(bece["description"], "Admin-published mock examination")
+
     def test_admin_notifications_pull_into_local_inbox_idempotently(self):
         remote_notification = {
             "id": "notification-cloud-1",
