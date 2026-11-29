@@ -30,15 +30,25 @@
 * { box-sizing: border-box; }
 /* Stop mobile browsers re-scaling text on rotation ("text inflation"),
    which shows up as the page zooming in and out on phones. */
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* The view is fixed to the device: panning/scrolling works, but pinch
+     and double-tap zoom are disabled everywhere (children intersect with
+     this, so scrollable tables still pan horizontally). */
+  touch-action: pan-x pan-y;
+  /* No rubber-band "bounce" at the page edges — on long pages like the
+     Overview it reads as the page zooming in and out. */
+  overscroll-behavior: none;
+}
 /* The layout must fit the viewport exactly: no sideways panning. */
-body { margin: 0; min-width: 320px; max-width: 100%; overflow-x: hidden; background: var(--canvas); }
+body { margin: 0; min-width: 320px; max-width: 100%; overflow-x: hidden; overscroll-behavior: none; background: var(--canvas); }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: not-allowed; opacity: 0.68; }
 
-.admin-app { min-height: 100vh; display: flex; }
-.sidebar { width: 256px; min-height: 100vh; flex: 0 0 256px; background: var(--navy-950); color: #d8e6f1; padding: 28px 17px 19px; display: flex; flex-direction: column; }
+.admin-app { min-height: 100vh; min-height: 100dvh; display: flex; }
+.sidebar { width: 256px; min-height: 100vh; min-height: 100dvh; flex: 0 0 256px; background: var(--navy-950); color: #d8e6f1; padding: 28px 17px 19px; display: flex; flex-direction: column; }
 .brand-lockup { display: flex; align-items: center; gap: 11px; color: #fff; }
 .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; background: linear-gradient(135deg, #f28c28, #f4ae5a); color: var(--navy-950); box-shadow: 0 7px 18px rgba(242, 140, 40, 0.22); }
 .brand-mark span { font: 800 11px Manrope, sans-serif; letter-spacing: -0.05em; }
@@ -101,7 +111,7 @@ button:disabled { cursor: not-allowed; opacity: 0.68; }
 .text-button, .card-link { border: 0; background: transparent; color: var(--blue); font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; }
 .text-button:hover, .card-link:hover { color: var(--navy-900); }
 .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
-.metric-card, .panel, .sub-metrics > div, .exam-admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; box-shadow: var(--shadow); }
+.metric-card, .panel, .sub-metrics > div, .exam-admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; box-shadow: var(--shadow); min-width: 0; }
 .metric-card { padding: 18px 18px 15px; }
 .metric-top, .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .metric-top > span { color: var(--muted); font-size: 10px; font-weight: 600; }
@@ -125,8 +135,9 @@ button:disabled { cursor: not-allowed; opacity: 0.68; }
 .chart-legend span { display: flex; align-items: center; gap: 6px; }
 .legend-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
 .legend-primary { background: var(--blue); }.legend-soft { background: #b9d7fa; }
-.bar-chart { height: 178px; display: flex; align-items: flex-end; gap: 12px; padding: 17px 5px 0; margin-top: 2px; border-bottom: 1px solid var(--border); }
+.bar-chart { height: 178px; display: flex; align-items: flex-end; gap: 12px; padding: 17px 5px 0; margin-top: 2px; border-bottom: 1px solid var(--border); overflow: hidden; }
 .bar-column { flex: 1; height: 100%; min-width: 11px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; }
+.bar-column em { font-style: normal; }
 .bar-track { width: 100%; max-width: 21px; flex: 1; display: flex; align-items: flex-end; position: relative; background: linear-gradient(to top, transparent 0%, transparent 24%, #f3f6f8 25%, transparent 25.5%, transparent 49%, #f3f6f8 50%, transparent 50.5%, transparent 74%, #f3f6f8 75%, transparent 75.5%); border-radius: 6px 6px 0 0; }
 .bar-track i, .bar-track b { position: absolute; bottom: 0; left: 0; width: 48%; border-radius: 5px 5px 0 0; background: var(--blue); display: block; }.bar-track b { left: 52%; background: #b9d7fa; }
 .bar-column > span { font-size: 8px; color: var(--muted-2); }
@@ -144,8 +155,8 @@ button:disabled { cursor: not-allowed; opacity: 0.68; }
 .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(7, 26, 45, 0.46); display: grid; place-items: center; padding: 20px; }.modal-card { width: min(680px, 100%); max-height: min(720px, calc(100vh - 40px)); overflow-y: auto; padding: 24px; border-radius: 14px; background: #fff; box-shadow: 0 25px 70px rgba(7, 26, 45, 0.24); }.modal-heading { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 21px; }.modal-heading h2 { margin: 5px 0 0; color: var(--navy-900); font: 800 19px Manrope, sans-serif; letter-spacing: -0.04em; }.question-form { display: grid; gap: 14px; }.question-form label, .login-form label { display: grid; gap: 6px; color: var(--muted); font-size: 10px; font-weight: 600; }.question-form input, .question-form select, .question-form textarea, .login-form input { width: 100%; padding: 10px 11px; font-size: 11px; resize: vertical; }.question-form input:focus, .question-form select:focus, .question-form textarea:focus, .login-form input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.1); }.form-grid { display: grid; gap: 12px; }.form-grid.two { grid-template-columns: repeat(2, 1fr); }.form-grid.three { grid-template-columns: repeat(3, 1fr); }.checkbox-row { display: flex !important; grid-template-columns: none !important; align-items: center; gap: 8px !important; color: var(--ink) !important; }.checkbox-row input { width: 15px; height: 15px; margin: 0; }.modal-actions { justify-content: flex-end; margin-top: 4px; }.form-error { color: var(--red); border-radius: 7px; background: var(--red-soft); padding: 9px 11px; font-size: 10px; }.import-error { margin: -10px 0 18px; white-space: pre-line; }
 .toast { position: fixed; z-index: 70; right: 25px; bottom: 24px; min-width: 240px; max-width: 380px; background: var(--navy-900); color: #fff; border-radius: 9px; box-shadow: 0 15px 40px rgba(7, 26, 45, 0.25); padding: 11px 12px; display: flex; align-items: center; gap: 9px; }.toast > span { display: grid; place-items: center; width: 23px; height: 23px; color: var(--green); background: var(--green-soft); border-radius: 50%; }.toast strong { font-size: 10px; flex: 1; }.toast button { border: 0; background: transparent; color: #a2b9c8; }
 
-.login-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f5f7fa; }.login-glow, .login-glow-one, .login-glow-two { display: none; }
-.login-card { width: min(420px, 100%); border: 1px solid #e3e8ee; border-radius: 14px; background: #fff; box-shadow: 0 18px 50px rgba(16, 42, 67, 0.09); padding: 38px; }.login-card > .brand-lockup { color: var(--navy-900); }.login-card > .brand-lockup .brand-mark { color: #fff; background: var(--navy-900); }.login-copy { margin: 52px 0 27px; }.login-copy h1 { color: var(--navy-900); font: 800 30px Manrope, sans-serif; letter-spacing: -0.06em; line-height: 1.13; margin: 0; }.login-form { display: grid; gap: 17px; }.login-form input { height: 45px; }.remember-row { display: block !important; margin-top: -2px; }.remember-label { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 11px; font-weight: 500; }.remember-label input { width: 15px; height: 15px; margin: 0; accent-color: var(--navy-900); }.login-button { height: 44px; width: 100%; margin-top: 4px; background: var(--navy-900); }.login-button:hover { background: #173b5b; }.app-loading { min-height: 100vh; display: grid; place-items: center; align-content: center; gap: 14px; color: var(--muted); font-size: 11px; }.app-loading .brand-lockup { color: var(--navy-900); }
+.login-page { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: #f5f7fa; }.login-glow, .login-glow-one, .login-glow-two { display: none; }
+.login-card { width: min(420px, 100%); border: 1px solid #e3e8ee; border-radius: 14px; background: #fff; box-shadow: 0 18px 50px rgba(16, 42, 67, 0.09); padding: 38px; }.login-card > .brand-lockup { color: var(--navy-900); }.login-card > .brand-lockup .brand-mark { color: #fff; background: var(--navy-900); }.login-copy { margin: 52px 0 27px; }.login-copy h1 { color: var(--navy-900); font: 800 30px Manrope, sans-serif; letter-spacing: -0.06em; line-height: 1.13; margin: 0; }.login-form { display: grid; gap: 17px; }.login-form input { height: 45px; }.remember-row { display: block !important; margin-top: -2px; }.remember-label { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 11px; font-weight: 500; }.remember-label input { width: 15px; height: 15px; margin: 0; accent-color: var(--navy-900); }.login-button { height: 44px; width: 100%; margin-top: 4px; background: var(--navy-900); }.login-button:hover { background: #173b5b; }.app-loading { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; align-content: center; gap: 14px; color: var(--muted); font-size: 11px; }.app-loading .brand-lockup { color: var(--navy-900); }
 
 /* Mobile-only navigation surfaces — hidden on desktop by default. These
    defaults MUST stay above the media queries: media queries add no
@@ -153,7 +164,7 @@ button:disabled { cursor: not-allowed; opacity: 0.68; }
    bottom navigation would never appear. */
 .topbar-title, .bottom-nav, .more-sheet-backdrop { display: none; }
 
-@media (max-width: 1120px) { .sidebar { width: 216px; flex-basis: 216px; }.topbar { padding: 0 25px; }.content-area { padding-left: 25px; padding-right: 25px; }.metric-grid { grid-template-columns: repeat(2, 1fr); }.dashboard-grid, .lower-grid, .notification-admin-grid { grid-template-columns: 1fr; }.exam-card-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1120px) { .sidebar { width: 216px; flex-basis: 216px; }.topbar { padding: 0 25px; }.content-area { padding-left: 25px; padding-right: 25px; }.metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.dashboard-grid, .lower-grid, .notification-admin-grid { grid-template-columns: minmax(0, 1fr); }.exam-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* ---- Mobile layout (≤860px): sidebar hides, bottom navigation takes over.
    The breakpoint covers phones in every orientation and small tablets
    (768–834px portrait), which must get the mobile layout too. */
@@ -171,19 +182,19 @@ button:disabled { cursor: not-allowed; opacity: 0.68; }
   .welcome-row h1, .section-heading h2 { font-size: 22px; }
   .welcome-actions, .section-actions { width: 100%; }
   .welcome-actions button, .section-actions button { flex: 1; }
-  .metric-grid { gap: 10px; }
+  .metric-grid { gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metric-card { padding: 14px; }
   .metric-value { font-size: 21px; }
-  .sub-metrics { grid-template-columns: repeat(2, 1fr); }
+  .sub-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .list-toolbar { flex-wrap: wrap; }
   .table-search, .table-search.wide { width: 100%; max-width: none; flex-basis: 100%; height: 42px; }
   .list-toolbar select { height: 42px; }
   .list-toolbar .secondary-button { margin-left: 0; }
-  .exam-card-grid, .settings-grid { grid-template-columns: 1fr; }
+  .exam-card-grid, .settings-grid { grid-template-columns: minmax(0, 1fr); }
   .info-panel, .roadmap-panel { align-items: flex-start; flex-direction: column; }
   .info-panel > .pill { margin-left: 0; }
   .roadmap-steps { flex-wrap: wrap; white-space: normal; }
-  .form-grid.two, .form-grid.three { grid-template-columns: 1fr; }
+  .form-grid.two, .form-grid.three { grid-template-columns: minmax(0, 1fr); }
   .modal-backdrop { padding: 12px; }
   .modal-card { padding: 20px; width: 100%; max-height: calc(100vh - 24px); }
   .modal-actions { flex-wrap: wrap; }
@@ -192,15 +203,21 @@ button:disabled { cursor: not-allowed; opacity: 0.68; }
   .ring-wrap { gap: 18px; }
   .progress-ring { width: 112px; height: 112px; }
   .progress-ring::before { inset: 10px; }
+  /* Chart must never outgrow the panel: denser bars and day-number-only
+     labels keep every column inside the viewport. */
+  .bar-chart { gap: 5px; padding-left: 1px; padding-right: 1px; }
+  .bar-column { min-width: 0; overflow: hidden; }
+  .bar-column > span { font-size: 8px; line-height: 1.1; }
+  .bar-column em { display: none; }
   .toast { left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); min-width: 0; max-width: none; }
   /* Roomier touch targets. */
   .primary-button, .secondary-button { min-height: 44px; }
   .icon-button { width: 40px; height: 40px; }
   /* 16px on every text field keeps iOS Safari from zooming in when a
      field is focused and back out when it is dismissed. */
-  input, select, textarea { font-size: 16px; }
+  input, select, textarea { font-size: 16px; min-width: 0; max-width: 100%; }
 }
-@media (max-width: 480px) { .topbar-actions { gap: 5px; }.content-area { padding-left: 11px; padding-right: 11px; }.metric-grid { grid-template-columns: 1fr 1fr; }.metric-top > span { max-width: 75px; line-height: 1.25; }.metric-detail { flex-direction: column; gap: 2px; }.panel { padding: 15px; }.ring-wrap { justify-content: flex-start; }.ring-stats { gap: 12px; }.login-card { padding: 26px 20px; }.login-copy { margin: 36px 0 22px; }.login-copy h1 { font-size: 26px; } }
+@media (max-width: 480px) { .topbar-actions { gap: 5px; }.content-area { padding-left: 11px; padding-right: 11px; }.metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.metric-top > span { max-width: 75px; line-height: 1.25; }.metric-detail { flex-direction: column; gap: 2px; }.panel { padding: 15px; }.ring-wrap { justify-content: flex-start; }.ring-stats { gap: 12px; }.login-card { padding: 26px 20px; }.login-copy { margin: 36px 0 22px; }.login-copy h1 { font-size: 26px; } }
 
 .settings-card-single { max-width: 720px; min-height: 0; }.settings-meta { color: var(--muted); font-size: 10px; }.settings-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }.logout-primary { min-height: 35px; border: 1px solid #e1b6b6; border-radius: 7px; padding: 0 13px; display: inline-flex; align-items: center; gap: 8px; color: #a34848; background: #fff7f7; font: 700 10px Manrope, sans-serif; cursor: pointer; }.logout-primary:hover { color: #8f3030; background: #ffefef; }
 
