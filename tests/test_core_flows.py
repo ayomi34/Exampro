@@ -12,6 +12,28 @@ from app.repositories.repo import SessionRepository
 from app.services import auth_service, catalog_service, exam_service, practice_service
 
 
+class FakeSupabaseClient:
+    """Minimal Auth client double for password-convergence tests."""
+
+    def __init__(self):
+        self.configured = True
+        self.session = None
+        self.sign_in_ok = True
+        self.signed_in = []
+        self.updated_passwords = []
+
+    def sign_in(self, email, password):
+        self.signed_in.append((email, password))
+        if not self.sign_in_ok:
+            from app.services.supabase_client import SupabaseError
+            raise SupabaseError("Invalid login credentials", 400)
+        return object()
+
+    def update_password(self, new_password):
+        self.updated_passwords.append(new_password)
+        return {"ok": True}
+
+
 class CoreFlowTests(unittest.TestCase):
     """Regression coverage for the persistence and exam-flow fixes."""
 
@@ -198,6 +220,61 @@ class CoreFlowTests(unittest.TestCase):
         self.assertEqual(len(updated), 7)
         self.assertEqual(updated[0]["activity"], "Mathematics")
         self.assertEqual(updated[1]["activity"], "Review Day")
+
+    def test_login_adopts_password_reset_through_the_admin_console(self):
+        from unittest import mock
+
+        fake = FakeSupabaseClient()
+        with mock.patch("app.services.supabase_client.SupabaseClient",
+                        return_value=fake):
+            # The student set a new password through the admin console's
+            # Supabase recovery email; the desktop must accept it instead of
+            # locking them out, and converge the local hash to match.
+            user = auth_service.login("demo@exampro.local", "Cloud@9876")
+            self.assertEqual(user.id, self.user.id)
+            again = auth_service.login("demo@exampro.local", "Cloud@9876")
+            self.assertEqual(again.id, self.user.id)
+            # The superseded password is now wrong on both sides.
+            fake.sign_in_ok = False
+            with self.assertRaises(auth_service.AuthError):
+                auth_service.login("demo@exampro.local", "Demo@12345")
+        self.assertEqual(fake.signed_in, [
+            ("demo@exampro.local", "Cloud@9876"),
+            # The rejected legacy password was also refused by the cloud.
+            ("demo@exampro.local", "Demo@12345"),
+        ])
+
+    def test_change_password_pushes_the_new_password_to_supabase(self):
+        from unittest import mock
+
+        from app.services.supabase_client import AuthSession
+
+        fake = FakeSupabaseClient()
+        self.user.cloud_user_id = "cloud-user-1"
+        get_session().commit()
+        fake.session = AuthSession("access", "refresh", "cloud-user-1")
+        with mock.patch("app.services.supabase_client.SupabaseClient",
+                        return_value=fake):
+            auth_service.change_password(
+                self.user.id, "Demo@12345", "New@12345", "New@12345")
+        # Both apps keep using the same password; nothing is left stale.
+        self.assertEqual(fake.updated_passwords, ["New@12345"])
+        self.assertIsNotNone(auth_service.login(self.user.email, "New@12345"))
+
+    def test_desktop_password_reset_mirrors_to_supabase(self):
+        from unittest import mock
+
+        from app.services.supabase_client import AuthSession
+
+        fake = FakeSupabaseClient()
+        self.user.cloud_user_id = "cloud-user-1"
+        get_session().commit()
+        fake.session = AuthSession("access", "refresh", "cloud-user-1")
+        with mock.patch("app.services.supabase_client.SupabaseClient",
+                        return_value=fake):
+            auth_service.reset_password(
+                "demo@exampro.local", "Reset@1234", "Reset@1234")
+        self.assertEqual(fake.updated_passwords, ["Reset@1234"])
 
 
 if __name__ == "__main__":

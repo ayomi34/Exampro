@@ -18,7 +18,7 @@ from app.services.sync_service import (
     queue_event,
     queue_profile_progress,
 )
-from app.services.supabase_client import SupabaseError
+from app.services.supabase_client import AuthSession, SupabaseError
 
 
 class FakeCloud:
@@ -59,6 +59,43 @@ class FakeCloud:
 
     def delete(self, table, filters):
         return None
+
+
+class FakeAuthCloud:
+    """Auth-focused fake for ``SyncManager.authenticate`` convergence tests."""
+
+    configured = True
+
+    def __init__(self, session=None, sign_in_plan=None, sign_up_session=None):
+        self.session = session
+        self.cloud_user_id = session.user_id if session else None
+        self.sign_in_plan = list(sign_in_plan or [])
+        self.sign_up_session = sign_up_session
+        self.sign_in_calls = []
+        self.sign_up_calls = []
+        self.update_password_calls = []
+
+    def sign_in(self, email, password):
+        self.sign_in_calls.append((email, password))
+        outcome = (self.sign_in_plan.pop(0) if self.sign_in_plan
+                   else SupabaseError("Invalid login credentials", 400))
+        if isinstance(outcome, Exception):
+            raise outcome
+        self.session = outcome
+        self.cloud_user_id = outcome.user_id
+        return outcome
+
+    def sign_up(self, email, password, full_name=""):
+        self.sign_up_calls.append((email, password, full_name))
+        if self.sign_up_session is None:
+            return None
+        self.session = self.sign_up_session
+        self.cloud_user_id = self.sign_up_session.user_id
+        return self.sign_up_session
+
+    def update_password(self, new_password):
+        self.update_password_calls.append(new_password)
+        return {"ok": True}
 
 
 class SyncTests(unittest.TestCase):
@@ -349,6 +386,144 @@ class SyncTests(unittest.TestCase):
         db.expire_all()
         self.assertEqual(db.query(SyncOutbox).one().status, "completed")
         self.assertEqual(len(cloud.rpc_calls), 2)
+
+    def test_admin_question_unpublish_reaches_the_local_bank_and_back(self):
+        remote_question = {
+            "id": "question-cloud-1",
+            "legacy_id": None,
+            "examination": "UTME",
+            "subject": "Mathematics",
+            "topic": "Functions",
+            "question_text": "Cloud question",
+            "option_a": "A", "option_b": "B", "option_c": "C", "option_d": "D",
+            "correct_answer": "C", "explanation": "",
+            "difficulty": "Medium", "year": 2026, "marks": 1,
+            "is_active": True, "deleted_at": None,
+            "updated_at": "2026-11-28T10:00:00Z",
+        }
+        cloud = FakeCloud([remote_question])
+        manager = SyncManager(self.user.id, cloud)
+        manager.sync_once()
+
+        db = get_session()
+        cloud_q = db.query(Question).filter_by(remote_id="question-cloud-1").one()
+        self.assertTrue(bool(cloud_q.is_active))
+
+        # An admin un-publishes (or soft-deletes) the question: the row is no
+        # longer part of the student's readable set, and the local bank must
+        # stop serving it even though the incremental cursor can't see it.
+        cloud.question_rows = []
+        manager.sync_once()
+        db.expire_all()
+        cloud_q = db.query(Question).filter_by(remote_id="question-cloud-1").one()
+        self.assertFalse(bool(cloud_q.is_active))
+
+        # Re-publishing bumps updated_at, so the normal pull restores it.
+        cloud.question_rows = [{**remote_question,
+                                "updated_at": "2026-11-29T10:00:00Z"}]
+        manager.sync_once()
+        db.expire_all()
+        cloud_q = db.query(Question).filter_by(remote_id="question-cloud-1").one()
+        self.assertTrue(bool(cloud_q.is_active))
+
+        # Seeded, never-uploaded questions are local and stay untouched.
+        local_only = db.query(Question).filter(
+            Question.remote_id.is_(None)).all()
+        self.assertTrue(local_only)
+        self.assertTrue(all(row.is_active is not False for row in local_only))
+
+    def test_admin_mock_exam_deactivation_removes_it_from_desktop_selection(self):
+        remote_exam = {
+            "id": "exam-cloud-bece",
+            "code": "BECE",
+            "name": "Basic Education Certificate Examination",
+            "duration_minutes": 60,
+            "question_count": 80,
+            "negative_marking": False,
+            "negative_mark_ratio": 0,
+            "is_active": True,
+            "updated_at": "2026-11-29T10:05:05Z",
+        }
+        cloud = FakeCloud(exam_rows=[remote_exam])
+        manager = SyncManager(self.user.id, cloud)
+        manager.sync_once()
+        codes = [choice["code"] for choice in exam_service.available_examinations()]
+        self.assertIn("BECE", codes)
+
+        # Deactivating the exam in the admin console hides it from students
+        # entirely (RLS); absence must still reach the desktop selection.
+        cloud.exam_rows = []
+        manager.sync_once()
+        db = get_session()
+        bece = db.query(Exam).filter_by(code="BECE").one()
+        self.assertFalse(bool(bece.is_active))
+        codes = [choice["code"] for choice in exam_service.available_examinations()]
+        self.assertNotIn("BECE", codes)
+
+    def test_practice_snapshot_keeps_one_stable_cloud_key_across_uploads(self):
+        db = get_session()
+        practice = practice_service.start_session(
+            self.user.id, "UTME", "Mathematics", "Algebra", "Easy", "instant")
+        practice_service.complete_session(
+            practice.id, 2, 1, 18, self.user.id,
+            answers_map={self.questions[0].id: "B", self.questions[1].id: "A"},
+            questions=self.questions,
+        )
+        first = db.query(SyncOutbox).filter_by(
+            entity_type="practice_session").one()
+        key = first.payload["client_session_id"]
+        self.assertTrue(key.startswith("exampro:practice:"))
+
+        # A later re-queue of the same local session (e.g. after the first
+        # event completed) must upsert the same cloud row, not duplicate it.
+        first.status = "completed"
+        db.commit()
+        from app.services.sync_service import queue_practice_session
+        queue_practice_session(db, practice)
+        db.commit()
+        events = (db.query(SyncOutbox)
+                  .filter_by(entity_type="practice_session")
+                  .order_by(SyncOutbox.id.asc()).all())
+        self.assertEqual(len(events), 2)
+        self.assertEqual(events[1].payload["client_session_id"], key)
+
+    def test_sync_authenticate_heals_cloud_password_after_offline_change(self):
+        db = get_session()
+        self.user.cloud_user_id = "cloud-user-1"
+        db.commit()
+        session = AuthSession("access-token", "refresh-token", "cloud-user-1")
+        cloud = FakeAuthCloud(session=session)
+        # The stored refresh session lets the first sync continue, but the
+        # Supabase password is stale after an offline desktop change.
+        cloud.sign_in_plan = [
+            SupabaseError("Invalid login credentials", 400),
+            AuthSession("access-token-2", "refresh-token-2", "cloud-user-1"),
+        ]
+        manager = SyncManager(self.user.id, cloud)
+        result = manager.authenticate("student@example.com", "Local@Pass1")
+        self.assertEqual(result, "linked")
+        self.assertEqual(cloud.update_password_calls, ["Local@Pass1"])
+        self.assertEqual(len(cloud.sign_in_calls), 2)
+
+    def test_sync_authenticate_creates_cloud_identity_for_legacy_accounts(self):
+        # A local account created before Supabase was configured has no cloud
+        # identity yet; signing in with the same email and password must
+        # create one instead of leaving sync dead forever.
+        cloud = FakeAuthCloud(
+            sign_up_session=AuthSession("a", "r", "cloud-user-2"))
+        manager = SyncManager(self.user.id, cloud)
+        result = manager.authenticate("student@example.com", "Local@Pass1")
+        self.assertEqual(result, "linked")
+        self.assertEqual(len(cloud.sign_up_calls), 1)
+        db = get_session()
+        user = db.get(User, self.user.id)
+        self.assertEqual(user.cloud_user_id, "cloud-user-2")
+
+    def test_sync_authenticate_reports_confirmation_for_new_signup(self):
+        cloud = FakeAuthCloud(sign_up_session=None)
+        manager = SyncManager(self.user.id, cloud)
+        result = manager.authenticate("student@example.com", "Local@Pass1")
+        self.assertEqual(result, "confirmation_required")
 
 
 if __name__ == "__main__":

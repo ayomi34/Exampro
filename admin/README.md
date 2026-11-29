@@ -30,14 +30,17 @@ Supabase configuration is required. Without the environment variables, the dashb
 6. Run `supabase/migrations/005_protect_admin_account_controls.sql` to prevent
    an administrator/editor from changing their own role or account status
    through direct API calls.
-7. Alternatively, from the repository root with the Supabase CLI linked to the
+7. Run `supabase/migrations/006_admin_realtime_catalog.sql` so the dashboard's
+   live refresh covers profiles, questions, and mock exams (including new
+   student sign-ups) in addition to attempts and notifications.
+8. Alternatively, from the repository root with the Supabase CLI linked to the
    project, run `supabase db push`.
-8. Create an administrator in Supabase Auth.
-9. Promote that user's row in `public.profiles` to `role = 'admin'`.
-10. Add the project URL and browser-safe key to `admin/.env.local` using
+9. Create an administrator in Supabase Auth.
+10. Promote that user's row in `public.profiles` to `role = 'admin'`.
+11. Add the project URL and browser-safe key to `admin/.env.local` using
     `VITE_SUPABASE_URL` and either `VITE_SUPABASE_ANON_KEY` or
     `VITE_SUPABASE_PUBLISHABLE_KEY`.
-11. For a hosted deployment, add those same `VITE_` variables in the hosting
+12. For a hosted deployment, add those same `VITE_` variables in the hosting
     provider's environment settings for the deployed admin project, then
     rebuild. A local `.env.local` file is ignored and is not deployed.
 

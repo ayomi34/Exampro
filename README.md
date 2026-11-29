@@ -92,7 +92,7 @@ EXAMPRO_SUPABASE_ANON_KEY=your-public-anon-key
 # or EXAMPRO_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key
 ```
 
-Run all five migrations in order. The lines below are **local file paths, not SQL**:
+Run all six migrations in order. The lines below are **local file paths, not SQL**:
 
 ```text
 supabase/migrations/001_admin_foundation.sql
@@ -100,6 +100,7 @@ supabase/migrations/002_desktop_sync.sql
 supabase/migrations/003_live_exam_progress.sql
 supabase/migrations/004_admin_notifications.sql
 supabase/migrations/005_protect_admin_account_controls.sql
+supabase/migrations/006_admin_realtime_catalog.sql
 ```
 
 In the Supabase dashboard, open **SQL Editor → New query**, open each file
@@ -129,12 +130,23 @@ Sync behavior:
    and remain available offline after the next successful pull.
 6. Active mock examinations created in the admin console are synced into the
    desktop mock-exam selection, including custom examination codes and their
-   duration, question count, and scoring rules.
+   duration, question count, and scoring rules. Unpublishing a question or
+   deactivating a mock exam in the admin console is mirrored into the local
+   bank on the next sync, so removed content stops appearing in practice and
+   mock exams; re-publishing restores it.
 7. Admin-controlled profile status is mirrored to the desktop app; suspended
-   or pending accounts are locked after the next authenticated sync.
+   or pending accounts are locked after the next authenticated sync. The
+   examination and progress students choose during onboarding are uploaded
+   too, so the admin directory shows them without an admin edit.
 8. The header shows a quiet sync state; the local question bank, history, and
    active mock-exam resume state remain usable if Supabase is unavailable. The
    durable outbox uploads the latest active snapshot when connectivity returns.
+9. Passwords stay converged across both apps: changing or resetting a password
+   in the desktop app updates Supabase Auth as well, a password set through
+   the admin console's recovery email is accepted at the next desktop sign-in,
+   and a locally changed password is pushed to Auth at the next successful
+   link — so students keep signing in with the same email and password
+   everywhere.
 
 The packaged desktop build includes the configured public project URL and
 publishable key, so users do not need to edit the executable. A nearby
