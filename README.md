@@ -159,6 +159,25 @@ GitHub Actions builds both artifacts on pushes to an `arena/**` branch, manual
 runs, and version tags such as `v1.0.0`. Download **ExamPro-Windows-Installer**
 for the setup wizard or **ExamPro-Windows-Portable** for the standalone EXE.
 
+### Windows code signing
+
+The workflow supports signing both the desktop executable and the installer
+with a trusted Authenticode certificate. To enable it, obtain a Windows code-
+signing certificate from a trusted certificate authority, export it as a PFX,
+and add these GitHub Actions repository secrets:
+
+- `WINDOWS_CERTIFICATE_BASE64` — the Base64-encoded PFX file.
+- `WINDOWS_CERTIFICATE_PASSWORD` — the PFX password.
+
+The workflow uses SHA-256 signatures and a trusted timestamp server, removes
+the temporary PFX file after signing, and requires signing secrets on tagged
+builds. Branch builds remain available as unsigned test artifacts when the
+secrets are not configured.
+
+Code signing identifies the publisher and improves Windows reputation over
+time, but SmartScreen warnings can still appear for a new publisher until
+reputation is established. Never commit the PFX file or its password.
+
 ## 🗂 Project structure
 
 ```

@@ -39,6 +39,13 @@ jobs:
             throw "PyInstaller did not produce dist/ExamPro.exe"
           }
 
+      - name: Sign executable
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: .\packaging\sign-windows.ps1 -Path "dist\ExamPro.exe"
+
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --no-progress --yes
@@ -64,6 +71,13 @@ jobs:
           if (-not (Test-Path "dist/installer/ExamPro-Setup.exe")) {
             throw "Inno Setup did not produce dist/installer/ExamPro-Setup.exe"
           }
+
+      - name: Sign installer
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: .\packaging\sign-windows.ps1 -Path "dist\installer\ExamPro-Setup.exe"
 
       - name: Upload portable executable
         uses: actions/upload-artifact@v4
