@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  fetchQuestionPage,
+  fetchQuestionStats,
   fetchRemoteDashboard,
   getCurrentSession,
   insertRemoteExam,
@@ -20,7 +22,7 @@ import {
 
 const EMPTY_DATA = {
   users: [],
-  questions: [],
+  questionStats: { total: 0, published: 0, unpublished: 0, subjects: 0, examinations: [] },
   exams: [],
   attempts: [],
   notifications: [],
@@ -355,8 +357,8 @@ function activityBuckets(attempts) {
 function Overview({ data, onNavigate }) {
   const completed = data.attempts.filter((attempt) => attempt.status === "completed");
   const average = completed.length ? Math.round(completed.reduce((total, attempt) => total + percentage(attempt), 0) / completed.length) : 0;
-  const activeQuestions = data.questions.filter((question) => question.is_active !== false && !question.deleted_at).length;
-  const unpublishedQuestions = data.questions.filter((question) => question.is_active === false || question.deleted_at).length;
+  const activeQuestions = Number(data.questionStats?.published || 0);
+  const unpublishedQuestions = Number(data.questionStats?.unpublished || 0);
   const pendingUsers = data.users.filter((user) => user.status === "pending").length;
   const inactiveExams = data.exams.filter((exam) => exam.is_active === false).length;
   const attentionCount = [unpublishedQuestions, pendingUsers, inactiveExams].filter((count) => count > 0).length;
@@ -663,16 +665,49 @@ function UserManagementModal({ user, currentProfile, onClose, onSave, onPassword
   return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}><section className="modal-card user-management-modal"><div className="modal-heading"><div><p className="eyebrow">USER MANAGEMENT</p><h2>{user.full_name || user.email}</h2></div><button type="button" className="icon-button" onClick={onClose}><Icon name="close" size={18} /></button></div><div className="user-management-meta"><span>{user.email}</span><span>Joined {formatDate(user.created_at)}</span></div><form onSubmit={save} className="question-form"><label>Full name<input value={form.full_name} onChange={(event) => update("full_name", event.target.value)} /></label><div className="form-grid two"><label>Examination<input value={form.examination} onChange={(event) => update("examination", event.target.value)} placeholder="UTME" /></label><label>Role<select value={form.role} onChange={(event) => update("role", event.target.value)} disabled={isSelf}><option value="student">Student</option><option value="editor">Editor</option><option value="admin">Admin</option></select></label></div><label>Status<select value={form.status} onChange={(event) => update("status", event.target.value)} disabled={isSelf}><option value="active">Active — can use ExamPro</option><option value="pending">Pending — access not approved</option><option value="suspended">Suspended — desktop access locked</option></select></label>{isSelf && <p className="notification-form-hint">Your own role and status cannot be changed from this screen.</p>}{error && <div className="form-error">{error}</div>}<div className="modal-actions"><button type="button" className="secondary-button" onClick={resetPassword} disabled={resetting}><Icon name="mail" size={15} /> {resetting ? "Sending…" : "Send password reset"}</button><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" disabled={saving}>{saving ? "Saving…" : "Save user"}</button></div></form><p className="user-management-note">User history is preserved. Suspend an account instead of deleting it.</p></section></div>;
 }
 
-function QuestionsView({ questions, onQuestionChange }) {
+function QuestionsView({ stats, onStatsChange }) {
+  const pageSize = 25;
+  const [rows, setRows] = useState([]);
+  const [count, setCount] = useState(0);
+  const [page, setPage] = useState(0);
+  const [queryInput, setQueryInput] = useState("");
   const [query, setQuery] = useState("");
   const [exam, setExam] = useState("all");
+  const [loadingRows, setLoadingRows] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState("");
   const importInputRef = useRef(null);
-  const examinations = useMemo(() => Array.from(new Set(questions.map((question) => question.examination).filter(Boolean))).sort(), [questions]);
-  const filtered = useMemo(() => questions.filter((question) => `${question.question_text} ${question.subject} ${question.topic}`.toLowerCase().includes(query.toLowerCase()) && (exam === "all" || question.examination === exam)), [questions, query, exam]);
+
+  useEffect(() => {
+    const handle = setTimeout(() => { setQuery(queryInput.trim()); setPage(0); }, 300);
+    return () => clearTimeout(handle);
+  }, [queryInput]);
+
+  useEffect(() => {
+    let active = true;
+    setLoadingRows(true);
+    fetchQuestionPage({ page, pageSize, search: query, exam }).then((result) => {
+      if (!active) return;
+      if (result.error) { setRows([]); setCount(0); } else { setRows(result.data); setCount(result.count); }
+      setLoadingRows(false);
+    });
+    return () => { active = false; };
+  }, [page, query, exam]);
+
+  const examinations = stats?.examinations?.length ? stats.examinations : ["UTME", "WAEC", "NECO"];
+  const unpublished = Number(stats?.unpublished || 0);
+  const pageCount = Math.max(1, Math.ceil(count / pageSize));
+  const rangeStart = count ? page * pageSize + 1 : 0;
+  const rangeEnd = Math.min(count, page * pageSize + rows.length);
+
+  async function refreshRows(message) {
+    const result = await fetchQuestionPage({ page, pageSize, search: query, exam });
+    if (!result.error) { setRows(result.data); setCount(result.count); }
+    if (onStatsChange) onStatsChange(message);
+  }
+
   async function importQuestions(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -683,32 +718,35 @@ function QuestionsView({ questions, onQuestionChange }) {
       const imported = await readQuestionImport(file);
       const result = await insertRemoteQuestions(imported);
       if (result.error) throw result.error;
-      onQuestionChange([...(result.data || []), ...questions], `${imported.length} question${imported.length === 1 ? "" : "s"} imported to Supabase`);
+      setPage(0);
+      await refreshRows(`${imported.length} question${imported.length === 1 ? "" : "s"} imported to Supabase`);
     } catch (error) {
       setImportError(error.message || "Unable to import questions.");
     } finally {
       setImporting(false);
     }
   }
+
   async function saveQuestion(payload) {
     const result = editing ? await updateRemoteQuestion(editing.id, payload) : await insertRemoteQuestion(payload);
     if (result.error) throw result.error;
-    const saved = result.data;
-    onQuestionChange(editing ? questions.map((item) => item.id === editing.id ? { ...item, ...saved } : item) : [saved, ...questions]);
     setShowModal(false);
     setEditing(null);
+    await refreshRows("Question saved to Supabase");
   }
-  const unpublished = questions.filter((question) => question.is_active === false || question.deleted_at).length;
-  return <><SectionHeading eyebrow="CONTENT MANAGEMENT" title="Question bank" action={<div className="section-actions"><button className="secondary-button" onClick={downloadQuestionTemplate}><Icon name="download" size={15} /> CSV template</button><button className="secondary-button" onClick={() => importInputRef.current?.click()} disabled={importing}><Icon name="upload" size={15} /> {importing ? "Importing…" : "Import questions"}</button><input ref={importInputRef} type="file" accept=".csv,.json,text/csv,application/json" onChange={importQuestions} style={{ display: "none" }} /><button className="primary-button" onClick={() => { setEditing(null); setShowModal(true); }}><Icon name="plus" size={16} /> Add question</button></div>} />{importError && <div className="form-error import-error">Import failed: {importError}</div>}<div className="sub-metrics question-metrics"><div><span>Total questions</span><strong>{formatNumber(questions.length)}</strong></div><div><span>Published</span><strong>{formatNumber(questions.length - unpublished)}</strong></div><div><span>Unpublished</span><strong>{formatNumber(unpublished)}</strong></div><div><span>Subjects</span><strong>{formatNumber(new Set(questions.map((q) => q.subject).filter(Boolean)).size)}</strong></div></div><section className="panel list-panel"><div className="list-toolbar"><label className="table-search wide"><Icon name="search" size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search questions, subjects, or topics" /></label><select value={exam} onChange={(event) => setExam(event.target.value)}><option value="all">All exams</option>{examinations.map((value) => <option key={value} value={value}>{value}</option>)}</select><button className="secondary-button" onClick={() => exportCsv(filtered, "exampro-questions.csv")} disabled={!filtered.length}><Icon name="download" size={15} /> Export</button></div><div className="responsive-table"><table><thead><tr><th>Question</th><th>Exam</th><th>Subject</th><th>Difficulty</th><th>Marks</th><th>Status</th><th /></tr></thead><tbody>{filtered.map((question) => <tr key={question.id}><td><div className="question-cell"><strong>{question.question_text}</strong><small>{question.topic || "—"} · Correct answer {question.correct_answer}</small></div></td><td><Pill tone="neutral">{question.examination}</Pill></td><td>{question.subject}</td><td><Pill tone={question.difficulty === "Hard" ? "danger" : question.difficulty === "Easy" ? "success" : "warning"}>{question.difficulty}</Pill></td><td>{question.marks}</td><td><StatusPill status={question.is_active === false || question.deleted_at ? "suspended" : "active"} /></td><td><button className="row-menu" onClick={() => { setEditing(question); setShowModal(true); }}>Edit</button></td></tr>)}</tbody></table>{!filtered.length && <EmptyState title="No matching questions" description="Try another search or exam." />}</div></section>{showModal && <QuestionModal question={editing} onClose={() => { setShowModal(false); setEditing(null); }} onSave={saveQuestion} />}</>;
-}
 
-function QuestionModal({ question, onClose, onSave }) {
-  const [form, setForm] = useState({ examination: question?.examination || "", subject: question?.subject || "", topic: question?.topic || "", question_text: question?.question_text || "", option_a: question?.option_a || "", option_b: question?.option_b || "", option_c: question?.option_c || "", option_d: question?.option_d || "", correct_answer: question?.correct_answer || "A", difficulty: question?.difficulty || "Medium", marks: question?.marks ?? 1, is_active: question?.is_active !== false && !question?.deleted_at });
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  function update(field, value) { setForm((current) => ({ ...current, [field]: value })); }
-  async function submit(event) { event.preventDefault(); const required = ["examination", "subject", "question_text", "option_a", "option_b", "option_c", "option_d"]; const missing = required.find((field) => !String(form[field] || "").trim()); if (missing) { setError("Examination, subject, question text, and all four answer options are required."); return; } setSaving(true); setError(""); try { await onSave({ ...form, marks: Number(form.marks), is_active: Boolean(form.is_active), deleted_at: question?.deleted_at || null }); } catch (err) { setError(err.message || "Unable to save question."); } finally { setSaving(false); } }
-  return <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}><section className="modal-card"><div className="modal-heading"><div><p className="eyebrow">QUESTION EDITOR</p><h2>{question ? "Edit question" : "Add question"}</h2></div><button type="button" className="icon-button" onClick={onClose}><Icon name="close" size={18} /></button></div><form onSubmit={submit} className="question-form"><div className="form-grid three"><label>Examination<input value={form.examination} onChange={(e) => update("examination", e.target.value)} placeholder="UTME" /></label><label>Subject<input value={form.subject} onChange={(e) => update("subject", e.target.value)} /></label><label>Topic<input value={form.topic} onChange={(e) => update("topic", e.target.value)} /></label></div><label>Question text<textarea value={form.question_text} onChange={(e) => update("question_text", e.target.value)} rows="3" placeholder="Write the question prompt…" /></label><div className="form-grid two"><label>Option A<input value={form.option_a} onChange={(e) => update("option_a", e.target.value)} /></label><label>Option B<input value={form.option_b} onChange={(e) => update("option_b", e.target.value)} /></label><label>Option C<input value={form.option_c} onChange={(e) => update("option_c", e.target.value)} /></label><label>Option D<input value={form.option_d} onChange={(e) => update("option_d", e.target.value)} /></label></div><div className="form-grid three"><label>Correct answer<select value={form.correct_answer} onChange={(e) => update("correct_answer", e.target.value)}><option>A</option><option>B</option><option>C</option><option>D</option></select></label><label>Difficulty<select value={form.difficulty} onChange={(e) => update("difficulty", e.target.value)}><option>Easy</option><option>Medium</option><option>Hard</option></select></label><label>Marks<input type="number" min="0.25" step="0.25" value={form.marks} onChange={(e) => update("marks", e.target.value)} /></label></div><label className="checkbox-row"><input type="checkbox" checked={form.is_active} onChange={(e) => update("is_active", e.target.checked)} /> Published and available to students</label>{error && <div className="form-error">{error}</div>}<div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" disabled={saving}>{saving ? "Saving…" : question ? "Save changes" : "Create question"}</button></div></form></section></div>;
+  async function exportQuestions() {
+    const all = [];
+    for (let batch = 0; batch < 30; batch += 1) {
+      const result = await fetchQuestionPage({ page: batch, pageSize: 1000, search: query, exam });
+      if (result.error || !result.data.length) break;
+      all.push(...result.data);
+      if (all.length >= result.count) break;
+    }
+    exportCsv(all, "exampro-questions.csv");
+  }
+
+  return <><SectionHeading eyebrow="CONTENT MANAGEMENT" title="Question bank" action={<div className="section-actions"><button className="secondary-button" onClick={downloadQuestionTemplate}><Icon name="download" size={15} /> CSV template</button><button className="secondary-button" onClick={() => importInputRef.current?.click()} disabled={importing}><Icon name="upload" size={15} /> {importing ? "Importing…" : "Import questions"}</button><input ref={importInputRef} type="file" accept=".csv,.json,text/csv,application/json" onChange={importQuestions} style={{ display: "none" }} /><button className="primary-button" onClick={() => { setEditing(null); setShowModal(true); }}><Icon name="plus" size={16} /> Add question</button></div>} />{importError && <div className="form-error import-error">Import failed: {importError}</div>}<div className="sub-metrics question-metrics"><div><span>Total questions</span><strong>{formatNumber(stats?.total || count)}</strong></div><div><span>Published</span><strong>{formatNumber(Number(stats?.published || 0))}</strong></div><div><span>Unpublished</span><strong>{formatNumber(unpublished)}</strong></div><div><span>Subjects</span><strong>{formatNumber(Number(stats?.subjects || 0))}</strong></div></div><section className="panel list-panel"><div className="list-toolbar"><label className="table-search wide"><Icon name="search" size={16} /><input value={queryInput} onChange={(event) => setQueryInput(event.target.value)} placeholder="Search questions, subjects, or topics" /></label><select value={exam} onChange={(event) => { setExam(event.target.value); setPage(0); }}><option value="all">All exams</option>{examinations.map((value) => <option key={value} value={value}>{value}</option>)}</select><button className="secondary-button" onClick={exportQuestions} disabled={!count}><Icon name="download" size={15} /> Export</button></div><div className="responsive-table"><table><thead><tr><th>Question</th><th>Exam</th><th>Subject</th><th>Difficulty</th><th>Marks</th><th>Status</th><th /></tr></thead><tbody>{rows.map((question) => <tr key={question.id}><td><div className="question-cell"><strong>{question.question_text}</strong><small>{question.topic || "—"} · Correct answer {question.correct_answer}</small></div></td><td><Pill tone="neutral">{question.examination}</Pill></td><td>{question.subject}</td><td><Pill tone={question.difficulty === "Hard" ? "danger" : question.difficulty === "Easy" ? "success" : "warning"}>{question.difficulty}</Pill></td><td>{question.marks}</td><td><StatusPill status={question.is_active === false || question.deleted_at ? "suspended" : "active"} /></td><td><button className="row-menu" onClick={() => { setEditing(question); setShowModal(true); }}>Edit</button></td></tr>)}</tbody></table>{loadingRows && <div className="cell-muted">Loading questions…</div>}{!loadingRows && !rows.length && <EmptyState title="No matching questions" description="Try another search or exam." />}</div><div className="list-toolbar"><button className="secondary-button" onClick={() => setPage((current) => Math.max(0, current - 1))} disabled={page === 0}>Previous</button><span className="cell-muted">Showing {formatNumber(rangeStart)}–{formatNumber(rangeEnd)} of {formatNumber(count)}</span><button className="secondary-button" onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))} disabled={page >= pageCount - 1}>Next</button></div></section>{showModal && <QuestionModal question={editing} onClose={() => { setShowModal(false); setEditing(null); }} onSave={saveQuestion} />}</>;
 }
 
 function ExamsView({ exams, onExamChange }) {
@@ -929,7 +967,7 @@ export default function App() {
     showToast("Signed out");
   }
 
-  function updateQuestions(nextQuestions, message = "Question saved to Supabase") { setData((current) => ({ ...current, questions: nextQuestions })); showToast(message); }
+  function refreshQuestionStats(message) { fetchQuestionStats().then((result) => { if (!result.error) setData((current) => ({ ...current, questionStats: result.data })); }); if (message) showToast(message); }
   function updateExams(nextExams) { setData((current) => ({ ...current, exams: nextExams })); showToast("Exam configuration saved to Supabase"); }
   function updateUsers(nextUsers) { setData((current) => ({ ...current, users: nextUsers })); showToast("User account updated"); }
   async function handlePasswordReset(email) {
@@ -954,5 +992,5 @@ export default function App() {
   if (!authChecked || loading) return <div className="app-loading"><Logo /><span>Loading live workspace…</span></div>;
   if (!authenticated) return <LoginScreen onLogin={handleLogin} />;
 
-  return <div className="admin-app"><Sidebar activeView={activeView} onNavigate={navigate} onLogout={handleLogout} userCount={data.users.length} /><div className="main-column"><Topbar activeView={activeView} onRefresh={() => loadData(true)} refreshing={refreshing} profile={data.currentProfile} /><main className="content-area">{dataError && <div className="form-error">Live data error: {dataError}</div>}{activeView === "overview" && <Overview data={data} onNavigate={navigate} />}{activeView === "users" && <UsersView users={data.users} onNavigate={navigate} onUserChange={updateUsers} currentProfile={data.currentProfile} onPasswordReset={handlePasswordReset} />}{activeView === "questions" && <QuestionsView questions={data.questions} onQuestionChange={updateQuestions} />}{activeView === "exams" && <ExamsView exams={data.exams} onExamChange={updateExams} />}{activeView === "attempts" && <AttemptsView attempts={data.attempts} />}{activeView === "notifications" && <NotificationsView users={data.users} notifications={data.notifications} onSent={handleNotificationsSent} />}{activeView === "settings" && <SettingsView profile={data.currentProfile} dataError={dataError} lastSyncedAt={lastSyncedAt} onRefresh={() => loadData(true)} onLogout={handleLogout} refreshing={refreshing} />}</main></div><BottomNav activeView={activeView} onNavigate={navigate} onOpenMore={() => setMoreOpen(true)} /><MoreSheet open={moreOpen} activeView={activeView} onNavigate={navigate} onClose={() => setMoreOpen(false)} onLogout={async () => { setMoreOpen(false); await handleLogout(); }} /><Toast message={toast} onClose={() => setToast("")} /></div>;
+  return <div className="admin-app"><Sidebar activeView={activeView} onNavigate={navigate} onLogout={handleLogout} userCount={data.users.length} /><div className="main-column"><Topbar activeView={activeView} onRefresh={() => loadData(true)} refreshing={refreshing} profile={data.currentProfile} /><main className="content-area">{dataError && <div className="form-error">Live data error: {dataError}</div>}{activeView === "overview" && <Overview data={data} onNavigate={navigate} />}{activeView === "users" && <UsersView users={data.users} onNavigate={navigate} onUserChange={updateUsers} currentProfile={data.currentProfile} onPasswordReset={handlePasswordReset} />}{activeView === "questions" && <QuestionsView stats={data.questionStats} onStatsChange={refreshQuestionStats} />}{activeView === "exams" && <ExamsView exams={data.exams} onExamChange={updateExams} />}{activeView === "attempts" && <AttemptsView attempts={data.attempts} />}{activeView === "notifications" && <NotificationsView users={data.users} notifications={data.notifications} onSent={handleNotificationsSent} />}{activeView === "settings" && <SettingsView profile={data.currentProfile} dataError={dataError} lastSyncedAt={lastSyncedAt} onRefresh={() => loadData(true)} onLogout={handleLogout} refreshing={refreshing} />}</main></div><BottomNav activeView={activeView} onNavigate={navigate} onOpenMore={() => setMoreOpen(true)} /><MoreSheet open={moreOpen} activeView={activeView} onNavigate={navigate} onClose={() => setMoreOpen(false)} onLogout={async () => { setMoreOpen(false); await handleLogout(); }} /><Toast message={toast} onClose={() => setToast("")} /></div>;
 }
