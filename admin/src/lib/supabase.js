@@ -47,6 +47,61 @@ function requireSupabase() {
   return supabase;
 }
 
+// Lightweight aggregate for the dashboard and question-bank metrics. Runs as a
+// single SQL function instead of downloading the whole question table (the
+// bank now holds ~25k rows, which made the admin panel load slowly).
+export async function fetchQuestionStats() {
+  const client = requireSupabase();
+  const { data, error } = await client.rpc("admin_question_stats");
+  if (error) {
+    // Fallback for environments where the helper function is missing.
+    const { count, error: countError } = await client
+      .from("questions")
+      .select("id", { count: "exact", head: true });
+    if (countError) return { data: null, error: countError };
+    return {
+      data: { total: count || 0, published: count || 0, unpublished: 0, subjects: 0, examinations: [] },
+      error: null,
+    };
+  }
+  const row = Array.isArray(data) ? data[0] : data;
+  return {
+    data: {
+      total: Number(row?.total || 0),
+      published: Number(row?.published || 0),
+      unpublished: Number(row?.unpublished || 0),
+      subjects: Number(row?.subjects || 0),
+      examinations: row?.examinations || [],
+    },
+    error: null,
+  };
+}
+
+// Server-side paginated question search. Only one page of rows ever reaches
+// the browser, so the panel stays fast regardless of bank size.
+export async function fetchQuestionPage({ page = 0, pageSize = 25, search = "", exam = "all" } = {}) {
+  const client = requireSupabase();
+  let query = client
+    .from("questions")
+    .select(
+      "id,legacy_id,examination,subject,topic,question_text,option_a,option_b,option_c,option_d,correct_answer,explanation,difficulty,year,marks,is_active,updated_at,deleted_at",
+      { count: "exact" },
+    )
+    .order("updated_at", { ascending: false })
+    .order("id", { ascending: false })
+    .range(page * pageSize, page * pageSize + pageSize - 1);
+  if (exam && exam !== "all") query = query.eq("examination", exam);
+  const term = String(search || "").trim().replace(/[%_,()"'\\]/g, " ").trim();
+  if (term) {
+    query = query.or(
+      `question_text.ilike.%${term}%,subject.ilike.%${term}%,topic.ilike.%${term}%`,
+    );
+  }
+  const { data, error, count } = await query;
+  if (error) return { data: null, count: 0, error };
+  return { data: data || [], count: count || 0, error: null };
+}
+
 async function currentUserId() {
   const client = requireSupabase();
   const { data, error } = await client.auth.getUser();
@@ -56,18 +111,14 @@ async function currentUserId() {
 
 export async function fetchRemoteDashboard() {
   const client = requireSupabase();
-  const [{ data: authData, error: authError }, profiles, questions, exams, attempts, notifications, progress] = await Promise.all([
+  const [{ data: authData, error: authError }, profiles, questionStats, exams, attempts, notifications, progress] = await Promise.all([
     client.auth.getUser(),
     readAllTable("profiles", {
       select: "id,email,full_name,role,status,examination,created_at",
       orderBy: "created_at",
       secondaryOrderBy: "id",
     }),
-    readAllTable("questions", {
-      select: "id,legacy_id,examination,subject,topic,question_text,option_a,option_b,option_c,option_d,correct_answer,explanation,difficulty,year,marks,is_active,updated_at,deleted_at",
-      orderBy: "updated_at",
-      secondaryOrderBy: "id",
-    }),
+    fetchQuestionStats(),
     readAllTable("mock_exams", {
       select: "id,code,name,duration_minutes,question_count,negative_marking,negative_mark_ratio,is_active,updated_at",
       orderBy: "updated_at",
@@ -93,7 +144,7 @@ export async function fetchRemoteDashboard() {
   const firstError = [
     authError,
     profiles.error,
-    questions.error,
+    questionStats.error,
     exams.error,
     attempts.error,
     notifications.error,
@@ -128,7 +179,7 @@ export async function fetchRemoteDashboard() {
   });
   return {
     users,
-    questions: questions.data || [],
+    questionStats: questionStats.data,
     exams: exams.data || [],
     attempts: (attempts.data || []).map((attempt) => ({
       ...attempt,
