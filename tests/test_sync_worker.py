@@ -11,7 +11,7 @@ import time
 import unittest
 
 try:
-    from PySide6.QtCore import QCoreApplication, QThread
+    from PySide6.QtCore import QCoreApplication, Qt, QThread
     from app.services.sync_worker import SyncController
     HAS_QT = True
 except Exception:  # pragma: no cover - environments without a Qt runtime
@@ -133,6 +133,142 @@ class SyncWorkerShutdownTests(unittest.TestCase):
             self.assertEqual(authenticated, [])
             self.assertTrue(thread.wait(10_000))
         finally:
+            sync_service.SyncManager.sync_once = original_sync
+
+
+@unittest.skipUnless(HAS_QT, "PySide6 runtime not available")
+class SyncWorkerOfflineAccountTests(unittest.TestCase):
+    """Account creation while offline must reach the cloud automatically.
+
+    Registering with the network down leaves the local account usable but
+    unlinked.  The worker must keep the ephemeral credentials in memory
+    (never persisted) and retry the sign-up on later ticks, so the moment
+    connectivity returns the Supabase identity is created and the queued
+    activity uploads without any user action.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QCoreApplication.instance() or QCoreApplication([])
+
+    def test_offline_signup_retries_automatically_when_network_returns(self):
+        attempts = []
+        first_attempt = threading.Event()
+        release_first = threading.Event()
+
+        def fake_authenticate(manager_self, email, password, create=False):
+            attempts.append((email, password, create))
+            if len(attempts) == 1:
+                first_attempt.set()
+                release_first.wait(5.0)
+                raise sync_service.SupabaseError(
+                    "Supabase is unreachable: timed out")
+            return "linked"
+
+        def fake_sync_once(manager_self):
+            return {"status": "synced", "uploaded": 1, "downloaded": 0,
+                    "pending": 0}
+
+        original_auth = sync_service.SyncManager.authenticate
+        original_sync = sync_service.SyncManager.sync_once
+        sync_service.SyncManager.authenticate = fake_authenticate
+        sync_service.SyncManager.sync_once = fake_sync_once
+        try:
+            controller = SyncController()
+            controller.start(99, email="student@example.com",
+                             password="Local@Pass1", create_account=True)
+            self.assertTrue(first_attempt.wait(5.0),
+                            "the first authentication attempt never ran")
+            worker = controller.worker
+
+            # Capture status directly on the worker (it is emitted from the
+            # worker thread; a queued re-emission would need the blocked UI
+            # thread to spin its event loop first).
+            statuses = []
+            synced_status = threading.Event()
+
+            def on_status(status, _details):
+                statuses.append(status)
+                if status == "synced":
+                    synced_status.set()
+
+            worker.status_changed.connect(on_status, Qt.DirectConnection)
+
+            # The network is still down: the password must survive the failed
+            # attempt in worker memory so it can be retried automatically.
+            self.assertEqual(worker.password, "Local@Pass1",
+                             "transient failure must retain the credentials")
+            release_first.set()
+
+            # The network comes back: the next tick re-runs the sign-up with
+            # the retained credentials and syncs in the same pass.
+            controller.trigger()
+            self.assertTrue(synced_status.wait(5.0),
+                            "no sync happened after connectivity returned")
+            self.assertEqual(
+                list(attempts),
+                [("student@example.com", "Local@Pass1", True)] * 2,
+                "the retry must reuse the retained credentials")
+            self.assertEqual(worker.password, "",
+                             "the password must be dropped once Supabase answers")
+            self.assertIn("offline", statuses)
+            self.assertIn("linked", statuses)
+            self.assertIn("synced", statuses)
+            self.assertLess(statuses.index("offline"), statuses.index("synced"))
+            controller.stop(wait_ms=3_000, force=True)
+        finally:
+            sync_service.SyncManager.authenticate = original_auth
+            sync_service.SyncManager.sync_once = original_sync
+
+    def test_auth_password_is_dropped_after_a_definitive_rejection(self):
+        attempts = []
+        attempted = threading.Event()
+        release = threading.Event()
+
+        def fake_authenticate(manager_self, email, password, create=False):
+            attempts.append(password)
+            attempted.set()
+            release.wait(5.0)
+            raise sync_service.SupabaseError("Invalid login credentials", 400)
+
+        def fake_sync_once(manager_self):
+            return {"status": "unauthenticated", "uploaded": 0,
+                    "downloaded": 0, "pending": 0}
+
+        original_auth = sync_service.SyncManager.authenticate
+        original_sync = sync_service.SyncManager.sync_once
+        sync_service.SyncManager.authenticate = fake_authenticate
+        sync_service.SyncManager.sync_once = fake_sync_once
+        try:
+            controller = SyncController()
+            controller.start(99, email="student@example.com",
+                             password="Local@Pass1", create_account=True)
+            self.assertTrue(attempted.wait(5.0))
+            worker = controller.worker
+            statuses = []
+            worker.status_changed.connect(
+                lambda status, _d: statuses.append(status), Qt.DirectConnection)
+            release.set()
+
+            # A definitive server answer must drop the password and stop
+            # retrying — only transient failures keep it alive.
+            deadline = time.monotonic() + 5.0
+            while worker.password and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertEqual(worker.password, "",
+                             "a rejected sign-in must not retain the password")
+
+            controller.trigger()
+            deadline = time.monotonic() + 5.0
+            while statuses.count("unauthenticated") < 2 and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertGreaterEqual(statuses.count("unauthenticated"), 2,
+                                    "sync keeps running without credentials")
+            self.assertEqual(attempts, ["Local@Pass1"],
+                             "a definitive rejection must never be retried")
+            controller.stop(wait_ms=3_000, force=True)
+        finally:
+            sync_service.SyncManager.authenticate = original_auth
             sync_service.SyncManager.sync_once = original_sync
 
 

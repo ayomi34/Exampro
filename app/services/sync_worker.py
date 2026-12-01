@@ -10,7 +10,7 @@ import logging
 
 from PySide6.QtCore import QObject, QThread, QTimer, Qt, Signal, Slot
 
-from app.services.supabase_client import SupabaseError
+from app.services.supabase_client import SupabaseError, is_transient_error
 from app.services.sync_service import SyncManager
 
 logger = logging.getLogger("exampro.sync.worker")
@@ -19,6 +19,11 @@ logger = logging.getLogger("exampro.sync.worker")
 class SyncWorker(QObject):
     status_changed = Signal(str, object)
     finished = Signal()
+
+    # While the last attempt failed with "network unreachable", poll faster
+    # so the app notices a returning connection within seconds instead of
+    # waiting out the healthy-state sync interval.
+    RETRY_INTERVAL_MS = 10_000
 
     def __init__(self, user_id: int, email: str = "", password: str = "",
                  create_account: bool = False, interval_ms: int = 30_000,
@@ -29,6 +34,7 @@ class SyncWorker(QObject):
         self.password = password or ""
         self.create_account = bool(create_account)
         self.interval_ms = max(5_000, int(interval_ms))
+        self.retry_interval_ms = min(self.interval_ms, self.RETRY_INTERVAL_MS)
         self.manager = SyncManager(self.user_id)
         self.timer: QTimer | None = None
         self.busy = False
@@ -40,18 +46,23 @@ class SyncWorker(QObject):
         self.timer = QTimer(self)
         self.timer.setInterval(self.interval_ms)
         self.timer.timeout.connect(self.sync_now)
-        if self.email and self.password:
-            self._authenticate()
-        if not self.awaiting_confirmation:
-            self.sync_now()
+        # sync_now performs the initial authentication attempt as well, so
+        # an account created offline keeps its credentials in memory and is
+        # linked automatically on a later tick once the network returns.
+        self.sync_now()
         self.timer.start()
 
     @Slot(str, str, bool)
     def set_credentials(self, email: str, password: str, create_account: bool = False):
         """Receive ephemeral credentials through a queued Qt signal.
 
-        The password is cleared as soon as the one network call finishes and
-        is never handed to a serializer or written to persistent storage.
+        The password lives only in this worker's memory and is never handed
+        to a serializer or written to persistent storage.  It is dropped as
+        soon as Supabase answers the authentication attempt — on success or
+        on a definitive rejection.  While the attempt keeps failing with a
+        transient network error the password is retained in memory only, so
+        the next timer tick can finish creating/linking the cloud account
+        automatically when the connection comes back.
         """
         if self.stopping:
             # This worker belongs to a logged-out session.  A queued call
@@ -61,8 +72,23 @@ class SyncWorker(QObject):
         self.email = email or ""
         self.password = password or ""
         self.create_account = bool(create_account)
-        self._authenticate()
+        self.awaiting_confirmation = False
         self.sync_now()
+
+    def _drop_credentials(self):
+        self.password = ""
+        self.create_account = False
+
+    def _emit_status(self, status: str, details: dict):
+        self.status_changed.emit(status, details)
+        if self.timer is None:
+            return
+        if status == "offline":
+            # Network is down: poll faster so a returning connection is
+            # noticed (and the account/outbox uploaded) within seconds.
+            self.timer.setInterval(self.retry_interval_ms)
+        else:
+            self.timer.setInterval(self.interval_ms)
 
     def _authenticate(self):
         if not self.password:
@@ -71,16 +97,33 @@ class SyncWorker(QObject):
         try:
             result = self.manager.authenticate(
                 self.email, self.password, create=self.create_account)
-            self.awaiting_confirmation = result == "confirmation_required"
-            self.status_changed.emit(result, {"status": result})
         except SupabaseError as error:
-            # A local account remains fully usable; the next timer tick will
-            # retry from a stored refresh token or after the next login.
-            self.status_changed.emit("auth_failed", {"status": "auth_failed",
-                                                      "error": str(error)})
-        finally:
-            self.password = ""
-            self.create_account = False
+            if is_transient_error(error):
+                # The network is down or Supabase is temporarily unreachable.
+                # Keep the credentials in memory (never persisted) so the
+                # next timer tick retries automatically — this is what lets
+                # an account created offline reach the cloud once the
+                # connection returns, without asking the student to do
+                # anything.
+                self._emit_status("offline", {"status": "offline",
+                                              "error": str(error)})
+                return
+            # A definitive answer from the server: stop retrying.  A local
+            # account remains fully usable; the next login re-supplies the
+            # credentials for another attempt.
+            self._drop_credentials()
+            self._emit_status("auth_failed", {"status": "auth_failed",
+                                              "error": str(error)})
+            return
+        except Exception as error:  # defensive: keep the timer alive
+            logger.exception("Unexpected background authentication error")
+            self._drop_credentials()
+            self._emit_status("auth_failed", {"status": "auth_failed",
+                                              "error": str(error)})
+            return
+        self._drop_credentials()
+        self.awaiting_confirmation = result == "confirmation_required"
+        self._emit_status(result, {"status": result})
 
     @Slot()
     def sync_now(self):
@@ -96,8 +139,20 @@ class SyncWorker(QObject):
         self.busy = True
         self.status_changed.emit("syncing", {"status": "syncing"})
         try:
+            if self.password:
+                # Credentials are still held: the cloud identity is not
+                # linked yet (account created offline, or the previous
+                # attempt could not reach Supabase).  Retry the link first so
+                # the registration and the queued outbox upload happen in the
+                # same tick once the network is available.
+                self._authenticate()
+                if self.awaiting_confirmation or self.password:
+                    # Either Supabase asked for email confirmation, or the
+                    # network is still down (_authenticate already reported
+                    # it).  sync_once could do nothing; try again next tick.
+                    return
             result = self.manager.sync_once()
-            self.status_changed.emit(result.get("status", "error"), result)
+            self._emit_status(result.get("status", "error"), result)
         except Exception as error:  # defensive: keep the timer alive
             logger.exception("Unhandled background sync error")
             self.status_changed.emit("error", {"status": "error", "error": str(error)})
@@ -107,6 +162,9 @@ class SyncWorker(QObject):
     @Slot()
     def stop(self):
         self.stopping = True
+        # Whatever happens to the timer below, no password may outlive the
+        # session that was handed the credentials.
+        self._drop_credentials()
         if self.timer:
             self.timer.stop()
             # Tear the timer (and this worker) down in the thread that owns

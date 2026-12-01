@@ -41,6 +41,7 @@ from app.services.supabase_client import (
     SupabaseAuthError,
     SupabaseClient,
     SupabaseError,
+    is_already_registered,
     is_invalid_credentials,
 )
 
@@ -408,15 +409,34 @@ class SyncManager:
             db.close()
 
     def authenticate(self, email: str, password: str, create: bool = False) -> str:
-        """Link Auth without persisting the supplied password."""
+        """Link Auth without persisting the supplied password.
+
+        A transient network failure propagates as ``SupabaseError`` so the
+        caller can keep the credentials in memory and retry automatically
+        when connectivity returns; the identity is only linked once Supabase
+        actually answers.
+        """
         if not self.configured:
             return "disabled"
-        auth_session = self.client.sign_up(email, password, self._local_name()) if create else None
-        if auth_session is None and create:
-            # Email-confirmation signup has no access token.  Do not pretend
-            # the identity is linked; a later normal sign-in will finish it.
-            return "confirmation_required"
-        if auth_session is None:
+        auth_session = None
+        if create:
+            try:
+                auth_session = self.client.sign_up(email, password, self._local_name())
+            except SupabaseError as error:
+                if not is_already_registered(error):
+                    raise
+                # An earlier signup attempt reached the server but its reply
+                # was lost mid-flight (the network dropped after GoTrue
+                # processed it).  The account exists already — finish the
+                # link by signing in with the same credentials.
+                auth_session = self._sign_in_or_reconcile(email, password)
+                if auth_session is None:
+                    raise
+            if auth_session is None:
+                # Email-confirmation signup has no access token.  Do not pretend
+                # the identity is linked; a later normal sign-in will finish it.
+                return "confirmation_required"
+        else:
             auth_session = self._sign_in_or_reconcile(email, password)
         if auth_session is None:
             # The local account predates cloud registration (or was created

@@ -251,7 +251,10 @@ class MainWindow(QMainWindow):
         """Pass credentials directly to the background Auth linker.
 
         ``password`` exists only for this signal delivery and the worker's
-        one request.  It is never placed in ``AppState``, SQLite, logs, or an
+        authentication attempt(s): it stays in the worker's memory until
+        Supabase answers (so an account created offline can be registered
+        and synced automatically when the network returns) and is then
+        dropped.  It is never placed in ``AppState``, SQLite, logs, or an
         outbox payload.
         """
         if state.current_user and state.current_user.id == user.id:

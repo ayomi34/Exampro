@@ -67,6 +67,50 @@ def is_invalid_credentials(error: SupabaseError) -> bool:
     return "invalid login credentials" in text or "invalid credentials" in text
 
 
+def is_transient_error(error: SupabaseError) -> bool:
+    """True when Supabase could not be reached or failed temporarily.
+
+    Network-unreachable failures (``URLError``, ``TimeoutError``, ``OSError``)
+    carry no HTTP status at all; temporary server conditions come back as
+    408/425/429 or any 5xx.  These are safe to retry automatically once
+    connectivity returns.  A definitive answer from the server — a bad
+    password, an unknown user, a validation problem — is NOT transient and
+    must not be retried in a loop.
+    """
+    if not isinstance(error, SupabaseError):
+        return False
+    if "not configured" in str(error).lower():
+        # A missing URL/key will not fix itself; retrying is pointless.
+        return False
+    if error.status is None:
+        return True
+    return error.status in (408, 425, 429) or error.status >= 500
+
+
+def is_already_registered(error: SupabaseError) -> bool:
+    """True when GoTrue says the signup email already has an account.
+
+    Raised when an earlier ``sign_up`` reached the server but its reply was
+    lost mid-flight (the connection dropped after GoTrue processed it).
+    The account exists already, so the caller should sign in with the same
+    credentials instead of giving up on the link.
+    """
+    if not isinstance(error, SupabaseError):
+        return False
+    body = error.body if isinstance(error.body, dict) else {}
+    text = " ".join(str(part) for part in (
+        str(error),
+        body.get("error_description"),
+        body.get("msg"),
+        body.get("message"),
+        body.get("error_code"),
+    )).lower()
+    return ("already registered" in text or "already been registered" in text
+            or "already exists" in text
+            or "user_already_exists" in text
+            or "email address is already" in text)
+
+
 @dataclass
 class AuthSession:
     access_token: str

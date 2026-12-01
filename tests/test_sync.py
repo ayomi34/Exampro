@@ -18,7 +18,12 @@ from app.services.sync_service import (
     queue_event,
     queue_profile_progress,
 )
-from app.services.supabase_client import AuthSession, SupabaseError
+from app.services.supabase_client import (
+    AuthSession,
+    SupabaseError,
+    is_already_registered,
+    is_transient_error,
+)
 
 
 class FakeCloud:
@@ -66,10 +71,12 @@ class FakeAuthCloud:
 
     configured = True
 
-    def __init__(self, session=None, sign_in_plan=None, sign_up_session=None):
+    def __init__(self, session=None, sign_in_plan=None, sign_up_plan=None,
+                 sign_up_session=None):
         self.session = session
         self.cloud_user_id = session.user_id if session else None
         self.sign_in_plan = list(sign_in_plan or [])
+        self.sign_up_plan = list(sign_up_plan or [])
         self.sign_up_session = sign_up_session
         self.sign_in_calls = []
         self.sign_up_calls = []
@@ -87,11 +94,15 @@ class FakeAuthCloud:
 
     def sign_up(self, email, password, full_name=""):
         self.sign_up_calls.append((email, password, full_name))
-        if self.sign_up_session is None:
+        outcome = (self.sign_up_plan.pop(0) if self.sign_up_plan
+                   else self.sign_up_session)
+        if isinstance(outcome, Exception):
+            raise outcome
+        if outcome is None:
             return None
-        self.session = self.sign_up_session
-        self.cloud_user_id = self.sign_up_session.user_id
-        return self.sign_up_session
+        self.session = outcome
+        self.cloud_user_id = outcome.user_id
+        return outcome
 
     def update_password(self, new_password):
         self.update_password_calls.append(new_password)
@@ -524,6 +535,64 @@ class SyncTests(unittest.TestCase):
         manager = SyncManager(self.user.id, cloud)
         result = manager.authenticate("student@example.com", "Local@Pass1")
         self.assertEqual(result, "confirmation_required")
+
+    def test_offline_signup_raises_transient_error_and_links_on_retry(self):
+        # Creating an account while the network is down must surface a
+        # *transient* error — so the sync worker keeps the credentials and
+        # retries automatically — and the identical retry call must finish
+        # the registration once the network is back.
+        cloud = FakeAuthCloud(sign_up_plan=[
+            SupabaseError("Supabase is unreachable: timed out"),
+            AuthSession("a", "r", "cloud-user-4"),
+        ])
+        manager = SyncManager(self.user.id, cloud)
+        with self.assertRaises(SupabaseError) as caught:
+            manager.authenticate("student@example.com", "Local@Pass1", create=True)
+        self.assertTrue(is_transient_error(caught.exception),
+                        "an unreachable network must be classified transient")
+        db = get_session()
+        user = db.get(User, self.user.id)
+        self.assertIsNone(user.cloud_user_id,
+                          "a failed signup attempt must not half-link the account")
+        result = manager.authenticate("student@example.com", "Local@Pass1", create=True)
+        self.assertEqual(result, "linked")
+        db = get_session()
+        user = db.get(User, self.user.id)
+        self.assertEqual(user.cloud_user_id, "cloud-user-4")
+
+    def test_signup_finishes_by_signing_in_when_the_first_reply_was_lost(self):
+        # A signup that reached GoTrue but whose reply never arrived (the
+        # connection dropped mid-request) fails its retry with "already
+        # registered".  The link must complete by signing in with the same
+        # credentials instead of leaving the account stranded.
+        cloud = FakeAuthCloud(
+            sign_up_plan=[SupabaseError("User already registered", 422)],
+            sign_in_plan=[AuthSession("a", "r", "cloud-user-5")],
+        )
+        manager = SyncManager(self.user.id, cloud)
+        result = manager.authenticate("student@example.com", "Local@Pass1", create=True)
+        self.assertEqual(result, "linked")
+        self.assertEqual(len(cloud.sign_up_calls), 1)
+        self.assertEqual(len(cloud.sign_in_calls), 1)
+        db = get_session()
+        user = db.get(User, self.user.id)
+        self.assertEqual(user.cloud_user_id, "cloud-user-5")
+
+    def test_transient_and_already_registered_error_classification(self):
+        # Unreachable / temporary server problems must be retryable…
+        self.assertTrue(is_transient_error(SupabaseError("Supabase is unreachable: x")))
+        self.assertTrue(is_transient_error(SupabaseError("bad gateway", 502)))
+        self.assertTrue(is_transient_error(SupabaseError("slow down", 429)))
+        self.assertTrue(is_transient_error(SupabaseError("timeout", 408)))
+        # …but a definitive server answer must never loop.
+        self.assertFalse(is_transient_error(SupabaseError("Invalid login credentials", 400)))
+        self.assertFalse(is_transient_error(SupabaseError("already registered", 422)))
+        self.assertFalse(is_transient_error(
+            SupabaseError("Supabase is not configured for this desktop installation.")))
+        self.assertTrue(is_already_registered(SupabaseError("User already registered", 422)))
+        self.assertTrue(is_already_registered(
+            SupabaseError("A user with this email address has already been registered", 400)))
+        self.assertFalse(is_already_registered(SupabaseError("Invalid login credentials", 400)))
 
 
 if __name__ == "__main__":
