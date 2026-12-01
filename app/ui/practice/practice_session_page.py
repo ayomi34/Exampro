@@ -2,46 +2,24 @@
 from PySide6.QtCore import Qt, Signal, QTimer, QSize
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QProgressBar,
-    QScrollArea, QFrame, QButtonGroup,
+    QScrollArea, QFrame,
 )
 
 from app.services import practice_service
 from app.ui.components.buttons import PrimaryButton, SecondaryButton, GhostButton, IconButton
+from app.ui.components.math_label import MathLabel, OptionCard
 from app.ui.components.modal import ConfirmDialog
 from app.ui.components.toast import show_toast
 from app.utils.helpers import format_timer
 from app.utils.icons import icon as get_icon
 from app.utils.live_theme import c
 
+# historical name kept for imports elsewhere in the app
+OptionButton = OptionCard
 
-class OptionButton(QPushButton):
-    def __init__(self, letter, text, parent=None):
-        super().__init__(parent)
-        self.setObjectName("OptionCard")
-        self.setCheckable(True)
-        self.setCursor(Qt.PointingHandCursor)
-        self.setMinimumHeight(52)
-        self.letter = letter
-        self.setText(f"{letter}.   {text}")
-        self.setProperty("selected", "false")
-        self.setProperty("correct", "false")
-        self.setProperty("incorrect", "false")
 
-    def refresh_style(self):
-        self.style().unpolish(self)
-        self.style().polish(self)
-
-    def set_selected(self, val: bool):
-        self.setProperty("selected", "true" if val else "false")
-        self.refresh_style()
-
-    def set_correct(self, val: bool):
-        self.setProperty("correct", "true" if val else "false")
-        self.refresh_style()
-
-    def set_incorrect(self, val: bool):
-        self.setProperty("incorrect", "true" if val else "false")
-        self.refresh_style()
+class OptionButton(OptionCard):
+    """Deprecated alias - use OptionCard from app.ui.components.math_label."""
 
 
 class PracticeSessionPage(QWidget):
@@ -139,18 +117,14 @@ class PracticeSessionPage(QWidget):
         badges_row.addWidget(self.bookmark_btn)
         card_layout.addLayout(badges_row)
 
-        self.question_lbl = QLabel("Question text goes here")
-        self.question_lbl.setWordWrap(True)
+        self.question_lbl = MathLabel("Question text goes here")
         self.question_lbl.setObjectName("SessionQuestionText")
         card_layout.addWidget(self.question_lbl)
 
-        self.options_group = QButtonGroup(card)
-        self.options_group.setExclusive(True)
         self.option_buttons = []
         for letter in "ABCD":
             btn = OptionButton(letter, "")
             btn.clicked.connect(lambda checked, l=letter: self._select_option(l))
-            self.options_group.addButton(btn)
             self.option_buttons.append(btn)
             card_layout.addWidget(btn)
 
@@ -162,12 +136,10 @@ class PracticeSessionPage(QWidget):
         self.feedback_title = QLabel("")
         self.feedback_title.setStyleSheet("font-weight: 800; font-size: 14px;")
         fb_layout.addWidget(self.feedback_title)
-        self.feedback_detail = QLabel("")
-        self.feedback_detail.setWordWrap(True)
+        self.feedback_detail = MathLabel("")
         self.feedback_detail.setObjectName("MutedLabel")
         fb_layout.addWidget(self.feedback_detail)
-        self.explanation_lbl = QLabel("")
-        self.explanation_lbl.setWordWrap(True)
+        self.explanation_lbl = MathLabel("")
         self.explanation_lbl.setObjectName("ExplanationBox")
         fb_layout.addWidget(self.explanation_lbl)
         card_layout.addWidget(self.feedback_frame)
@@ -270,7 +242,7 @@ class PracticeSessionPage(QWidget):
 
         options = [("A", q.option_a), ("B", q.option_b), ("C", q.option_c), ("D", q.option_d)]
         for btn, (letter, text) in zip(self.option_buttons, options):
-            btn.setText(f"{letter}.   {text}")
+            btn.set_text(text)
             btn.set_selected(False)
             btn.set_correct(False)
             btn.set_incorrect(False)

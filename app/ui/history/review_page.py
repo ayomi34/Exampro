@@ -5,6 +5,7 @@ from app.database.db import get_session
 from app.repositories.repo import SessionRepository
 from app.ui.components.buttons import GhostButton
 from app.ui.components.cards import Card
+from app.ui.components.math_label import MathLabel
 from app.utils.live_theme import c
 
 
@@ -86,8 +87,7 @@ class ReviewAnswersPage(QWidget):
             top_row.addWidget(status_lbl)
             card.layout_().addLayout(top_row)
 
-            q_lbl = QLabel(q.question_text)
-            q_lbl.setWordWrap(True)
+            q_lbl = MathLabel(q.question_text)
             q_lbl.setStyleSheet(f"font-size: 13.5px; font-weight: 600; color: {c('text')};")
             card.layout_().addWidget(q_lbl)
 
@@ -97,8 +97,7 @@ class ReviewAnswersPage(QWidget):
                     "A": q.option_a, "B": q.option_b,
                     "C": q.option_c, "D": q.option_d,
                 }.get(ans.selected_option, "")
-            selected_lbl = QLabel(f"Your selected answer: {selected_text}")
-            selected_lbl.setWordWrap(True)
+            selected_lbl = MathLabel(f"Your selected answer: {selected_text}")
             selected_lbl.setStyleSheet(f"color: {c('text')}; font-size: 12px; font-weight: 700;")
             card.layout_().addWidget(selected_lbl)
 
@@ -112,15 +111,13 @@ class ReviewAnswersPage(QWidget):
                 elif letter == ans.selected_option:
                     tag = "  ✗ Your answer"
                     color = c("danger")
-                lbl = QLabel(f"{letter}. {text}{tag}")
+                lbl = MathLabel(f"{letter}. {text}{tag}")
                 lbl.setStyleSheet(f"color: {color}; font-size: 12.5px; "
                                    f"font-weight: {'700' if tag else '400'};")
-                lbl.setWordWrap(True)
                 card.layout_().addWidget(lbl)
 
             if q.explanation:
-                exp = QLabel(f"Explanation: {q.explanation}")
-                exp.setWordWrap(True)
+                exp = MathLabel(f"Explanation: {q.explanation}")
                 exp.setObjectName("ExplanationBox")
                 card.layout_().addWidget(exp)
 

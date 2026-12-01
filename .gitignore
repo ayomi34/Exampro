@@ -33,3 +33,6 @@ desktop.env
 .vscode/
 .idea/
 .DS_Store
+
+# local visual-check screenshots
+.visual/
