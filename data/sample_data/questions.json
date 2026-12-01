@@ -463,7 +463,7 @@
   "examination": "NECO",
   "subject": "Yoruba",
   "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"afternoon\"?",
+  "question_text": "Ẹyin ọ̀rọ̀ wo ni ó túmọ̀ sí: \"afternoon\"?",
   "option_a": "ìrọ́lẹ́",
   "option_b": "alẹ́",
   "option_c": "ìyanu",
@@ -480,7 +480,7 @@
   "examination": "NECO",
   "subject": "Yoruba",
   "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"answer\"?",
+  "question_text": "Ẹyin ọ̀rọ̀ wo ni ó túmọ̀ sí: \"answer\"?",
   "option_a": "ìbéèrè",
   "option_b": "kíkà",
   "option_c": "ìdáhùn",
@@ -497,11 +497,11 @@
   "examination": "NECO",
   "subject": "Yoruba",
   "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"banana\"?",
-  "option_a": "àṣù",
+  "question_text": "Ẹyin ọ̀rọ̀ wo ni ó túmọ̀ sí: \"banana\"?",
+  "option_a": "ìṣù",
   "option_b": "ẹ̀bẹ̀",
   "option_c": "ọ̀gẹ̀dẹ̀",
-  "option_d": "èrẹ̀sì",
+  "option_d": "ìrẹ̀sì",
   "correct_answer": "C",
   "explanation": "ọ̀gẹ̀dẹ̀ means banana in English",
   "difficulty": "Medium",
@@ -514,11 +514,11 @@
   "examination": "NECO",
   "subject": "Yoruba",
   "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"basket\"?",
+  "question_text": "Ẹyin ọ̀rọ̀ wo ni ó túmọ̀ sí: \"basket\"?",
   "option_a": "àgbàgbè",
   "option_b": "ìgò",
   "option_c": "ọ̀gẹ̀dẹ̀",
-  "option_d": "àṣù",
+  "option_d": "ìṣù",
   "correct_answer": "A",
   "explanation": "àgbàgbè means basket in English",
   "difficulty": "Hard",
@@ -531,24 +531,7 @@
   "examination": "NECO",
   "subject": "Yoruba",
   "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"beans\"?",
-  "option_a": "epo",
-  "option_b": "iyọ̀",
-  "option_c": "ẹ̀wà",
-  "option_d": "àgbọ̀n",
-  "correct_answer": "C",
-  "explanation": "ẹ̀wà means beans in English",
-  "difficulty": "Hard",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 33,
-  "examination": "NECO",
-  "subject": "Yoruba",
-  "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"blackboard\"?",
+  "question_text": "Ẹyin ọ̀rọ̀ wo ni ó túmọ̀ sí: \"blackboard\"?",
   "option_a": "kànpẹ̀",
   "option_b": "pẹ́ńsù",
   "option_c": "pẹ́pà",
@@ -561,12 +544,12 @@
   "marks": 1
  },
  {
-  "id": 34,
+  "id": 33,
   "examination": "NECO",
   "subject": "Yoruba",
   "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"blessing\"?",
-  "option_a": "ìkùkún",
+  "question_text": "Ẹyin ọ̀rọ̀ wo ni ó túmọ̀ sí: \"blessing\"?",
+  "option_a": "ìbùkún",
   "option_b": "ìyèméjì",
   "option_c": "ìtara",
   "option_d": "ẹ̀kọ́",
@@ -578,11 +561,11 @@
   "marks": 1
  },
  {
-  "id": 35,
+  "id": 34,
   "examination": "NECO",
   "subject": "Yoruba",
   "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"book\"?",
+  "question_text": "Ẹyin ọ̀rọ̀ wo ni ó túmọ̀ sí: \"book\"?",
   "option_a": "ọ̀rẹ́",
   "option_b": "oúnjẹ",
   "option_c": "ìwé",
@@ -595,14 +578,14 @@
   "marks": 1
  },
  {
-  "id": 36,
+  "id": 35,
   "examination": "NECO",
   "subject": "Yoruba",
   "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"bookshelf\"?",
+  "question_text": "Ẹyin ọ̀rọ̀ wo ni ó túmọ̀ sí: \"bookshelf\"?",
   "option_a": "kànpẹ̀",
   "option_b": "àpótí-ìwé",
-  "option_c": "pẹ́ńsù",
+  "option_c": "pẹ́pù",
   "option_d": "pẹ́pà",
   "correct_answer": "B",
   "explanation": "àpótí-ìwé means bookshelf in English",
@@ -612,11 +595,11 @@
   "marks": 1
  },
  {
-  "id": 37,
+  "id": 36,
   "examination": "NECO",
   "subject": "Yoruba",
   "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"box\"?",
+  "question_text": "Ẹyin ọ̀rọ̀ wo ni ó túmọ̀ sí: \"box\"?",
   "option_a": "ìtàn",
   "option_b": "àpótí",
   "option_c": "orin",
@@ -629,11 +612,11 @@
   "marks": 1
  },
  {
-  "id": 38,
+  "id": 37,
   "examination": "NECO",
   "subject": "Yoruba",
   "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"calabash\"?",
+  "question_text": "Ẹyin ọ̀rọ̀ wo ni ó túmọ̀ sí: \"calabash\"?",
   "option_a": "ìpele",
   "option_b": "ìgbá",
   "option_c": "àṣírí",
@@ -646,11 +629,11 @@
   "marks": 1
  },
  {
-  "id": 39,
+  "id": 38,
   "examination": "NECO",
   "subject": "Yoruba",
   "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"chair or stool\"?",
+  "question_text": "Ẹyin ọ̀rọ̀ wo ni ó túmọ̀ sí: \"chair or stool\"?",
   "option_a": "tábìlì",
   "option_b": "àpótí-ìwé",
   "option_c": "kànpẹ̀",
@@ -663,11 +646,11 @@
   "marks": 1
  },
  {
-  "id": 40,
+  "id": 39,
   "examination": "NECO",
   "subject": "Yoruba",
   "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"chief\"?",
+  "question_text": "Ẹyin ọ̀rọ̀ wo ni ó túmọ̀ sí: \"chief\"?",
   "option_a": "olóyè",
   "option_b": "ìlú",
   "option_c": "agbègbè",
@@ -680,11 +663,11 @@
   "marks": 1
  },
  {
-  "id": 41,
+  "id": 40,
   "examination": "NECO",
   "subject": "Yoruba",
   "topic": "Èdè Yorùbá: Àwọn Ọ̀rọ̀",
-  "question_text": "Ẹyin Ọ̀rọ̀ wo ni ó túmọ̀ sí: \"child\"?",
+  "question_text": "Ẹyin ọ̀rọ̀ wo ni ó túmọ̀ sí: \"child\"?",
   "option_a": "ìwé",
   "option_b": "ọ̀rẹ́",
   "option_c": "oúnjẹ",
@@ -697,7 +680,7 @@
   "marks": 1
  },
  {
-  "id": 42,
+  "id": 41,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -714,7 +697,7 @@
   "marks": 1
  },
  {
-  "id": 43,
+  "id": 42,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -731,7 +714,7 @@
   "marks": 1
  },
  {
-  "id": 44,
+  "id": 43,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -748,7 +731,7 @@
   "marks": 1
  },
  {
-  "id": 45,
+  "id": 44,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -765,7 +748,7 @@
   "marks": 1
  },
  {
-  "id": 46,
+  "id": 45,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -782,7 +765,7 @@
   "marks": 1
  },
  {
-  "id": 47,
+  "id": 46,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -799,7 +782,7 @@
   "marks": 1
  },
  {
-  "id": 48,
+  "id": 47,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -816,7 +799,7 @@
   "marks": 1
  },
  {
-  "id": 49,
+  "id": 48,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -833,7 +816,7 @@
   "marks": 1
  },
  {
-  "id": 50,
+  "id": 49,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -850,7 +833,7 @@
   "marks": 1
  },
  {
-  "id": 51,
+  "id": 50,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -867,7 +850,7 @@
   "marks": 1
  },
  {
-  "id": 52,
+  "id": 51,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -884,7 +867,7 @@
   "marks": 1
  },
  {
-  "id": 53,
+  "id": 52,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -901,7 +884,7 @@
   "marks": 1
  },
  {
-  "id": 54,
+  "id": 53,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -918,7 +901,7 @@
   "marks": 1
  },
  {
-  "id": 55,
+  "id": 54,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -935,7 +918,7 @@
   "marks": 1
  },
  {
-  "id": 56,
+  "id": 55,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -952,7 +935,7 @@
   "marks": 1
  },
  {
-  "id": 57,
+  "id": 56,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -969,7 +952,7 @@
   "marks": 1
  },
  {
-  "id": 58,
+  "id": 57,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -986,7 +969,7 @@
   "marks": 1
  },
  {
-  "id": 59,
+  "id": 58,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -1003,7 +986,7 @@
   "marks": 1
  },
  {
-  "id": 60,
+  "id": 59,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -1020,7 +1003,7 @@
   "marks": 1
  },
  {
-  "id": 61,
+  "id": 60,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -1037,7 +1020,7 @@
   "marks": 1
  },
  {
-  "id": 62,
+  "id": 61,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -1054,7 +1037,7 @@
   "marks": 1
  },
  {
-  "id": 63,
+  "id": 62,
   "examination": "UTME",
   "subject": "English Language",
   "topic": "General",
@@ -1071,7 +1054,7 @@
   "marks": 1
  },
  {
-  "id": 64,
+  "id": 63,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1088,7 +1071,7 @@
   "marks": 1
  },
  {
-  "id": 65,
+  "id": 64,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1105,7 +1088,7 @@
   "marks": 1
  },
  {
-  "id": 66,
+  "id": 65,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1122,7 +1105,7 @@
   "marks": 1
  },
  {
-  "id": 67,
+  "id": 66,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1139,7 +1122,7 @@
   "marks": 1
  },
  {
-  "id": 68,
+  "id": 67,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1156,7 +1139,7 @@
   "marks": 1
  },
  {
-  "id": 69,
+  "id": 68,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1173,7 +1156,7 @@
   "marks": 1
  },
  {
-  "id": 70,
+  "id": 69,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1190,7 +1173,7 @@
   "marks": 1
  },
  {
-  "id": 71,
+  "id": 70,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1207,7 +1190,7 @@
   "marks": 1
  },
  {
-  "id": 72,
+  "id": 71,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1224,7 +1207,7 @@
   "marks": 1
  },
  {
-  "id": 73,
+  "id": 72,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1241,7 +1224,7 @@
   "marks": 1
  },
  {
-  "id": 74,
+  "id": 73,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1258,7 +1241,7 @@
   "marks": 1
  },
  {
-  "id": 75,
+  "id": 74,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1275,7 +1258,7 @@
   "marks": 1
  },
  {
-  "id": 76,
+  "id": 75,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1292,7 +1275,7 @@
   "marks": 1
  },
  {
-  "id": 77,
+  "id": 76,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1309,7 +1292,7 @@
   "marks": 1
  },
  {
-  "id": 78,
+  "id": 77,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1326,7 +1309,7 @@
   "marks": 1
  },
  {
-  "id": 79,
+  "id": 78,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1343,7 +1326,7 @@
   "marks": 1
  },
  {
-  "id": 80,
+  "id": 79,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1360,7 +1343,7 @@
   "marks": 1
  },
  {
-  "id": 81,
+  "id": 80,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1377,7 +1360,7 @@
   "marks": 1
  },
  {
-  "id": 82,
+  "id": 81,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1394,7 +1377,7 @@
   "marks": 1
  },
  {
-  "id": 83,
+  "id": 82,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1411,7 +1394,7 @@
   "marks": 1
  },
  {
-  "id": 84,
+  "id": 83,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1428,7 +1411,7 @@
   "marks": 1
  },
  {
-  "id": 85,
+  "id": 84,
   "examination": "UTME",
   "subject": "Biology",
   "topic": "General",
@@ -1445,7 +1428,7 @@
   "marks": 1
  },
  {
-  "id": 86,
+  "id": 85,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1462,7 +1445,7 @@
   "marks": 1
  },
  {
-  "id": 87,
+  "id": 86,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1479,7 +1462,7 @@
   "marks": 1
  },
  {
-  "id": 88,
+  "id": 87,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1496,7 +1479,7 @@
   "marks": 1
  },
  {
-  "id": 89,
+  "id": 88,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1513,7 +1496,7 @@
   "marks": 1
  },
  {
-  "id": 90,
+  "id": 89,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1530,7 +1513,7 @@
   "marks": 1
  },
  {
-  "id": 91,
+  "id": 90,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1547,7 +1530,7 @@
   "marks": 1
  },
  {
-  "id": 92,
+  "id": 91,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1564,7 +1547,7 @@
   "marks": 1
  },
  {
-  "id": 93,
+  "id": 92,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1581,7 +1564,7 @@
   "marks": 1
  },
  {
-  "id": 94,
+  "id": 93,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1598,7 +1581,7 @@
   "marks": 1
  },
  {
-  "id": 95,
+  "id": 94,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1615,7 +1598,7 @@
   "marks": 1
  },
  {
-  "id": 96,
+  "id": 95,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1632,7 +1615,7 @@
   "marks": 1
  },
  {
-  "id": 97,
+  "id": 96,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1649,7 +1632,7 @@
   "marks": 1
  },
  {
-  "id": 98,
+  "id": 97,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1666,7 +1649,7 @@
   "marks": 1
  },
  {
-  "id": 99,
+  "id": 98,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1683,7 +1666,7 @@
   "marks": 1
  },
  {
-  "id": 100,
+  "id": 99,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1700,7 +1683,7 @@
   "marks": 1
  },
  {
-  "id": 101,
+  "id": 100,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1717,7 +1700,7 @@
   "marks": 1
  },
  {
-  "id": 102,
+  "id": 101,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1734,7 +1717,7 @@
   "marks": 1
  },
  {
-  "id": 103,
+  "id": 102,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1751,7 +1734,7 @@
   "marks": 1
  },
  {
-  "id": 104,
+  "id": 103,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1768,7 +1751,7 @@
   "marks": 1
  },
  {
-  "id": 105,
+  "id": 104,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1785,7 +1768,7 @@
   "marks": 1
  },
  {
-  "id": 106,
+  "id": 105,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1802,7 +1785,7 @@
   "marks": 1
  },
  {
-  "id": 107,
+  "id": 106,
   "examination": "UTME",
   "subject": "Mathematics",
   "topic": "General",
@@ -1819,7 +1802,7 @@
   "marks": 1
  },
  {
-  "id": 108,
+  "id": 107,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -1836,7 +1819,7 @@
   "marks": 1
  },
  {
-  "id": 109,
+  "id": 108,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -1853,7 +1836,7 @@
   "marks": 1
  },
  {
-  "id": 110,
+  "id": 109,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -1870,7 +1853,7 @@
   "marks": 1
  },
  {
-  "id": 111,
+  "id": 110,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -1887,7 +1870,7 @@
   "marks": 1
  },
  {
-  "id": 112,
+  "id": 111,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -1904,7 +1887,7 @@
   "marks": 1
  },
  {
-  "id": 113,
+  "id": 112,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -1921,7 +1904,7 @@
   "marks": 1
  },
  {
-  "id": 114,
+  "id": 113,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -1938,7 +1921,7 @@
   "marks": 1
  },
  {
-  "id": 115,
+  "id": 114,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -1955,7 +1938,7 @@
   "marks": 1
  },
  {
-  "id": 116,
+  "id": 115,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -1972,7 +1955,7 @@
   "marks": 1
  },
  {
-  "id": 117,
+  "id": 116,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -1989,7 +1972,7 @@
   "marks": 1
  },
  {
-  "id": 118,
+  "id": 117,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -2006,7 +1989,7 @@
   "marks": 1
  },
  {
-  "id": 119,
+  "id": 118,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -2023,7 +2006,7 @@
   "marks": 1
  },
  {
-  "id": 120,
+  "id": 119,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -2040,7 +2023,7 @@
   "marks": 1
  },
  {
-  "id": 121,
+  "id": 120,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -2057,7 +2040,7 @@
   "marks": 1
  },
  {
-  "id": 122,
+  "id": 121,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -2074,7 +2057,7 @@
   "marks": 1
  },
  {
-  "id": 123,
+  "id": 122,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -2091,7 +2074,7 @@
   "marks": 1
  },
  {
-  "id": 124,
+  "id": 123,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -2108,7 +2091,7 @@
   "marks": 1
  },
  {
-  "id": 125,
+  "id": 124,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -2125,7 +2108,7 @@
   "marks": 1
  },
  {
-  "id": 126,
+  "id": 125,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -2142,7 +2125,7 @@
   "marks": 1
  },
  {
-  "id": 127,
+  "id": 126,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -2159,7 +2142,7 @@
   "marks": 1
  },
  {
-  "id": 128,
+  "id": 127,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -2176,7 +2159,7 @@
   "marks": 1
  },
  {
-  "id": 129,
+  "id": 128,
   "examination": "UTME",
   "subject": "Economics",
   "topic": "General",
@@ -2193,7 +2176,7 @@
   "marks": 1
  },
  {
-  "id": 130,
+  "id": 129,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2210,7 +2193,7 @@
   "marks": 1
  },
  {
-  "id": 131,
+  "id": 130,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2227,7 +2210,7 @@
   "marks": 1
  },
  {
-  "id": 132,
+  "id": 131,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2244,7 +2227,7 @@
   "marks": 1
  },
  {
-  "id": 133,
+  "id": 132,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2261,7 +2244,7 @@
   "marks": 1
  },
  {
-  "id": 134,
+  "id": 133,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2278,7 +2261,7 @@
   "marks": 1
  },
  {
-  "id": 135,
+  "id": 134,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2295,7 +2278,7 @@
   "marks": 1
  },
  {
-  "id": 136,
+  "id": 135,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2312,7 +2295,7 @@
   "marks": 1
  },
  {
-  "id": 137,
+  "id": 136,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2329,7 +2312,7 @@
   "marks": 1
  },
  {
-  "id": 138,
+  "id": 137,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2346,7 +2329,7 @@
   "marks": 1
  },
  {
-  "id": 139,
+  "id": 138,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2363,7 +2346,7 @@
   "marks": 1
  },
  {
-  "id": 140,
+  "id": 139,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2380,7 +2363,7 @@
   "marks": 1
  },
  {
-  "id": 141,
+  "id": 140,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2397,7 +2380,7 @@
   "marks": 1
  },
  {
-  "id": 142,
+  "id": 141,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2414,7 +2397,7 @@
   "marks": 1
  },
  {
-  "id": 143,
+  "id": 142,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2431,7 +2414,7 @@
   "marks": 1
  },
  {
-  "id": 144,
+  "id": 143,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2448,7 +2431,7 @@
   "marks": 1
  },
  {
-  "id": 145,
+  "id": 144,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2465,7 +2448,7 @@
   "marks": 1
  },
  {
-  "id": 146,
+  "id": 145,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2482,7 +2465,7 @@
   "marks": 1
  },
  {
-  "id": 147,
+  "id": 146,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2499,7 +2482,7 @@
   "marks": 1
  },
  {
-  "id": 148,
+  "id": 147,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2516,7 +2499,7 @@
   "marks": 1
  },
  {
-  "id": 149,
+  "id": 148,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2533,7 +2516,7 @@
   "marks": 1
  },
  {
-  "id": 150,
+  "id": 149,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2550,7 +2533,7 @@
   "marks": 1
  },
  {
-  "id": 151,
+  "id": 150,
   "examination": "UTME",
   "subject": "Commerce",
   "topic": "General",
@@ -2567,7 +2550,7 @@
   "marks": 1
  },
  {
-  "id": 152,
+  "id": 151,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2584,7 +2567,7 @@
   "marks": 1
  },
  {
-  "id": 153,
+  "id": 152,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2601,7 +2584,7 @@
   "marks": 1
  },
  {
-  "id": 154,
+  "id": 153,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2618,7 +2601,7 @@
   "marks": 1
  },
  {
-  "id": 155,
+  "id": 154,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2635,7 +2618,7 @@
   "marks": 1
  },
  {
-  "id": 156,
+  "id": 155,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2652,7 +2635,7 @@
   "marks": 1
  },
  {
-  "id": 157,
+  "id": 156,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2669,7 +2652,7 @@
   "marks": 1
  },
  {
-  "id": 158,
+  "id": 157,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2686,7 +2669,7 @@
   "marks": 1
  },
  {
-  "id": 159,
+  "id": 158,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2703,7 +2686,7 @@
   "marks": 1
  },
  {
-  "id": 160,
+  "id": 159,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2720,7 +2703,7 @@
   "marks": 1
  },
  {
-  "id": 161,
+  "id": 160,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2737,7 +2720,7 @@
   "marks": 1
  },
  {
-  "id": 162,
+  "id": 161,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2754,7 +2737,7 @@
   "marks": 1
  },
  {
-  "id": 163,
+  "id": 162,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2771,7 +2754,7 @@
   "marks": 1
  },
  {
-  "id": 164,
+  "id": 163,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2788,7 +2771,7 @@
   "marks": 1
  },
  {
-  "id": 165,
+  "id": 164,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2805,7 +2788,7 @@
   "marks": 1
  },
  {
-  "id": 166,
+  "id": 165,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2822,7 +2805,7 @@
   "marks": 1
  },
  {
-  "id": 167,
+  "id": 166,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2839,7 +2822,7 @@
   "marks": 1
  },
  {
-  "id": 168,
+  "id": 167,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2856,7 +2839,7 @@
   "marks": 1
  },
  {
-  "id": 169,
+  "id": 168,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2873,7 +2856,7 @@
   "marks": 1
  },
  {
-  "id": 170,
+  "id": 169,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2890,7 +2873,7 @@
   "marks": 1
  },
  {
-  "id": 171,
+  "id": 170,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2907,7 +2890,7 @@
   "marks": 1
  },
  {
-  "id": 172,
+  "id": 171,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2924,7 +2907,7 @@
   "marks": 1
  },
  {
-  "id": 173,
+  "id": 172,
   "examination": "UTME",
   "subject": "Chemistry",
   "topic": "General",
@@ -2941,7 +2924,7 @@
   "marks": 1
  },
  {
-  "id": 174,
+  "id": 173,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -2958,7 +2941,7 @@
   "marks": 1
  },
  {
-  "id": 175,
+  "id": 174,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -2975,7 +2958,7 @@
   "marks": 1
  },
  {
-  "id": 176,
+  "id": 175,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -2992,7 +2975,7 @@
   "marks": 1
  },
  {
-  "id": 177,
+  "id": 176,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3009,7 +2992,7 @@
   "marks": 1
  },
  {
-  "id": 178,
+  "id": 177,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3026,7 +3009,7 @@
   "marks": 1
  },
  {
-  "id": 179,
+  "id": 178,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3043,7 +3026,7 @@
   "marks": 1
  },
  {
-  "id": 180,
+  "id": 179,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3060,7 +3043,7 @@
   "marks": 1
  },
  {
-  "id": 181,
+  "id": 180,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3077,7 +3060,7 @@
   "marks": 1
  },
  {
-  "id": 182,
+  "id": 181,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3094,7 +3077,7 @@
   "marks": 1
  },
  {
-  "id": 183,
+  "id": 182,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3111,7 +3094,7 @@
   "marks": 1
  },
  {
-  "id": 184,
+  "id": 183,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3128,7 +3111,7 @@
   "marks": 1
  },
  {
-  "id": 185,
+  "id": 184,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3145,7 +3128,7 @@
   "marks": 1
  },
  {
-  "id": 186,
+  "id": 185,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3162,7 +3145,7 @@
   "marks": 1
  },
  {
-  "id": 187,
+  "id": 186,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3179,7 +3162,7 @@
   "marks": 1
  },
  {
-  "id": 188,
+  "id": 187,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3196,7 +3179,7 @@
   "marks": 1
  },
  {
-  "id": 189,
+  "id": 188,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3213,7 +3196,7 @@
   "marks": 1
  },
  {
-  "id": 190,
+  "id": 189,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3230,7 +3213,7 @@
   "marks": 1
  },
  {
-  "id": 191,
+  "id": 190,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3247,7 +3230,7 @@
   "marks": 1
  },
  {
-  "id": 192,
+  "id": 191,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3264,7 +3247,7 @@
   "marks": 1
  },
  {
-  "id": 193,
+  "id": 192,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3281,7 +3264,7 @@
   "marks": 1
  },
  {
-  "id": 194,
+  "id": 193,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3298,7 +3281,7 @@
   "marks": 1
  },
  {
-  "id": 195,
+  "id": 194,
   "examination": "UTME",
   "subject": "Government",
   "topic": "General",
@@ -3315,7 +3298,7 @@
   "marks": 1
  },
  {
-  "id": 196,
+  "id": 195,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3332,7 +3315,7 @@
   "marks": 1
  },
  {
-  "id": 197,
+  "id": 196,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3349,7 +3332,7 @@
   "marks": 1
  },
  {
-  "id": 198,
+  "id": 197,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3366,7 +3349,7 @@
   "marks": 1
  },
  {
-  "id": 199,
+  "id": 198,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3383,7 +3366,7 @@
   "marks": 1
  },
  {
-  "id": 200,
+  "id": 199,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3400,7 +3383,7 @@
   "marks": 1
  },
  {
-  "id": 201,
+  "id": 200,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3417,7 +3400,7 @@
   "marks": 1
  },
  {
-  "id": 202,
+  "id": 201,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3434,7 +3417,7 @@
   "marks": 1
  },
  {
-  "id": 203,
+  "id": 202,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3451,7 +3434,7 @@
   "marks": 1
  },
  {
-  "id": 204,
+  "id": 203,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3468,7 +3451,7 @@
   "marks": 1
  },
  {
-  "id": 205,
+  "id": 204,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3485,7 +3468,7 @@
   "marks": 1
  },
  {
-  "id": 206,
+  "id": 205,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3502,7 +3485,7 @@
   "marks": 1
  },
  {
-  "id": 207,
+  "id": 206,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3519,7 +3502,7 @@
   "marks": 1
  },
  {
-  "id": 208,
+  "id": 207,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3536,7 +3519,7 @@
   "marks": 1
  },
  {
-  "id": 209,
+  "id": 208,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3553,7 +3536,7 @@
   "marks": 1
  },
  {
-  "id": 210,
+  "id": 209,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3570,7 +3553,7 @@
   "marks": 1
  },
  {
-  "id": 211,
+  "id": 210,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3587,7 +3570,7 @@
   "marks": 1
  },
  {
-  "id": 212,
+  "id": 211,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3604,7 +3587,7 @@
   "marks": 1
  },
  {
-  "id": 213,
+  "id": 212,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3621,7 +3604,7 @@
   "marks": 1
  },
  {
-  "id": 214,
+  "id": 213,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3638,7 +3621,7 @@
   "marks": 1
  },
  {
-  "id": 215,
+  "id": 214,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3655,7 +3638,7 @@
   "marks": 1
  },
  {
-  "id": 216,
+  "id": 215,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3672,7 +3655,7 @@
   "marks": 1
  },
  {
-  "id": 217,
+  "id": 216,
   "examination": "UTME",
   "subject": "Physics",
   "topic": "General",
@@ -3689,7 +3672,7 @@
   "marks": 1
  },
  {
-  "id": 218,
+  "id": 217,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3706,7 +3689,7 @@
   "marks": 1
  },
  {
-  "id": 219,
+  "id": 218,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3723,7 +3706,7 @@
   "marks": 1
  },
  {
-  "id": 220,
+  "id": 219,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3740,7 +3723,7 @@
   "marks": 1
  },
  {
-  "id": 221,
+  "id": 220,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3757,7 +3740,7 @@
   "marks": 1
  },
  {
-  "id": 222,
+  "id": 221,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3774,7 +3757,7 @@
   "marks": 1
  },
  {
-  "id": 223,
+  "id": 222,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3791,7 +3774,7 @@
   "marks": 1
  },
  {
-  "id": 224,
+  "id": 223,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3808,7 +3791,7 @@
   "marks": 1
  },
  {
-  "id": 225,
+  "id": 224,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3825,7 +3808,7 @@
   "marks": 1
  },
  {
-  "id": 226,
+  "id": 225,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3842,7 +3825,7 @@
   "marks": 1
  },
  {
-  "id": 227,
+  "id": 226,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3859,7 +3842,7 @@
   "marks": 1
  },
  {
-  "id": 228,
+  "id": 227,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3876,7 +3859,7 @@
   "marks": 1
  },
  {
-  "id": 229,
+  "id": 228,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3893,7 +3876,7 @@
   "marks": 1
  },
  {
-  "id": 230,
+  "id": 229,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3910,7 +3893,7 @@
   "marks": 1
  },
  {
-  "id": 231,
+  "id": 230,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3927,7 +3910,7 @@
   "marks": 1
  },
  {
-  "id": 232,
+  "id": 231,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3944,7 +3927,7 @@
   "marks": 1
  },
  {
-  "id": 233,
+  "id": 232,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3961,7 +3944,7 @@
   "marks": 1
  },
  {
-  "id": 234,
+  "id": 233,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3978,7 +3961,7 @@
   "marks": 1
  },
  {
-  "id": 235,
+  "id": 234,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -3995,7 +3978,7 @@
   "marks": 1
  },
  {
-  "id": 236,
+  "id": 235,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -4012,7 +3995,7 @@
   "marks": 1
  },
  {
-  "id": 237,
+  "id": 236,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -4029,7 +4012,7 @@
   "marks": 1
  },
  {
-  "id": 238,
+  "id": 237,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -4046,7 +4029,7 @@
   "marks": 1
  },
  {
-  "id": 239,
+  "id": 238,
   "examination": "UTME",
   "subject": "CRS",
   "topic": "General",
@@ -4063,7 +4046,7 @@
   "marks": 1
  },
  {
-  "id": 240,
+  "id": 239,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Environment & Resources",
@@ -4080,7 +4063,7 @@
   "marks": 1
  },
  {
-  "id": 241,
+  "id": 240,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Rocks",
@@ -4097,7 +4080,7 @@
   "marks": 1
  },
  {
-  "id": 242,
+  "id": 241,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Rocks, Landforms & Water Bodies",
@@ -4114,7 +4097,7 @@
   "marks": 1
  },
  {
-  "id": 243,
+  "id": 242,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "The Earth, Weather & Climate",
@@ -4131,7 +4114,7 @@
   "marks": 1
  },
  {
-  "id": 244,
+  "id": 243,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Environment & Resources",
@@ -4148,7 +4131,7 @@
   "marks": 1
  },
  {
-  "id": 245,
+  "id": 244,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Regional Geography Of Africa",
@@ -4165,7 +4148,7 @@
   "marks": 1
  },
  {
-  "id": 246,
+  "id": 245,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Economic Activities & Energy",
@@ -4182,7 +4165,7 @@
   "marks": 1
  },
  {
-  "id": 247,
+  "id": 246,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "The Earth, Weather & Climate",
@@ -4199,7 +4182,7 @@
   "marks": 1
  },
  {
-  "id": 248,
+  "id": 247,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Rocks",
@@ -4216,7 +4199,7 @@
   "marks": 1
  },
  {
-  "id": 249,
+  "id": 248,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Nigeria, Africa & ECOWAS",
@@ -4233,7 +4216,7 @@
   "marks": 1
  },
  {
-  "id": 250,
+  "id": 249,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Economic Activities",
@@ -4250,7 +4233,7 @@
   "marks": 1
  },
  {
-  "id": 251,
+  "id": 250,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Soils & Vegetation",
@@ -4267,7 +4250,7 @@
   "marks": 1
  },
  {
-  "id": 252,
+  "id": 251,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Population & Settlement",
@@ -4284,7 +4267,7 @@
   "marks": 1
  },
  {
-  "id": 253,
+  "id": 252,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Settlement",
@@ -4301,7 +4284,7 @@
   "marks": 1
  },
  {
-  "id": 254,
+  "id": 253,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Environment & Resources",
@@ -4318,7 +4301,7 @@
   "marks": 1
  },
  {
-  "id": 255,
+  "id": 254,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Industry",
@@ -4335,7 +4318,7 @@
   "marks": 1
  },
  {
-  "id": 256,
+  "id": 255,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Economic Activities & Energy",
@@ -4352,7 +4335,7 @@
   "marks": 1
  },
  {
-  "id": 257,
+  "id": 256,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Rocks, Landforms & Water Bodies",
@@ -4369,7 +4352,7 @@
   "marks": 1
  },
  {
-  "id": 258,
+  "id": 257,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Environment & Resources",
@@ -4386,7 +4369,7 @@
   "marks": 1
  },
  {
-  "id": 259,
+  "id": 258,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Rocks, Landforms & Water Bodies",
@@ -4403,7 +4386,7 @@
   "marks": 1
  },
  {
-  "id": 260,
+  "id": 259,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Rocks, Landforms & Water Bodies",
@@ -4420,7 +4403,7 @@
   "marks": 1
  },
  {
-  "id": 261,
+  "id": 260,
   "examination": "UTME",
   "subject": "Geography",
   "topic": "Land Forms",
@@ -4437,7 +4420,7 @@
   "marks": 1
  },
  {
-  "id": 262,
+  "id": 261,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4454,7 +4437,7 @@
   "marks": 1
  },
  {
-  "id": 263,
+  "id": 262,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4471,7 +4454,7 @@
   "marks": 1
  },
  {
-  "id": 264,
+  "id": 263,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4488,7 +4471,7 @@
   "marks": 1
  },
  {
-  "id": 265,
+  "id": 264,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4505,7 +4488,7 @@
   "marks": 1
  },
  {
-  "id": 266,
+  "id": 265,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4522,7 +4505,7 @@
   "marks": 1
  },
  {
-  "id": 267,
+  "id": 266,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4539,7 +4522,7 @@
   "marks": 1
  },
  {
-  "id": 268,
+  "id": 267,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4556,7 +4539,7 @@
   "marks": 1
  },
  {
-  "id": 269,
+  "id": 268,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4573,7 +4556,7 @@
   "marks": 1
  },
  {
-  "id": 270,
+  "id": 269,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4590,7 +4573,7 @@
   "marks": 1
  },
  {
-  "id": 271,
+  "id": 270,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4607,7 +4590,7 @@
   "marks": 1
  },
  {
-  "id": 272,
+  "id": 271,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4624,7 +4607,7 @@
   "marks": 1
  },
  {
-  "id": 273,
+  "id": 272,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4641,7 +4624,7 @@
   "marks": 1
  },
  {
-  "id": 274,
+  "id": 273,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4658,7 +4641,7 @@
   "marks": 1
  },
  {
-  "id": 275,
+  "id": 274,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4675,7 +4658,7 @@
   "marks": 1
  },
  {
-  "id": 276,
+  "id": 275,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4692,7 +4675,7 @@
   "marks": 1
  },
  {
-  "id": 277,
+  "id": 276,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4709,7 +4692,7 @@
   "marks": 1
  },
  {
-  "id": 278,
+  "id": 277,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4726,7 +4709,7 @@
   "marks": 1
  },
  {
-  "id": 279,
+  "id": 278,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4743,7 +4726,7 @@
   "marks": 1
  },
  {
-  "id": 280,
+  "id": 279,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4760,7 +4743,7 @@
   "marks": 1
  },
  {
-  "id": 281,
+  "id": 280,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4777,7 +4760,7 @@
   "marks": 1
  },
  {
-  "id": 282,
+  "id": 281,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4794,7 +4777,7 @@
   "marks": 1
  },
  {
-  "id": 283,
+  "id": 282,
   "examination": "UTME",
   "subject": "Accounting",
   "topic": "General",
@@ -4811,7 +4794,7 @@
   "marks": 1
  },
  {
-  "id": 284,
+  "id": 283,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "General Literary Principles",
@@ -4828,7 +4811,7 @@
   "marks": 1
  },
  {
-  "id": 285,
+  "id": 284,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "General Literary Principles",
@@ -4845,7 +4828,7 @@
   "marks": 1
  },
  {
-  "id": 286,
+  "id": 285,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "General Literary Principles",
@@ -4862,7 +4845,7 @@
   "marks": 1
  },
  {
-  "id": 287,
+  "id": 286,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "General Literary Principles",
@@ -4879,7 +4862,7 @@
   "marks": 1
  },
  {
-  "id": 288,
+  "id": 287,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "Literary Appreciation",
@@ -4896,7 +4879,7 @@
   "marks": 1
  },
  {
-  "id": 289,
+  "id": 288,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "General Literary Principles",
@@ -4913,24 +4896,7 @@
   "marks": 1
  },
  {
-  "id": 290,
-  "examination": "UTME",
-  "subject": "Literature-in-English",
-  "topic": "General Literary Principles",
-  "question_text": "These question is based on General Literary Principles. A literary work that teaches moral is said to be",
-  "option_a": "instructive",
-  "option_b": "corrective",
-  "option_c": "impressive",
-  "option_d": "didactic",
-  "correct_answer": "D",
-  "explanation": "Step 1: Definitions of the Terms 1. Instructive: Instructive refers to something that is meant to provide knowledge or information. While a moral lesson could be considered instructive, it is a broader term that doesn't specifically focus on moral teaching. 2. Corrective: Corrective refers to something that is intended to correct behavior or thoughts. This term could apply to a work with moral elements but is not the specific term used for literary works teaching morals. 3. Impressive: Impressive refers to something that leaves a strong, lasting effect, often in terms of admiration. This term does not specifically relate to teaching morals. 4. Didactic: Didactic refers to a literary work or any art form that is specifically designed to teach a lesson, especially a moral or ethical lesson. ",
-  "difficulty": "Easy",
-  "year": 2000,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 291,
+  "id": 289,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "African Prose",
@@ -4947,7 +4913,7 @@
   "marks": 1
  },
  {
-  "id": 292,
+  "id": 290,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "African Prose",
@@ -4964,7 +4930,7 @@
   "marks": 1
  },
  {
-  "id": 293,
+  "id": 291,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "African Prose",
@@ -4981,7 +4947,7 @@
   "marks": 1
  },
  {
-  "id": 294,
+  "id": 292,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "African Drama",
@@ -4998,7 +4964,7 @@
   "marks": 1
  },
  {
-  "id": 295,
+  "id": 293,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "African Drama",
@@ -5015,7 +4981,7 @@
   "marks": 1
  },
  {
-  "id": 296,
+  "id": 294,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "African Drama",
@@ -5032,7 +4998,7 @@
   "marks": 1
  },
  {
-  "id": 297,
+  "id": 295,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "African Drama",
@@ -5049,7 +5015,7 @@
   "marks": 1
  },
  {
-  "id": 298,
+  "id": 296,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "General Literary Principles",
@@ -5066,7 +5032,7 @@
   "marks": 1
  },
  {
-  "id": 299,
+  "id": 297,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "Literary Appreciation",
@@ -5083,7 +5049,7 @@
   "marks": 1
  },
  {
-  "id": 300,
+  "id": 298,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "General Literary Principles",
@@ -5100,7 +5066,7 @@
   "marks": 1
  },
  {
-  "id": 301,
+  "id": 299,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "General Literary Principles",
@@ -5117,7 +5083,7 @@
   "marks": 1
  },
  {
-  "id": 302,
+  "id": 300,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "General Literary Principles",
@@ -5134,7 +5100,7 @@
   "marks": 1
  },
  {
-  "id": 303,
+  "id": 301,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "General Literary Principles",
@@ -5151,7 +5117,7 @@
   "marks": 1
  },
  {
-  "id": 304,
+  "id": 302,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "General Literary Principles",
@@ -5168,7 +5134,7 @@
   "marks": 1
  },
  {
-  "id": 305,
+  "id": 303,
   "examination": "UTME",
   "subject": "Literature-in-English",
   "topic": "General Literary Principles",
@@ -5185,7 +5151,7 @@
   "marks": 1
  },
  {
-  "id": 306,
+  "id": 304,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Acts of Worship",
@@ -5202,7 +5168,7 @@
   "marks": 1
  },
  {
-  "id": 307,
+  "id": 305,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Acts of Worship",
@@ -5219,7 +5185,7 @@
   "marks": 1
  },
  {
-  "id": 308,
+  "id": 306,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Acts of Worship",
@@ -5236,7 +5202,7 @@
   "marks": 1
  },
  {
-  "id": 309,
+  "id": 307,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Acts of Worship",
@@ -5253,7 +5219,7 @@
   "marks": 1
  },
  {
-  "id": 310,
+  "id": 308,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Acts of Worship",
@@ -5270,7 +5236,7 @@
   "marks": 1
  },
  {
-  "id": 311,
+  "id": 309,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Acts of Worship",
@@ -5287,7 +5253,7 @@
   "marks": 1
  },
  {
-  "id": 312,
+  "id": 310,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Acts of Worship",
@@ -5304,24 +5270,7 @@
   "marks": 1
  },
  {
-  "id": 313,
-  "examination": "UTME",
-  "subject": "IRS",
-  "topic": "Qur'an and Revelation",
-  "question_text": "The angel responsible for delivering revelations to prophets is",
-  "option_a": "Mikail",
-  "option_b": "Israfil",
-  "option_c": "Jibril",
-  "option_d": "Izrail",
-  "correct_answer": "C",
-  "explanation": "Angel Jibril (Gabriel) is the angel of revelation who delivered Allah's messages to prophets. Therefore, option C (Jibril) is the correct answer. The other options do not match the specific Islamic teaching, term, event, or historical fact identified in the question.",
-  "difficulty": "Medium",
-  "year": 2015,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 314,
+  "id": 311,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Acts of Worship",
@@ -5338,7 +5287,7 @@
   "marks": 1
  },
  {
-  "id": 315,
+  "id": 312,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Acts of Worship",
@@ -5355,7 +5304,7 @@
   "marks": 1
  },
  {
-  "id": 316,
+  "id": 313,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Sirah and Islamic History",
@@ -5372,7 +5321,7 @@
   "marks": 1
  },
  {
-  "id": 317,
+  "id": 314,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Prophets and Messengers",
@@ -5389,7 +5338,7 @@
   "marks": 1
  },
  {
-  "id": 318,
+  "id": 315,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Sirah and Islamic History",
@@ -5406,7 +5355,7 @@
   "marks": 1
  },
  {
-  "id": 319,
+  "id": 316,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Sirah and Islamic History",
@@ -5423,7 +5372,7 @@
   "marks": 1
  },
  {
-  "id": 320,
+  "id": 317,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Prophets and Messengers",
@@ -5440,7 +5389,7 @@
   "marks": 1
  },
  {
-  "id": 321,
+  "id": 318,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Qur'an and Revelation",
@@ -5457,7 +5406,7 @@
   "marks": 1
  },
  {
-  "id": 322,
+  "id": 319,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Sirah and Islamic History",
@@ -5474,7 +5423,7 @@
   "marks": 1
  },
  {
-  "id": 323,
+  "id": 320,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Prophets and Messengers",
@@ -5491,7 +5440,7 @@
   "marks": 1
  },
  {
-  "id": 324,
+  "id": 321,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Acts of Worship",
@@ -5508,7 +5457,7 @@
   "marks": 1
  },
  {
-  "id": 325,
+  "id": 322,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Sirah and Islamic History",
@@ -5525,7 +5474,7 @@
   "marks": 1
  },
  {
-  "id": 326,
+  "id": 323,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Qur'an and Revelation",
@@ -5542,7 +5491,7 @@
   "marks": 1
  },
  {
-  "id": 327,
+  "id": 324,
   "examination": "UTME",
   "subject": "IRS",
   "topic": "Prophets and Messengers",
@@ -5559,7 +5508,7 @@
   "marks": 1
  },
  {
-  "id": 328,
+  "id": 325,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5576,7 +5525,7 @@
   "marks": 1
  },
  {
-  "id": 329,
+  "id": 326,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5593,7 +5542,7 @@
   "marks": 1
  },
  {
-  "id": 330,
+  "id": 327,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5610,7 +5559,7 @@
   "marks": 1
  },
  {
-  "id": 331,
+  "id": 328,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5627,7 +5576,7 @@
   "marks": 1
  },
  {
-  "id": 332,
+  "id": 329,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5644,7 +5593,7 @@
   "marks": 1
  },
  {
-  "id": 333,
+  "id": 330,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5661,7 +5610,7 @@
   "marks": 1
  },
  {
-  "id": 334,
+  "id": 331,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5678,7 +5627,7 @@
   "marks": 1
  },
  {
-  "id": 335,
+  "id": 332,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5695,7 +5644,7 @@
   "marks": 1
  },
  {
-  "id": 336,
+  "id": 333,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5712,7 +5661,7 @@
   "marks": 1
  },
  {
-  "id": 337,
+  "id": 334,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5729,7 +5678,7 @@
   "marks": 1
  },
  {
-  "id": 338,
+  "id": 335,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5746,7 +5695,7 @@
   "marks": 1
  },
  {
-  "id": 339,
+  "id": 336,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5763,7 +5712,7 @@
   "marks": 1
  },
  {
-  "id": 340,
+  "id": 337,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5780,7 +5729,7 @@
   "marks": 1
  },
  {
-  "id": 341,
+  "id": 338,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5797,24 +5746,7 @@
   "marks": 1
  },
  {
-  "id": 342,
-  "examination": "UTME",
-  "subject": "Civic Education",
-  "topic": "General",
-  "question_text": "The concept of separation of powers was famously popularized by",
-  "option_a": "V. Dicey",
-  "option_b": "Baron de Montesquieu",
-  "option_c": "Jean Bodin",
-  "option_d": "Karl Marx",
-  "correct_answer": "B",
-  "explanation": "French political philosopher Montesquieu articulated the modern doctrine of separation of powers in his 1748 treatise The Spirit of the Laws.",
-  "difficulty": "Easy",
-  "year": 2021,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 343,
+  "id": 339,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5831,7 +5763,7 @@
   "marks": 1
  },
  {
-  "id": 344,
+  "id": 340,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5848,7 +5780,7 @@
   "marks": 1
  },
  {
-  "id": 345,
+  "id": 341,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5865,7 +5797,7 @@
   "marks": 1
  },
  {
-  "id": 346,
+  "id": 342,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5882,7 +5814,7 @@
   "marks": 1
  },
  {
-  "id": 347,
+  "id": 343,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5899,7 +5831,7 @@
   "marks": 1
  },
  {
-  "id": 348,
+  "id": 344,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5916,7 +5848,7 @@
   "marks": 1
  },
  {
-  "id": 349,
+  "id": 345,
   "examination": "UTME",
   "subject": "Civic Education",
   "topic": "General",
@@ -5933,7 +5865,7 @@
   "marks": 1
  },
  {
-  "id": 350,
+  "id": 346,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Soil Fertility",
@@ -5950,7 +5882,7 @@
   "marks": 1
  },
  {
-  "id": 351,
+  "id": 347,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Forage & Pasture",
@@ -5967,7 +5899,7 @@
   "marks": 1
  },
  {
-  "id": 352,
+  "id": 348,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Agricultural Research",
@@ -5984,7 +5916,7 @@
   "marks": 1
  },
  {
-  "id": 353,
+  "id": 349,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Meaning & Importance of Agriculture",
@@ -6001,7 +5933,7 @@
   "marks": 1
  },
  {
-  "id": 354,
+  "id": 350,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Soil Formation & Rocks",
@@ -6018,7 +5950,7 @@
   "marks": 1
  },
  {
-  "id": 355,
+  "id": 351,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Diseases Of Crops",
@@ -6035,7 +5967,7 @@
   "marks": 1
  },
  {
-  "id": 356,
+  "id": 352,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Crop Production",
@@ -6052,7 +5984,7 @@
   "marks": 1
  },
  {
-  "id": 357,
+  "id": 353,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Crop Production",
@@ -6069,7 +6001,7 @@
   "marks": 1
  },
  {
-  "id": 358,
+  "id": 354,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Forage & Pasture",
@@ -6086,7 +6018,7 @@
   "marks": 1
  },
  {
-  "id": 359,
+  "id": 355,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Genetics",
@@ -6103,7 +6035,7 @@
   "marks": 1
  },
  {
-  "id": 360,
+  "id": 356,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Animal Nutrition",
@@ -6120,7 +6052,7 @@
   "marks": 1
  },
  {
-  "id": 361,
+  "id": 357,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Animal Nutrition",
@@ -6137,7 +6069,7 @@
   "marks": 1
  },
  {
-  "id": 362,
+  "id": 358,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Agricultural Development",
@@ -6154,7 +6086,7 @@
   "marks": 1
  },
  {
-  "id": 363,
+  "id": 359,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Livestock Breeds",
@@ -6171,7 +6103,7 @@
   "marks": 1
  },
  {
-  "id": 364,
+  "id": 360,
   "examination": "UTME",
   "subject": "Agricultural Science",
   "topic": "Animal Health Management",
@@ -6184,1978 +6116,6 @@
   "explanation": "Concept: Newcastle disease is a viral disease that primarily affects poultry birds. It is highly contagious and can lead to severe respiratory, nervous, and digestive symptoms in chickens, turkeys, and other birds. This disease can have a significant impact on the poultry industry due to high mortality rates and reduced productivity. Step 1: Analyzing the Options. Poultry birds: Newcastle disease is a well-known viral disease that affects poultry birds, causing severe outbreaks, especially in chickens. Correct answer. Cattle: Newcastle disease does not affect cattle. Not correct. Goat: Newcastle disease does not affect goats. Not correct. Fish: Newcastle disease does not affect fish. Not correct. Answer: Poultry birds.",
   "difficulty": "Easy",
   "year": 2000,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 365,
-  "examination": "UTME",
-  "subject": "Agricultural Science",
-  "topic": "Crops & Soil Requirements",
-  "question_text": "Oil palm trees do well in soils with pH level of",
-  "option_a": "2.5 - 3.5",
-  "option_b": "3.5 - 4.5",
-  "option_c": "5.5 - 6.5",
-  "option_d": "6.5 - 7.5",
-  "correct_answer": "C",
-  "explanation": "Concept: To solve this question, we need to determine the optimal soil pH range for oil palm trees. Let’s go step by step to explain how we arrive at the correct answer. Step 1: Understanding Soil pH. The pH scale measures the acidity or alkalinity of soil, ranging from 0 to 14. A pH of 7 is neutral, values below 7 are acidic, and values above 7 are alkaline. Different plants thrive in different soil pH ranges. Some plants prefer acidic soils, while others need neutral or alkaline conditions. Step 2: Understanding Oil Palm Tree Requirements. Oil palm trees (Elaeis guineensis) are tropical plants that thrive in well-drained, fertile soils with specific pH requirements. They prefer slightly acidic soils for optimal nutrient absorption and growth. Step 3: Ideal pH Range for Oil Palm Trees. Th",
-  "difficulty": "Easy",
-  "year": 2000,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 366,
-  "examination": "UTME",
-  "subject": "Agricultural Science",
-  "topic": "Weeds",
-  "question_text": "Phalaris minor is a weed commonly associated with which crop?",
-  "option_a": "Wheat",
-  "option_b": "Maize",
-  "option_c": "Rice",
-  "option_d": "Cotton",
-  "correct_answer": "A",
-  "explanation": "Concept: To solve this question, we need to identify which crop is most commonly associated with Phalaris minor. Step 1: Understanding Phalaris Minor. Phalaris minor, commonly known as little seed canary grass, is a weed that affects various crops, particularly in wheat-growing regions. It is a significant problem in fields where wheat is cultivated, as it competes with the crop for nutrients, water, and light, leading to reduced yields. Step 2: Analyzing the Options. Wheat: Phalaris minor is a major weed associated with wheat fields, especially in regions like South Asia, where it has caused significant yield losses in wheat crops. Correct. Maize: Phalaris minor is not typically associated with maize. Other weeds are more common in maize fields. Not associated. Rice: Phalaris minor does n",
-  "difficulty": "Easy",
-  "year": 2000,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 367,
-  "examination": "UTME",
-  "subject": "Agricultural Science",
-  "topic": "Wildlife",
-  "question_text": "Poaching is prohibited in game reserves to",
-  "option_a": "reduce wildlife population",
-  "option_b": "conserve wildlife",
-  "option_c": "starve hunters",
-  "option_d": "protect hunters from wild animals",
-  "correct_answer": "B",
-  "explanation": "Concept: Poaching refers to the illegal hunting or capturing of wildlife. In game reserves, poaching is prohibited to conserve wildlife by protecting endangered and threatened species from overhunting, ensuring the sustainability of the animal population and maintaining biodiversity. Step 1: Analyzing the Options. Reduce wildlife population: This is the opposite of the goal. Poaching is prohibited to prevent the reduction of wildlife populations. Not correct. Conserve wildlife: The primary purpose of banning poaching is to protect and conserve wildlife species, allowing them to thrive and reproduce without the threat of illegal hunting. Correct answer. Starve hunters: The goal of banning poaching is not to harm hunters but to protect wildlife. Not correct. Protect hunters from wild animals",
-  "difficulty": "Easy",
-  "year": 2000,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 368,
-  "examination": "UTME",
-  "subject": "Agricultural Science",
-  "topic": "Agricultural Economics & Extension",
-  "question_text": "Retailers may create artificial scarcity of goods by",
-  "option_a": "price hiking",
-  "option_b": "hoarding",
-  "option_c": "under producing",
-  "option_d": "processing",
-  "correct_answer": "B",
-  "explanation": "Concept: Hoarding refers to the practice where retailers intentionally hold back goods from the market to create an artificial scarcity. This scarcity allows them to sell the goods later at higher prices due to increased demand and limited supply. Step 1: Work through the question. Price hiking: This refers to raising prices, but it does not directly create scarcity. Instead, it may result from scarcity. Not correct. Hoarding: Hoarding is when retailers deliberately withhold goods to create scarcity in the market, often to drive up prices. Correct answer. Under producing: Underproduction refers to producing fewer goods, but retailers do not typically produce goods. This would be an issue at the manufacturing level. Not correct. Processing: Processing refers to transforming raw materials in",
-  "difficulty": "Easy",
-  "year": 2000,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 369,
-  "examination": "UTME",
-  "subject": "Agricultural Science",
-  "topic": "Land Tenure & Farm Credit",
-  "question_text": "Rural farmers mostly obtain loans from",
-  "option_a": "Government",
-  "option_b": "International Monetary Fund",
-  "option_c": "Merchant Banks",
-  "option_d": "Money Lenders",
-  "correct_answer": "D",
-  "explanation": "Concept: To solve this question, we need to determine where rural farmers most commonly obtain loans. Step 1: Analyzing the Options. Government: While governments may offer agricultural loans through specific programs or development banks, many rural farmers may not always have easy access to government loan programs due to bureaucracy or limitations in reaching remote areas. Not the most common source for rural farmers. International Monetary Fund (IMF): The IMF provides financial assistance to countries, not individuals. It focuses on stabilizing economies, so it's not a direct source of loans for individual rural farmers. Not correct. Merchant Banks: Merchant banks typically offer loans for large business ventures and corporate finance, not small-scale rural farmers. Rural farmers may n",
-  "difficulty": "Easy",
-  "year": 2000,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 370,
-  "examination": "UTME",
-  "subject": "Agricultural Science",
-  "topic": "Soil Properties",
-  "question_text": "Soil texture can be referred to as",
-  "option_a": "distribution of soil particles in a given sample",
-  "option_b": "movement of water through the soil",
-  "option_c": "Distribution of the different sizes of soil particles",
-  "option_d": "The degree of soil aeration",
-  "correct_answer": "C",
-  "explanation": "Concept: To solve this question, we need to determine which option correctly defines soil texture. Step 1: Understanding Soil Texture. Soil texture refers to the proportion of different-sized soil particles in a soil sample. The primary soil particles include sand, silt, and clay, and their relative amounts determine the soil texture. Soil texture is important because it affects water retention, drainage, and aeration in the soil. Step 2: Analyzing the Options. Distribution of soil particles in a given sample: This option is somewhat correct but lacks specificity. It doesn't explain that soil texture is specifically about the size of the particles. Partially correct but not the best answer. Movement of water through the soil: This describes soil permeability or drainage, which is influence",
-  "difficulty": "Easy",
-  "year": 2000,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 371,
-  "examination": "UTME",
-  "subject": "Agricultural Science",
-  "topic": "Soil Water",
-  "question_text": "Soil water that is available for root absorption at field capacity is",
-  "option_a": "Capillary water",
-  "option_b": "hygroscopic water",
-  "option_c": "Gravitational water",
-  "option_d": "superfluous water",
-  "correct_answer": "A",
-  "explanation": "Concept: Capillary water is the water held in the tiny pores of the soil through capillary action. This water is available for plant roots to absorb and is the main source of water for plants at field capacity. Step 1: Analyzing the Options. Capillary water: This is the water held in small soil pores that is available for root absorption. It remains in the soil after gravitational water has drained, and plants can access it. Correct answer. Hygroscopic water: This water is tightly bound to soil particles and is not available for plant uptake. It remains in the soil even after capillary water is used up. Not correct. Gravitational water: This is the water that drains through the soil due to gravity and is usually not available to plants because it drains too quickly. Not correct. Superfluou",
-  "difficulty": "Easy",
-  "year": 2000,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 372,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Pre-colonial States",
-  "question_text": "In the old Oyo Empire, the council of kingmakers was the",
-  "option_a": "Ogboni",
-  "option_b": "Ilari",
-  "option_c": "Ekpe",
-  "option_d": "Oyo Mesi",
-  "correct_answer": "D",
-  "explanation": "The Oyo Mesi, led by the Bashorun, checked the Alaafin's power.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 373,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Nigerian History",
-  "question_text": "Nigeria gained independence from Britain in",
-  "option_a": "1958",
-  "option_b": "1960",
-  "option_c": "1962",
-  "option_d": "1963",
-  "correct_answer": "B",
-  "explanation": "Nigeria gained independence from British colonial rule on October 1, 1960.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 374,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Nationalism and Independence",
-  "question_text": "Nigeria's first Prime Minister was",
-  "option_a": "Sir Abubakar Tafawa Balewa",
-  "option_b": "Dr Nnamdi Azikiwe",
-  "option_c": "Chief Obafemi Awolowo",
-  "option_d": "Sir Ahmadu Bello",
-  "correct_answer": "A",
-  "explanation": "Balewa was Prime Minister from 1957 (federal) through independence until 1966.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 375,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Post-Independence Nigeria",
-  "question_text": "Nigeria's seat of government moved officially from Lagos to Abuja in",
-  "option_a": "1976",
-  "option_b": "1983",
-  "option_c": "1991",
-  "option_d": "1999",
-  "correct_answer": "C",
-  "explanation": "The move was made official on 12 December 1991.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 376,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Medieval African History",
-  "question_text": "The ancient city of Timbuktu was a center of",
-  "option_a": "Gold mining",
-  "option_b": "Islamic learning",
-  "option_c": "Slave trading",
-  "option_d": "Weapon manufacturing",
-  "correct_answer": "B",
-  "explanation": "Timbuktu was a major center of Islamic learning and scholarship, home to the famous University of Sankore and numerous manuscripts.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 377,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Ancient African Civilizations",
-  "question_text": "The ancient kingdom of Kush was located in",
-  "option_a": "Egypt",
-  "option_b": "Sudan",
-  "option_c": "Ethiopia",
-  "option_d": "Libya",
-  "correct_answer": "B",
-  "explanation": "The Kingdom of Kush was an ancient African kingdom situated on the Nile River in what is now northern Sudan.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 378,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Southern African History",
-  "question_text": "The Apartheid system in South Africa was officially dismantled in",
-  "option_a": "1990",
-  "option_b": "1991",
-  "option_c": "1993",
-  "option_d": "1994",
-  "correct_answer": "D",
-  "explanation": "Apartheid officially ended in 1994 with South Africa's first democratic elections, which brought Nelson Mandela to power.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 379,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Pre-colonial States",
-  "question_text": "The Aro oracle known as the 'Long Juju' was",
-  "option_a": "Ogun",
-  "option_b": "Amadioha",
-  "option_c": "Ibini Ukpabi",
-  "option_d": "Sango",
-  "correct_answer": "C",
-  "explanation": "Ibini Ukpabi at Arochukwu was central to Aro influence in the hinterland.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 380,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "West African History",
-  "question_text": "The Ashanti Empire was located in present-day",
-  "option_a": "Nigeria",
-  "option_b": "Ghana",
-  "option_c": "Mali",
-  "option_d": "Senegal",
-  "correct_answer": "B",
-  "explanation": "The Ashanti Empire was a powerful West African state located in what is now Ghana, with its capital at Kumasi.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 381,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "West African History",
-  "question_text": "The Benin Empire was famous for its",
-  "option_a": "Bronze sculptures",
-  "option_b": "Gold mining",
-  "option_c": "Textile production",
-  "option_d": "Salt trade",
-  "correct_answer": "A",
-  "explanation": "The Benin Empire was renowned for its sophisticated bronze sculptures and plaques, which are now displayed in museums worldwide.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 382,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Colonial History",
-  "question_text": "The Berlin Conference of 1884-1885 was organized to",
-  "option_a": "End World War I",
-  "option_b": "Partition Africa among European powers",
-  "option_c": "Establish trade routes to Asia",
-  "option_d": "Create the League of Nations",
-  "correct_answer": "B",
-  "explanation": "The Berlin Conference was convened to regulate European colonization and trade in Africa during the New Imperialism period.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 383,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Nigerian History",
-  "question_text": "The Biafran War in Nigeria lasted from",
-  "option_a": "1965-1968",
-  "option_b": "1967-1970",
-  "option_c": "1969-1972",
-  "option_d": "1971-1974",
-  "correct_answer": "B",
-  "explanation": "The Nigerian Civil War, also known as the Biafran War, lasted from July 6, 1967, to January 15, 1970.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 384,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Modern World History",
-  "question_text": "The Cold War was primarily between",
-  "option_a": "Britain and France",
-  "option_b": "USA and Soviet Union",
-  "option_c": "Germany and Italy",
-  "option_d": "China and Japan",
-  "correct_answer": "B",
-  "explanation": "The Cold War (1947-1991) was a period of geopolitical tension between the United States and the Soviet Union and their respective allies.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 385,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Age of Exploration",
-  "question_text": "The first European to reach India by sea was",
-  "option_a": "Christopher Columbus",
-  "option_b": "Vasco da Gama",
-  "option_c": "Ferdinand Magellan",
-  "option_d": "Bartholomeu Dias",
-  "correct_answer": "B",
-  "explanation": "Vasco da Gama was the first European to reach India by sailing around Africa, arriving in Calicut in 1498.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 386,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "European History",
-  "question_text": "The French Revolution began in",
-  "option_a": "1789",
-  "option_b": "1790",
-  "option_c": "1791",
-  "option_d": "1792",
-  "correct_answer": "A",
-  "explanation": "The French Revolution began in 1789 with the convening of the Estates-General and the storming of the Bastille on July 14, 1789.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 387,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "World History",
-  "question_text": "The Great Depression began in",
-  "option_a": "1925",
-  "option_b": "1929",
-  "option_c": "1932",
-  "option_d": "1935",
-  "correct_answer": "B",
-  "explanation": "The Great Depression began with the Wall Street Crash in October 1929 and lasted through the 1930s.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 388,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Economic History",
-  "question_text": "The Industrial Revolution began in",
-  "option_a": "France",
-  "option_b": "Germany",
-  "option_c": "Britain",
-  "option_d": "United States",
-  "correct_answer": "C",
-  "explanation": "The Industrial Revolution began in Britain in the late 18th century before spreading to other parts of Europe and North America.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 389,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Colonial Resistance",
-  "question_text": "The Maji Maji Rebellion occurred in",
-  "option_a": "Kenya",
-  "option_b": "Tanzania",
-  "option_c": "Uganda",
-  "option_d": "Zimbabwe",
-  "correct_answer": "B",
-  "explanation": "The Maji Maji Rebellion (1905-1907) was an armed resistance by indigenous peoples against German colonial rule in German East Africa (now Tanzania).",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 390,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Asian History",
-  "question_text": "The Mongol Empire was founded by",
-  "option_a": "Kublai Khan",
-  "option_b": "Genghis Khan",
-  "option_c": "Ogedei Khan",
-  "option_d": "Hulagu Khan",
-  "correct_answer": "B",
-  "explanation": "Genghis Khan founded the Mongol Empire in 1206, which became the largest contiguous land empire in history.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 391,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Colonial Rule",
-  "question_text": "The Northern and Southern Protectorates of Nigeria were amalgamated in 1914 by",
-  "option_a": "Sir Arthur Richards",
-  "option_b": "Lord Lugard",
-  "option_c": "Sir Hugh Clifford",
-  "option_d": "Sir John Macpherson",
-  "correct_answer": "B",
-  "explanation": "Frederick Lugard carried out the amalgamation in 1914.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 392,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "Pan-Africanism",
-  "question_text": "The Organization of African Unity (OAU) was founded in",
-  "option_a": "1960",
-  "option_b": "1963",
-  "option_c": "1965",
-  "option_d": "1967",
-  "correct_answer": "B",
-  "explanation": "The Organization of African Unity was founded on May 25, 1963, in Addis Ababa, Ethiopia, to promote unity among African states.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 393,
-  "examination": "UTME",
-  "subject": "History",
-  "topic": "European History",
-  "question_text": "The Renaissance began in",
-  "option_a": "France",
-  "option_b": "England",
-  "option_c": "Italy",
-  "option_d": "Spain",
-  "correct_answer": "C",
-  "explanation": "The Renaissance began in Italy in the 14th century, starting in cities like Florence, Venice, and Rome.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 394,
-  "examination": "UTME",
-  "subject": "Computer Studies",
-  "topic": "The Internet",
-  "question_text": "HTTP stands for",
-  "option_a": "High Transfer Text Program",
-  "option_b": "HyperText Transfer Protocol",
-  "option_c": "HyperText Transmission Program",
-  "option_d": "Home Tool Transfer Protocol",
-  "correct_answer": "B",
-  "explanation": "The protocol used to transfer web pages.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 395,
-  "examination": "UTME",
-  "subject": "Computer Studies",
-  "topic": "Computer Security",
-  "question_text": "Malicious software that attaches itself to files and spreads when they are run is a",
-  "option_a": "virus",
-  "option_b": "firewall",
-  "option_c": "compiler",
-  "option_d": "browser",
-  "correct_answer": "A",
-  "explanation": "A virus copies itself into other programs or files.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 396,
-  "examination": "UTME",
-  "subject": "Computer Studies",
-  "topic": "Data Representation",
-  "question_text": "One byte is equal to",
-  "option_a": "4 bits",
-  "option_b": "16 bits",
-  "option_c": "8 bits",
-  "option_d": "1024 bits",
-  "correct_answer": "C",
-  "explanation": "A byte is 8 binary digits.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 397,
-  "examination": "UTME",
-  "subject": "Computer Studies",
-  "topic": "The Internet",
-  "question_text": "The World Wide Web was invented by",
-  "option_a": "Bill Gates",
-  "option_b": "Tim Berners-Lee",
-  "option_c": "Charles Babbage",
-  "option_d": "Steve Jobs",
-  "correct_answer": "B",
-  "explanation": "Tim Berners-Lee proposed the Web in 1989.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 398,
-  "examination": "UTME",
-  "subject": "Computer Studies",
-  "topic": "Data Representation",
-  "question_text": "What is 13 in binary?",
-  "option_a": "1101",
-  "option_b": "1011",
-  "option_c": "1110",
-  "option_d": "1001",
-  "correct_answer": "A",
-  "explanation": "13 = 8 + 4 + 1 = 11012.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 399,
-  "examination": "UTME",
-  "subject": "Computer Studies",
-  "topic": "Logic Gates",
-  "question_text": "Which logic gate gives an output of 1 only when all its inputs are 1?",
-  "option_a": "OR",
-  "option_b": "NOT",
-  "option_c": "NOR",
-  "option_d": "AND",
-  "correct_answer": "D",
-  "explanation": "AND outputs 1 only if every input is 1.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 400,
-  "examination": "UTME",
-  "subject": "Computer Studies",
-  "topic": "Computer Software",
-  "question_text": "Which of the following is an operating system?",
-  "option_a": "Microsoft Excel",
-  "option_b": "Adobe Photoshop",
-  "option_c": "Mozilla Firefox",
-  "option_d": "Linux",
-  "correct_answer": "D",
-  "explanation": "Linux manages hardware and runs programs; the others are applications.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 401,
-  "examination": "UTME",
-  "subject": "Computer Studies",
-  "topic": "Computer Hardware",
-  "question_text": "Which part of a computer is called its 'brain'?",
-  "option_a": "monitor",
-  "option_b": "hard disk",
-  "option_c": "CPU",
-  "option_d": "keyboard",
-  "correct_answer": "C",
-  "explanation": "The Central Processing Unit carries out instructions.",
-  "difficulty": "Easy",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 402,
-  "examination": "UTME",
-  "subject": "Computer Studies",
-  "topic": "Computer Memory",
-  "question_text": "Which type of memory loses its contents when power is switched off?",
-  "option_a": "ROM",
-  "option_b": "hard disk",
-  "option_c": "flash drive",
-  "option_d": "RAM",
-  "correct_answer": "D",
-  "explanation": "RAM is volatile; the others keep data without power.",
-  "difficulty": "Medium",
-  "year": 2024,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 403,
-  "examination": "WAEC",
-  "subject": "Computer Studies",
-  "topic": "General",
-  "question_text": "What does CPU stand for?",
-  "option_a": "Central Processing Unit",
-  "option_b": "Computer Personal Unit",
-  "option_c": "Central Personal Unit",
-  "option_d": "Computer Processing Unit",
-  "correct_answer": "A",
-  "explanation": "CPU stands for Central Processing Unit, the main processor of a computer.",
-  "difficulty": "Easy",
-  "year": 2025,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 404,
-  "examination": "WAEC",
-  "subject": "Computer Studies",
-  "topic": "General",
-  "question_text": "What does RAM stand for?",
-  "option_a": "Random Access Memory",
-  "option_b": "Read Access Memory",
-  "option_c": "Random Available Memory",
-  "option_d": "Read Available Memory",
-  "correct_answer": "A",
-  "explanation": "RAM stands for Random Access Memory, which is volatile memory.",
-  "difficulty": "Easy",
-  "year": 2025,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 405,
-  "examination": "WAEC",
-  "subject": "Computer Studies",
-  "topic": "General",
-  "question_text": "What does URL stand for?",
-  "option_a": "Uniform Resource Locator",
-  "option_b": "Universal Resource Link",
-  "option_c": "Uniform Resource Link",
-  "option_d": "Universal Resource Locator",
-  "correct_answer": "A",
-  "explanation": "URL stands for Uniform Resource Locator, the address of a web page.",
-  "difficulty": "Easy",
-  "year": 2025,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 406,
-  "examination": "WAEC",
-  "subject": "Computer Studies",
-  "topic": "General",
-  "question_text": "What is the function of a firewall?",
-  "option_a": "To speed up internet connection",
-  "option_b": "To protect against unauthorized access",
-  "option_c": "To store files",
-  "option_d": "To print documents",
-  "correct_answer": "B",
-  "explanation": "A firewall is a security system that protects against unauthorized network access.",
-  "difficulty": "Easy",
-  "year": 2025,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 407,
-  "examination": "WAEC",
-  "subject": "Computer Studies",
-  "topic": "General",
-  "question_text": "What is the primary function of an operating system?",
-  "option_a": "To run applications",
-  "option_b": "To manage hardware and software resources",
-  "option_c": "To connect to the internet",
-  "option_d": "To store data",
-  "correct_answer": "B",
-  "explanation": "The primary function of an OS is to manage hardware and software resources.",
-  "difficulty": "Easy",
-  "year": 2025,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 408,
-  "examination": "WAEC",
-  "subject": "Computer Studies",
-  "topic": "General",
-  "question_text": "Which of the following is a programming language?",
-  "option_a": "Word",
-  "option_b": "Excel",
-  "option_c": "Python",
-  "option_d": "PowerPoint",
-  "correct_answer": "C",
-  "explanation": "Python is a high-level programming language.",
-  "difficulty": "Easy",
-  "year": 2025,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 409,
-  "examination": "WAEC",
-  "subject": "Computer Studies",
-  "topic": "General",
-  "question_text": "Which of the following is an input device?",
-  "option_a": "Monitor",
-  "option_b": "Printer",
-  "option_c": "Keyboard",
-  "option_d": "Speaker",
-  "correct_answer": "C",
-  "explanation": "Keyboard is an input device that allows users to enter data into the computer.",
-  "difficulty": "Easy",
-  "year": 2025,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 410,
-  "examination": "WAEC",
-  "subject": "Computer Studies",
-  "topic": "General",
-  "question_text": "Which of the following is NOT a storage device?",
-  "option_a": "Hard Disk",
-  "option_b": "USB Drive",
-  "option_c": "Monitor",
-  "option_d": "CD-ROM",
-  "correct_answer": "C",
-  "explanation": "Monitor is an output device, not a storage device.",
-  "difficulty": "Easy",
-  "year": 2025,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 411,
-  "examination": "WAEC",
-  "subject": "Computer Studies",
-  "topic": "General",
-  "question_text": "Which of the following is NOT a type of computer memory?",
-  "option_a": "RAM",
-  "option_b": "ROM",
-  "option_c": "CPU",
-  "option_d": "Cache",
-  "correct_answer": "C",
-  "explanation": "CPU (Central Processing Unit) is the processor, not a type of memory.",
-  "difficulty": "Easy",
-  "year": 2025,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 412,
-  "examination": "WAEC",
-  "subject": "Computer Studies",
-  "topic": "General",
-  "question_text": "Which programming language is commonly used for web development?",
-  "option_a": "Java",
-  "option_b": "Python",
-  "option_c": "HTML",
-  "option_d": "C++",
-  "correct_answer": "C",
-  "explanation": "HTML (HyperText Markup Language) is the standard language for creating web pages.",
-  "difficulty": "Easy",
-  "year": 2025,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 413,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: Granted you are my senior by one year, you cannot _ me around as if I were your servant",
-  "option_a": "control",
-  "option_b": "dribble",
-  "option_c": "order",
-  "option_d": "ask",
-  "correct_answer": "C",
-  "explanation": "Order someone around means give them commands in an overbearing way. It fits the objection to being treated as a servant.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 414,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: He went abroad with a view _ a business partner",
-  "option_a": "to find",
-  "option_b": "to be finding",
-  "option_c": "to have found",
-  "option_d": "to finding",
-  "correct_answer": "D",
-  "explanation": "With a view to means with the aim of. Its to is a preposition, so the following verb takes the -ing form finding.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 415,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: He went up quickly and returned _",
-  "option_a": "fastest",
-  "option_b": "fastly",
-  "option_c": "as fastly",
-  "option_d": "as fast",
-  "correct_answer": "D",
-  "explanation": "Fast is both an adjective and an adverb; fastly is not the standard form. As fast compares his return speed with his earlier speed.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 416,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: His horrible high-pitched laugh _ on my nerves",
-  "option_a": "jags",
-  "option_b": "jabs",
-  "option_c": "jams",
-  "option_d": "jars",
-  "correct_answer": "D",
-  "explanation": "Jars on my nerves means irritates me sharply. Jars forms the expression describing the unpleasant effect of the laugh.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 417,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: His suggestions are completely _ the point and cannot be accepted.",
-  "option_a": "to",
-  "option_b": "about",
-  "option_c": "beside",
-  "option_d": "on",
-  "correct_answer": "C",
-  "explanation": "Beside the point means irrelevant to the matter being discussed. This explains why the suggestions cannot be accepted.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 418,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: If I went to the cinema I _ early",
-  "option_a": "shall return",
-  "option_b": "am returning",
-  "option_c": "would return",
-  "option_d": "had return",
-  "correct_answer": "C",
-  "explanation": "The hypothetical condition if I went normally takes would plus the base verb in its result. Would return matches that pattern.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 419,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: If you travel by air you will be given an allowance to cover _",
-  "option_a": "a luggage",
-  "option_b": "luggage",
-  "option_c": "luggages",
-  "option_d": "a baggage",
-  "correct_answer": "B",
-  "explanation": "Luggage is an uncountable noun, so it takes neither a nor a plural s here. The baggage alternatives have the same countability problem.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 420,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: Invariably, he ends his letters _ amicably",
-  "option_a": "you",
-  "option_b": "your's",
-  "option_c": "yours'",
-  "option_d": "yours",
-  "correct_answer": "D",
-  "explanation": "Yours is the possessive pronoun used in letter closings. It takes no apostrophe, unlike the incorrect forms your’s and yours’.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 421,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: My little boy is hyper-active and he is therefore prone _ accidents",
-  "option_a": "with respect to",
-  "option_b": "for",
-  "option_c": "to",
-  "option_d": "about",
-  "correct_answer": "C",
-  "explanation": "Prone to means susceptible or likely to experience something, especially something undesirable. To is the required preposition before accidents.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 422,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: The boxer was highly rated _ his doggedness and ability to absorb heavy punches",
-  "option_a": "by",
-  "option_b": "through",
-  "option_c": "for",
-  "option_d": "about",
-  "correct_answer": "C",
-  "explanation": "Rated for introduces the qualities on which an evaluation is based. Here those qualities are persistence and the ability to withstand punches.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 423,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: The frightening explosion in the factory _ a whole wing.",
-  "option_a": "washed out",
-  "option_b": "wiped out",
-  "option_c": "rooted out",
-  "option_d": "flushed out",
-  "correct_answer": "B",
-  "explanation": "Wiped out means destroyed completely. That describes the destructive effect of the factory explosion.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 424,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: The green snake which lives in the green grass is using a perfect _",
-  "option_a": "ambush",
-  "option_b": "under cover",
-  "option_c": "camouflage",
-  "option_d": "shelter",
-  "correct_answer": "C",
-  "explanation": "Camouflage makes an animal harder to notice by blending with its surroundings. Matching green colouring provides that concealment.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 425,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: The managing director did not pay his staff last month _ ?",
-  "option_a": "didn't he",
-  "option_b": "had he not",
-  "option_c": "is not it",
-  "option_d": "did he",
-  "correct_answer": "D",
-  "explanation": "The negative simple-past statement takes a positive tag. Did he matches did not pay and refers back to the managing director.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 426,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: The train rattled along _ full speed",
-  "option_a": "in",
-  "option_b": "at",
-  "option_c": "with",
-  "option_d": "by",
-  "correct_answer": "B",
-  "explanation": "At full speed is the standard expression for moving as fast as possible. At introduces the rate of movement.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 427,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: They _ receive visitors on short notice.",
-  "option_a": "use to",
-  "option_b": "are used to",
-  "option_c": "used to",
-  "option_d": "are always",
-  "correct_answer": "C",
-  "explanation": "Used to followed by the base verb receive describes a past habit. Are used to would require receiving, not receive.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 428,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: What a relief that the strike _ when it did!",
-  "option_a": "would end",
-  "option_b": "was ending",
-  "option_c": "ended",
-  "option_d": "has ended",
-  "correct_answer": "C",
-  "explanation": "Ended reports the completed past event and matches when it did. The relief is about the strike’s actual ending.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 429,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: When the beggar was tired, he _ down by the roadside",
-  "option_a": "lied",
-  "option_b": "laid",
-  "option_c": "layed",
-  "option_d": "lay",
-  "correct_answer": "D",
-  "explanation": "Lay is the simple past of lie meaning recline. Laid is the past of lay, which normally requires an object being placed somewhere.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 430,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "Choose the option that best completes the sentence: You would have thought that somebody would have informed me _",
-  "option_a": "shouldn’t they",
-  "option_b": "wouldn’t you",
-  "option_c": "I should think",
-  "option_d": "You agree",
-  "correct_answer": "B",
-  "explanation": "The main clause is you would have thought. Its tag therefore uses the negative auxiliary wouldn’t and the same subject you.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 431,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "frame of reference in this passage means",
-  "option_a": "point of information",
-  "option_b": "range of authority",
-  "option_c": "economic pattern",
-  "option_d": "context of situation",
-  "correct_answer": "D",
-  "explanation": "The frame of reference consists of relevant circumstances, including resources, expertise, social values, place and time. Context of situation captures those conditions.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 432,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "'Insidious' (line 2) means",
-  "option_a": "subtle",
-  "option_b": "wicked",
-  "option_c": "natural",
-  "option_d": "unusual",
-  "correct_answer": "A",
-  "explanation": "Insidious describes a danger that operates subtly. The temptation to distort facts can quietly undermine fairness rather than appearing as an obvious threat.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 433,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "The author believes that to overcome the problem of altitude and weather, the climber needs mainly",
-  "option_a": "courage and speed",
-  "option_b": "energy and moral fortitude",
-  "option_c": "sufficient quantities of oxygen",
-  "option_d": "swiftness and sureness of foot",
-  "correct_answer": "C",
-  "explanation": "The final sentence states that both fortification and speed can be achieved only by enough oxygen. It is presented as the means of overcoming the altitude problem described in the passage.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 434,
-  "examination": "UTME",
-  "subject": "English Language",
-  "topic": "General",
-  "question_text": "When may a journalist have to act against his own inclination?",
-  "option_a": "\"When his friends act stupidly",
-  "option_b": "When he becomes weak and decrepit",
-  "option_c": "When his enemies make a mistake",
-  "option_d": "When his political opponents frame misleading headlines",
-  "correct_answer": "A",
-  "explanation": "The final sentence requires criticism even when friendship makes silence easier. A friend’s foolish action is therefore a case where duty may oppose personal inclination.",
-  "difficulty": "Medium",
-  "year": 1978,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 435,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "Which statement about the rate of transpiration is INCORRECT? It is",
-  "option_a": "Dependent on temperature",
-  "option_b": "Affected by changes in light intensity",
-  "option_c": "Unaffected by humidity",
-  "option_d": "Dependent on air movement",
-  "correct_answer": "C",
-  "explanation": "Humidity affects the water-vapour gradient between a leaf and the air. At otherwise comparable conditions, high humidity generally reduces evaporation from the leaf. Temperature, light, air movement and water supply can also influence transpiration.",
-  "difficulty": "Medium",
-  "year": 1983,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 436,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "A jointed arthropod exoskeleton is NOT found in the",
-  "option_a": "Maggot",
-  "option_b": "Mosquito larva",
-  "option_c": "Earthworm",
-  "option_d": "Caterpillar",
-  "correct_answer": "C",
-  "explanation": "An earthworm is an annelid supported mainly by a hydrostatic skeleton. The other animals are insects or insect larvae and have an external cuticle that is shed during growth. A soft-bodied larva can still possess an exoskeleton.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 437,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "Alcoholic fermentation of glucose by yeast produces",
-  "option_a": "Carbon dioxide and ethanol",
-  "option_b": "Carbon dioxide and water",
-  "option_c": "Carbon dioxide and oxygen",
-  "option_d": "Carbon dioxide and glucose",
-  "correct_answer": "A",
-  "explanation": "Yeast converts pyruvate into acetaldehyde, releasing carbon dioxide, and then reduces acetaldehyde to ethanol. This regenerates NAD+ so glycolysis can continue without oxygen. Carbon dioxide also helps bread dough rise.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 438,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "An anemometer is an instrument for measuring",
-  "option_a": "Relative humidity",
-  "option_b": "Altitude",
-  "option_c": "Wind speed",
-  "option_d": "Turbidity",
-  "correct_answer": "C",
-  "explanation": "An anemometer measures wind speed. A wind vane instead indicates wind direction. Relative humidity, water turbidity and salinity require different instruments or methods.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 439,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "At equal pressure, osmosis between dilute solutions separated by a membrane permeable to water but not the solute is the net movement of",
-  "option_a": "Solute molecules from higher to lower concentration",
-  "option_b": "Solute molecules from lower to higher concentration",
-  "option_c": "Water from higher to lower solute concentration without a membrane",
-  "option_d": "Water across the membrane from lower to higher solute concentration",
-  "correct_answer": "D",
-  "explanation": "Water moves from the more dilute solution, which has higher water potential, towards the more concentrated solution through the selectively permeable membrane. The direction stated assumes equal pressure and a solute that cannot cross the membrane.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 440,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "Green plants support food webs chiefly through their role as",
-  "option_a": "Primary consumers",
-  "option_b": "Producers",
-  "option_c": "Decomposers",
-  "option_d": "Secondary consumers",
-  "correct_answer": "B",
-  "explanation": "Photosynthetic plants use light energy to make organic compounds from carbon dioxide. This primary production supplies food and stored chemical energy to many other organisms in a food web. Plants also respire, but that does not remove their producer role.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 441,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "In the Biuret test, protein is mixed with sodium hydroxide solution. Which chemical is then added for a positive reaction?",
-  "option_a": "Mercurous nitrate",
-  "option_b": "Copper sulphate",
-  "option_c": "Mercuric nitrate",
-  "option_d": "Sodium carbonate",
-  "correct_answer": "B",
-  "explanation": "Copper(II) ions in alkaline solution interact with peptide bonds to produce a violet colour. Copper sulphate supplies these ions, while sodium hydroxide provides the alkaline conditions. The result indicates peptide bonds rather than a particular protein identity.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 442,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "In the usual angiosperm model, how many nuclei are present in the mature pollen tube after generative-cell division but before discharge, while the tube nucleus remains intact?",
-  "option_a": "2",
-  "option_b": "3",
-  "option_c": "5",
-  "option_d": "6",
-  "correct_answer": "B",
-  "explanation": "The generative cell divides to form two sperm cells, each with a nucleus. Together with the vegetative tube nucleus, this gives three nuclei. The count refers to this defined stage, before the sperm are discharged for double fertilisation.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 443,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "In the usual forward flow through a systemic vascular bed, blood does NOT flow from",
-  "option_a": "Arteries to arterioles",
-  "option_b": "Arterioles to capillaries",
-  "option_c": "Capillaries to venules",
-  "option_d": "Arterioles back into the supplying artery",
-  "correct_answer": "D",
-  "explanation": "Blood normally travels from arteries into smaller arterioles, through capillaries, then into venules and veins. Flow back from arterioles into their supplying artery reverses this usual sequence. Local pressure changes and pathological reverse flow are outside this normal-flow comparison.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 444,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "In the usual stabilising role of a fish’s dorsal and anal fins, they chiefly help with",
-  "option_a": "Upward movement",
-  "option_b": "Controlling rolling movement",
-  "option_c": "Downward movement",
-  "option_d": "Steering",
-  "correct_answer": "B",
-  "explanation": "Dorsal and anal fins help stabilise the fish and resist unwanted rotation such as rolling. Their contribution varies with species and swimming behaviour. Other fins can assist steering, while buoyancy depends on body density and, in many bony fish, a swim bladder.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 445,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "Loss of pancreatic digestive secretions would impair digestion of which combination of food substances?",
-  "option_a": "Starch",
-  "option_b": "Starch, proteins and fats",
-  "option_c": "Oils and fats",
-  "option_d": "Proteins",
-  "correct_answer": "B",
-  "explanation": "Pancreatic juice supplies amylase for starch, proteases for proteins and lipase for fats. Losing these secretions can therefore impair digestion of all three groups. Other digestive secretions may still act, so impaired digestion does not mean every digestive process stops.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 446,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "Mosses, liverworts and ferns can be grouped together because they",
-  "option_a": "Are all aquatic plants",
-  "option_b": "All grow in deserts",
-  "option_c": "Are seedless plants",
-  "option_d": "Have undifferentiated plant bodies",
-  "correct_answer": "C",
-  "explanation": "All three reproduce without seeds. Ferns have vascular tissues and distinct organs, whereas mosses and liverworts are bryophytes. Their habitats vary, and none produces flowers.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 447,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "Pepsin is a digestive enzyme that breaks down",
-  "option_a": "Cellulose into glucose",
-  "option_b": "Carbohydrates into simple sugars",
-  "option_c": "Proteins into smaller peptides",
-  "option_d": "Fats into glycerol and fatty acids",
-  "correct_answer": "C",
-  "explanation": "Pepsin begins protein digestion in the acidic stomach, cleaving proteins into smaller peptide fragments. It does not digest cellulose, fats or sucrose. Further protein digestion takes place in the small intestine.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 448,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "The axial skeleton of a mammal does not include the bones of the",
-  "option_a": "Skull",
-  "option_b": "Tail",
-  "option_c": "Limbs",
-  "option_d": "Back",
-  "correct_answer": "C",
-  "explanation": "The axial skeleton includes the skull and vertebral column, including cervical, trunk and caudal regions where present. Limb bones belong to the appendicular skeleton together with their supporting girdles. The limbs are therefore the exception.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 449,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "The mouthparts of an adult housefly are adapted for",
-  "option_a": "Lapping and sponging",
-  "option_b": "Sucking and chewing",
-  "option_c": "Piercing and sucking",
-  "option_d": "Chewing and lapping",
-  "correct_answer": "A",
-  "explanation": "An adult housefly takes in liquid food using sponging mouthparts. Saliva can help dissolve suitable solid food before it is taken up. Its mouthparts do not chew solid pieces or pierce skin like those of a biting fly.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 450,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "What spatial pattern is most directly recorded by a line transect in an ecological survey?",
-  "option_a": "The total number of plants and animals in the whole habitat",
-  "option_b": "The entire population of a plant species",
-  "option_c": "The distribution of organisms along a line",
-  "option_d": "The heights of all trees in a section of forest",
-  "correct_answer": "C",
-  "explanation": "A line transect records organisms or vegetation encountered along a selected line. It can show how occurrence changes across a habitat or environmental gradient. Estimating the total population of a whole habitat requires an appropriate sampling design and further analysis.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 451,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "Which blood component forms the initial plug at a damaged vessel and helps the clotting process?",
-  "option_a": "Leucocytes",
-  "option_b": "Platelets",
-  "option_c": "Haemolymph",
-  "option_d": "Haemoglobin",
-  "correct_answer": "B",
-  "explanation": "Platelets adhere at a damaged vessel and aggregate to form a temporary plug. They also support reactions that lead to a fibrin clot. Coagulation involves plasma factors as well as platelets; it is not caused simply by blood touching air.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 452,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "Which cell constituent is not normally present in animal cells but is present in photosynthetic plant cells?",
-  "option_a": "Mitochondria",
-  "option_b": "Chloroplasts",
-  "option_c": "Ribosomes",
-  "option_d": "Golgi apparatus",
-  "correct_answer": "B",
-  "explanation": "Chloroplasts carry out photosynthesis in green plant cells. Typical animal cells do not have chloroplasts. Mitochondria, ribosomes and Golgi apparatus occur in both groups, and animal cells can also contain small vacuolar compartments.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 453,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "Which disease, cause, symptom and transmission combination is correct?",
-  "option_a": "Cholera — virus — severe diarrhoea — contaminated water",
-  "option_b": "Malaria — protozoan — high fever — ordinary contact with an infected person",
-  "option_c": "Syphilis — virus — sexually transmitted disease — sexual contact",
-  "option_d": "Smallpox — virus — blister-like skin lesions — close contact with an infected person",
-  "correct_answer": "D",
-  "explanation": "Smallpox was caused by variola virus and could spread through close contact, producing characteristic skin lesions. Cholera and syphilis are bacterial diseases. Malaria and sleeping sickness are caused by protozoan parasites, with mosquito and tsetse-fly transmission respectively.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 454,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "Which group consists entirely of abiotic environmental factors?",
-  "option_a": "Salinity, tide, plankton and turbidity",
-  "option_b": "Temperature, pH and soil insects",
-  "option_c": "Wind, altitude, humidity and light",
-  "option_d": "Conifers, wind, pH and rainfall",
-  "correct_answer": "C",
-  "explanation": "Abiotic factors are nonliving physical or chemical features of the environment. Wind, altitude, humidity and light all fit that description. Plankton, insects, conifers and bacteria are living organisms and are biotic components.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 455,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "Which part of a vertebrate brain is especially associated with coordination of muscular activity and balance?",
-  "option_a": "Olfactory lobes",
-  "option_b": "Cerebral hemispheres",
-  "option_c": "Optic lobes",
-  "option_d": "Cerebellum",
-  "correct_answer": "D",
-  "explanation": "The cerebellum helps coordinate movement, timing and balance by comparing intended movement with sensory feedback. It works with other parts of the nervous system rather than acting alone. Well-coordinated movement is therefore especially associated with cerebellar function.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 456,
-  "examination": "UTME",
-  "subject": "Biology",
-  "topic": "General",
-  "question_text": "Which region normally has the same number of vertebrae in a rabbit, rat and human?",
-  "option_a": "Caudal",
-  "option_b": "Thoracic",
-  "option_c": "Lumbar",
-  "option_d": "Cervical",
-  "correct_answer": "D",
-  "explanation": "Rabbits, rats and humans normally have seven cervical vertebrae. This is the neck region, including the atlas and axis. The numbers in the thoracic, lumbar, sacral and caudal regions differ between these animals.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 457,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "P sold a bicycle to Q at a profit of 10%. Q then sold it to R for ₦209 at a loss of 5%. How much did the bicycle originally cost P?",
-  "option_a": "₦200",
-  "option_b": "₦196",
-  "option_c": "₦180",
-  "option_d": "₦205",
-  "correct_answer": "A",
-  "explanation": "Q sold the bicycle for 95% of the amount Q paid. Therefore Q paid ₦209 ÷ 0.95 = ₦220. This was 110% of P’s original cost, so P paid ₦220 ÷ 1.10 = ₦200, option A. Check: ₦200 × 1.10 × 0.95 = ₦209.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 458,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "The grouped distribution describes the diameters of 20 copper spheres. Estimate their mean diameter.",
-  "option_a": "3.40 cm",
-  "option_b": "3.58 cm",
-  "option_c": "3.56 cm",
-  "option_d": "3.62 cm",
-  "correct_answer": "C",
-  "explanation": "Use the class midpoints 3.40, 3.50, 3.60 and 3.70 cm. Multiply each by its frequency: 3.40 × 3 = 10.20, 3.50 × 6 = 21.00, 3.60 × 7 = 25.20, and 3.70 × 4 = 14.80. Their sum is 71.20 cm. Divide by the total frequency, 20, to obtain an estimated mean of 3.56 cm, option C. It is an estimate because the individual diameters within each interval are not given.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 459,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "Tunde and Shola can finish a piece of work together in 18 days. Tunde can do it alone in x days, while Shola would take 15 days longer. Which equation is satisfied by x?",
-  "option_a": "x2 − 5x − 18 = 0",
-  "option_b": "x2 − 20x + 360 = 0",
-  "option_c": "x2 - 21x − 270 = 0",
-  "option_d": "2x2 + 42x − 190 = 0",
-  "correct_answer": "C",
-  "explanation": "Their daily work rates are 1/x and 1/(x + 15). Together, 1/x + 1/(x + 15) = 1/18. Multiplying by 18x(x + 15) gives 18(2x + 15) = x(x + 15), hence x2 − 21x − 270 = 0, option C. Its positive solution is x = 30; working with Shola’s 45-day rate gives 1/30 + 1/45 = 1/18.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 460,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "Without logarithm tables, evaluate (log base 3 of 27 − log base 1/4 of 64) / (log base 3 of 1/81).",
-  "option_a": "7/4",
-  "option_b": "−7/4",
-  "option_c": "−3/2",
-  "option_d": "7/3",
-  "correct_answer": "C",
-  "explanation": "Since 33 = 27, the first logarithm is 3. Since (1/4)−3 = 64, the second is −3. Since 3−4 = 1/81, the denominator is −4. The fraction is therefore [3 − (−3)]/(−4) = 6/(−4) = −3/2, option C.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 461,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "221⁄2% of one Nigerian naira has the same value as 171⁄10% of one unit of a foreign currency M. Express the value of one M in naira.",
-  "option_a": "1 M = 15/57 naira",
-  "option_b": "1 M = 2 11/57 naira",
-  "option_c": "1 M = 1 18/57 naira",
-  "option_d": "1 M = 38 1/4 naira",
-  "correct_answer": "C",
-  "explanation": "22.5% of one naira has the same value as 17.1% of one M. Therefore one M = 22.5/17.1 naira = 75/57 naira = 1 18/57 naira.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 462,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "An integer is chosen uniformly at random from 1 to 10 inclusive. What is the probability that it is prime or a multiple of 3?",
-  "option_a": "7/10",
-  "option_b": "3/5",
-  "option_c": "4/5",
-  "option_d": "1/2",
-  "correct_answer": "B",
-  "explanation": "Primes in 1..10 are 2,3,5,7. Multiples of three are 3,6,9. Their union is 2,3,5,6,7,9: six outcomes out of ten, so 3/5. Count 3 only once; 1 is not prime.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 463,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "Arrange 6/7, 13/15 and 0.865 in ascending order.",
-  "option_a": "6/7 < 0.865 < 13/15",
-  "option_b": "6/7 < 13/15 < 0.865",
-  "option_c": "13/15 < 6/7 < 0.865",
-  "option_d": "13/15 < 0.865 < 6/7",
-  "correct_answer": "A",
-  "explanation": "6/7 = 0.857142...; 0.865; 13/15 = 0.866666... . Only A is ascending.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 464,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "Evaluate 100 + 1/100 + 3/1000 + 27/10000, correct to two decimal places.",
-  "option_a": "100.02",
-  "option_b": "1000.02",
-  "option_c": "100.22",
-  "option_d": "100.01",
-  "correct_answer": "A",
-  "explanation": "100 + 0.01 + 0.003 + 0.0027 = 100.0157, which rounds to 100.02.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 465,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "Factorise 9 − (x2 − 3x − 1)2.",
-  "option_a": "−(x − 4)(x + 1)(x − 1)(x − 2)",
-  "option_b": "(x − 4)(x − 1)(x − 1)(x + 2)",
-  "option_c": "−(x − 2)(x + 1)(x + 2)(x + 4)",
-  "option_d": "(x − 4)(x − 3)(x − 2)(x + 1)",
-  "correct_answer": "A",
-  "explanation": "9 - (x^2 - 3x - 1)^2 = (-x^2 + 3x + 4)(x^2 - 3x + 2) = -(x-4)(x+1)(x-1)(x-2).",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 466,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "Factorise abx2 + 8y − 4bx − 2axy.",
-  "option_a": "(ax − 4)(bx − 2y)",
-  "option_b": "(ax + b)(x − 8y)",
-  "option_c": "(ax − 2y)(by − 4)",
-  "option_d": "(abx − 4)(x − 2y)",
-  "correct_answer": "A",
-  "explanation": "Group as bx(ax-4) - 2y(ax-4), giving (ax-4)(bx-2y). Expansion gives abx^2 - 4bx - 2axy + 8y.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 467,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "Find the area of a regular hexagon inscribed in a circle of radius 8 cm.",
-  "option_a": "16√3 cm2",
-  "option_b": "96√3 cm2",
-  "option_c": "192.3 cm2",
-  "option_d": "16 cm2",
-  "correct_answer": "B",
-  "explanation": "The six triangles formed by joining the centre to the vertices are equilateral, each with side 8. Each has area sqrt(3)*8^2/4 = 16sqrt(3). Total = 96sqrt(3) square centimetres, B.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 468,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "Find the values of p for which x2 − (p − 2)x + 2p + 1 = 0 has equal roots.",
-  "option_a": "0, 12",
-  "option_b": "1, 2",
-  "option_c": "21, 0",
-  "option_d": "4, 5",
-  "correct_answer": "A",
-  "explanation": "Equal roots require discriminant zero: (p-2)^2 - 4(2p+1) = p^2 - 12p = p(p-12). Thus p is 0 or 12, A.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 469,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "Find x if log9(x) = 1.5.",
-  "option_a": "72.0",
-  "option_b": "27.0",
-  "option_c": "36.0",
-  "option_d": "3.5",
-  "correct_answer": "B",
-  "explanation": "log base 9 of x = 1.5 gives x = 9^(3/2) = 27. Only B matches.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 470,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "If cos θ = √3/2 and θ is acute (0° < θ < 90°), calculate cot(90° − θ) / sin2 θ.",
-  "option_a": "4√3/3",
-  "option_b": "4√3",
-  "option_c": "√3/2",
-  "option_d": "1/√3",
-  "correct_answer": "A",
-  "explanation": "For an acute angle, cos(theta) = sqrt(3)/2 implies theta = 30 degrees. cot(90-theta)/sin^2(theta) = cot(60)/sin^2(30) = (1/sqrt(3))/(1/4) = 4sqrt(3)/3.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 471,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "If the quadratic expression 3x2 − 7x + R is a perfect square, find R.",
-  "option_a": "49/24",
-  "option_b": "49/3",
-  "option_c": "49/6",
-  "option_d": "49/12",
-  "correct_answer": "D",
-  "explanation": "Complete the square: 3x^2 - 7x + R = 3(x - 7/6)^2 when R = 49/12. The discriminant check gives 49 - 12R = 0.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 472,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "John gives one third of his money to Janet, who initially has ₦105. John then has one quarter of Janet’s new total. How much money did John have originally?",
-  "option_a": "₦45",
-  "option_b": "₦48",
-  "option_c": "₦52",
-  "option_d": "₦58",
-  "correct_answer": "A",
-  "explanation": "Let original money be x. Remaining 2x/3 = (105 + x/3)/4. Thus 8x = 315 + x and x = 45. Check: John keeps 30, Janet has 120; 30 is one quarter of 120.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 473,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "M, N, Q and P lie in that order on a circle. Lines MN and PQ meet at X, with M–N–X and P–Q–X in that order. Lines NQ and MP meet at Y, with N–Q–Y and M–P–Y in that order. Angle MNQ = 86° and angle NQP = 122°. Find x = angle NXQ and y = angle QYP.",
-  "option_a": "(28°, 36°)",
-  "option_b": "(36°, 28°)",
-  "option_c": "(43°, 61°)",
-  "option_d": "(61°, 43°)",
-  "correct_answer": "A",
-  "explanation": "In triangle NXQ, angle XNQ = 180° − 86° = 94° and angle NQX = 180° − 122° = 58°. Thus x = 180° − 94° − 58° = 28°. Opposite angles of cyclic quadrilateral MNQP sum to 180°, so angle MPQ = 180° − 86° = 94°. In triangle PQY, angle QPY = 180° − 94° = 86° and angle PQY = 180° − 122° = 58°. Therefore y = 180° − 86° − 58° = 36°.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 474,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "PQRS is a trapezium of area 14 cm2, with PQ parallel to RS. If PQ = 4 cm and RS = 3 cm, find the area of triangle SQR in cm2.",
-  "option_a": "7.0",
-  "option_b": "6.0",
-  "option_c": "5.2",
-  "option_d": "5.0",
-  "correct_answer": "B",
-  "explanation": "Trapezium area = (4+3)h/2 = 14, hence height h = 4. Triangle SQR uses base SR = 3 and the same perpendicular height, giving area 3*4/2 = 6 square centimetres, B.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 475,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "Simplify 1/2 + 1/(2 + 1/(2 − 1/(4 + 1/5))).",
-  "option_a": "3/4",
-  "option_b": "−1/3",
-  "option_c": "169/190",
-  "option_d": "13/15",
-  "correct_answer": "C",
-  "explanation": "Work from the innermost fraction: 4 + 1/5 = 21/5, so 2 - 1/(21/5) = 2 - 5/21 = 37/21. Next, 2 + 1/(37/21) = 2 + 21/37 = 95/37. The whole expression is therefore 1/2 + 37/95 = 95/190 + 74/190 = 169/190, option C.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 476,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "Solve the simultaneous equations 2x − 3y + 10 = 5 and 10x − 6y = 5.",
-  "option_a": "x = 2 1/2, y = 3 1/3",
-  "option_b": "x = 3 1/2, y = 2 1/3",
-  "option_c": "x = 2 1/4, y = 3",
-  "option_d": "x = 3 1/2, y = 2 1/5",
-  "correct_answer": "A",
-  "explanation": "First rearrange 2x - 3y + 10 = 5 to get 2x - 3y = -5. Double it: 4x - 6y = -10. Subtract this from 10x - 6y = 5 to obtain 6x = 15, so x = 5/2. Substituting gives y = 10/3. Thus x = 2 1/2 and y = 3 1/3, option A.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 477,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "Solve the simultaneous equations 2x + y = 4 and x2 + xy = −12. Give both ordered pairs (x, y).",
-  "option_a": "(6, -8); (-2,8)",
-  "option_b": "(3, -4); (-1, 4)",
-  "option_c": "(8, -4); (-1, 4)",
-  "option_d": "(-8, 6);(8, -2)",
-  "correct_answer": "A",
-  "explanation": "From y = 4 - 2x, x^2 + xy = -12 becomes x^2 - 4x - 12 = 0. Hence x = 6 or -2, paired with y = -8 or 8 respectively.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 478,
-  "examination": "UTME",
-  "subject": "Mathematics",
-  "topic": "General",
-  "question_text": "The bearing of a bird from a hunter is N72°E. What is the bearing of the hunter from the bird?",
-  "option_a": "S18°W",
-  "option_b": "S72°W",
-  "option_c": "S72°E",
-  "option_d": "S27°E",
-  "correct_answer": "B",
-  "explanation": "N72 degrees E is a whole-circle bearing of 72 degrees. The reverse bearing is 252 degrees, expressed as S72 degrees W.",
-  "difficulty": "Medium",
-  "year": 1985,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 479,
-  "examination": "UTME",
-  "subject": "Economics",
-  "topic": "General",
-  "question_text": "In taxation, the benefit principle requires that",
-  "option_a": "Everybody must draw benefits from taxation",
-  "option_b": "All those who earn more income must pay more taxes",
-  "option_c": "Only those who derive benefits from services provided from public revenue should be taxed",
-  "option_d": "Taxes paid by businesses should be shifted to those consumers benefiting from such consumer commodities",
-  "correct_answer": "C",
-  "explanation": "The benefit principle links a person’s tax contribution to benefits received from publicly funded services. This differs from the ability-to-pay principle, which focuses on income or wealth.",
-  "difficulty": "Medium",
-  "year": 1984,
-  "image_path": null,
-  "marks": 1
- },
- {
-  "id": 480,
-  "examination": "UTME",
-  "subject": "Economics",
-  "topic": "General",
-  "question_text": "In the standard single-price monopoly model with downward-sloping demand, price at an interior profit-maximising output is",
-  "option_a": "Equal to marginal cost",
-  "option_b": "Greater than marginal cost",
-  "option_c": "Greater than average total cost",
-  "option_d": "Equal to marginal revenue",
-  "correct_answer": "B",
-  "explanation": "For a single-price monopolist facing downward-sloping demand, marginal revenue is below price. At an interior profit maximum MR = MC, so price exceeds marginal cost.",
-  "difficulty": "Medium",
-  "year": 1984,
   "image_path": null,
   "marks": 1
  }
