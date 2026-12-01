@@ -54,6 +54,8 @@ class FakeCloud:
 
     def rpc(self, name, payload):
         self.rpc_calls.append((name, payload))
+        if isinstance(self.fail_rpc, Exception):
+            raise self.fail_rpc
         if self.fail_rpc:
             raise SupabaseError("network down")
         return {"ok": True}
@@ -397,6 +399,33 @@ class SyncTests(unittest.TestCase):
         db.expire_all()
         self.assertEqual(db.query(SyncOutbox).one().status, "completed")
         self.assertEqual(len(cloud.rpc_calls), 2)
+
+    def test_definitive_server_rejection_is_sync_issue_not_offline(self):
+        # "Offline" must be reserved for an unreachable network.  A real
+        # answer from Supabase — e.g. the question bank retired a question a
+        # queued answer still references — is a sync issue, or the indicator
+        # lies to the student while the network is perfectly fine.
+        db = get_session()
+        queue_event(db, self.user.id, "exam_attempt", 1,
+                    "upsert", {"client_attempt_id": "definitive-fail-attempt",
+                               "answers": []})
+        db.commit()
+        cloud = FakeCloud(fail_rpc=SupabaseError(
+            "violates foreign key constraint", 400))
+        manager = SyncManager(self.user.id, cloud)
+        result = manager.sync_once()
+        self.assertEqual(result["status"], "error")
+        self.assertIn("foreign key", result["error"])
+
+        # A network-unreachable failure of the same upload stays "offline"
+        # so the fast-retry loop keeps its meaning.
+        cloud.fail_rpc = SupabaseError("network unreachable")
+        db.expire_all()
+        event = db.query(SyncOutbox).one()
+        event.available_at = datetime.utcnow() - timedelta(seconds=1)
+        db.commit()
+        second = manager.sync_once()
+        self.assertEqual(second["status"], "offline")
 
     def test_admin_question_unpublish_reaches_the_local_bank_and_back(self):
         remote_question = {
