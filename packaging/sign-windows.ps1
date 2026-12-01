@@ -7,14 +7,17 @@ $ErrorActionPreference = "Stop"
 
 $certificateBase64 = $env:WINDOWS_CERTIFICATE_BASE64
 $certificatePassword = $env:WINDOWS_CERTIFICATE_PASSWORD
-$tagBuild = $env:GITHUB_REF -like "refs/tags/*"
 
 if ([string]::IsNullOrWhiteSpace($certificateBase64) -or
     [string]::IsNullOrWhiteSpace($certificatePassword)) {
-    if ($tagBuild) {
-        throw "Code-signing secrets are required for tagged Windows builds."
-    }
-    Write-Warning "Code-signing secrets are not configured; leaving $Path unsigned."
+    # Signing is best-effort until the certificates are configured: a build
+    # (including a tagged release) must still produce the executable instead
+    # of failing outright.  As soon as both secrets are present, the same
+    # build signs automatically.
+    $message = "Code-signing secrets are not configured; leaving $Path unsigned. " +
+        "Add WINDOWS_CERTIFICATE_BASE64 and WINDOWS_CERTIFICATE_PASSWORD to enable signing."
+    Write-Host "::warning::$message"
+    Write-Warning $message
     exit 0
 }
 

@@ -4,7 +4,7 @@ import os
 APP_NAME = "ExamPro"
 APP_SUBTITLE = "WAEC • NECO • UTME Practice"
 APP_TAGLINE = "Prepare smarter. Practice better."
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 
 # ---- Paths -----------------------------------------------------------
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
