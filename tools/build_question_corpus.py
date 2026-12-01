@@ -2,8 +2,9 @@
 """Build data/past_questions/ from public Nigerian exam-question repositories.
 
 The corpus replaces the old template-generated question bank with real
-WAEC / NECO / JAMB (UTME) standard questions (2010-2024) carrying answer
-keys, explanations and year tags.
+WAEC / NECO / JAMB (UTME) standard questions carrying answer keys,
+explanations and year tags.  Year tags span every decade available
+(1978 onward) — the earlier 2010-2024 window only capped volume.
 
 Sources (clone each repo into a sources directory, then pass it with --src):
 
@@ -14,6 +15,11 @@ Sources (clone each repo into a sources directory, then pass it with --src):
   HexAI-inc/Base10         waec-tutor/data/waec_questions.json
   kwado-project/main-repo  backend/content/jamb_starter_questions.json
   (SUNTECH)                server/scripts/*_questions.json
+  Ozaveshe/afrotools       data/jamb/pools/*.json (curated + AI-verified,
+                           1983+; the meta files and the duplicate
+                           practice-pool.json are skipped)
+  ADEYERINATH/PREPUS       index.js (JAMB past questions 1978+, mainly
+                           Biology, parsed from its JS data literal)
 
 Usage:
   python3 tools/build_question_corpus.py --src /tmp/qsrc --out data/past_questions
@@ -30,8 +36,6 @@ import os
 import re
 import unicodedata
 from collections import Counter
-
-YEAR_MIN, YEAR_MAX = 2010, 2024
 
 # Exact subject strings used by the ExamPro question bank.
 SUBJECT_MAP = {
@@ -56,6 +60,7 @@ SUBJECT_MAP = {
     "civic education": "Civic Education", "civic ed.": "Civic Education",
     "civic": "Civic Education", "civ": "Civic Education",
     "history": "History", "computer studies": "Computer Studies",
+    "accounts": "Accounting", "principles of accounts": "Accounting",
 }
 
 IMG_RE = re.compile(
@@ -107,6 +112,32 @@ def clean_text(value) -> str:
 
 def norm_key(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+
+
+def _dir(src: str, *names: str) -> str:
+    """First existing candidate directory, tolerating clone-name variants."""
+    for name in names:
+        path = os.path.join(src, name)
+        if os.path.isdir(path):
+            return path
+    return os.path.join(src, names[-1])
+
+
+def trim_options(raw, answer):
+    """Reduce option sets to the app's four slots (option_a..d).
+
+    JAMB papers carry five options (A-E).  When the key is A-D the extra
+    distractor can be dropped and the question still tests the same point;
+    a keyed E cannot be represented and the row is dropped instead.
+    """
+    if isinstance(raw, dict):
+        raw = [raw.get(k) for k in sorted(raw.keys())]
+    if not isinstance(raw, list):
+        return None
+    letter = str(answer or "").strip().upper()[:1]
+    if len(raw) == 5 and letter in ("A", "B", "C", "D"):
+        return raw[:4]
+    return raw
 
 
 def strip_wrapper(text: str) -> str:
@@ -251,7 +282,8 @@ def read_linuxf(src):
 
 
 def read_utmehost(src):
-    for path in sorted(glob.glob(os.path.join(src, "UTME-HOST.2/questions-*.json"))):
+    base = _dir(src, "UTME-HOST.2", "UTME-HOST")
+    for path in sorted(glob.glob(os.path.join(base, "questions-*.json"))):
         name = os.path.basename(path)
         exam = "WAEC" if "waec" in name else "UTME"
         type_rank = {"exam": 0, "cbt": 1, "mock": 2}
@@ -292,12 +324,13 @@ def read_cbttest(src):
 
 
 def read_groupxam(src):
+    base = _dir(src, "GroupXam1.2", "GroupXam1")
     paths = []
     for body in ("jamb", "waec", "wassce"):
         paths.extend(glob.glob(
-            os.path.join(src, f"GroupXam1.2/app/exams/{body}/**/*.json"), recursive=True))
+            os.path.join(base, f"app/exams/{body}/**/*.json"), recursive=True))
     for path in sorted(paths):
-        rel = path.replace(os.path.join(src, "GroupXam1.2/app/exams/"), "")
+        rel = path.replace(os.path.join(base, "app/exams/"), "")
         body = rel.split(os.sep)[0]
         if "ielts" in rel.lower():
             continue
@@ -325,7 +358,8 @@ def read_groupxam(src):
 
 
 def read_base10(src):
-    path = os.path.join(src, "Base10.2/waec-tutor/data/waec_questions.json")
+    path = os.path.join(_dir(src, "Base10.2", "Base10"),
+                        "waec-tutor/data/waec_questions.json")
     if not os.path.exists(path):
         return
     for item in iter_items(path):
@@ -375,8 +409,155 @@ def read_suntech(src):
                 yield row
 
 
+# ---- JS data-literal parsing (PREPUS) --------------------------------------
+
+def _skip_ws(text: str, i: int) -> int:
+    while i < len(text):
+        if text[i] in " \t\r\n":
+            i += 1
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            i = len(text) if j < 0 else j + 1
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            i = len(text) if j < 0 else j + 2
+        else:
+            break
+    return i
+
+
+def _parse_js_value(text: str, i: int):
+    """Parse one JSON-like JS literal value (strings/numbers/arrays/objects).
+
+    Handles the subset used by PREPUS/index.js: bare object keys, single-
+    line comments and trailing commas.  Returns (value, next_index).
+    """
+    i = _skip_ws(text, i)
+    if i >= len(text):
+        raise ValueError("unexpected end of JS literal")
+    ch = text[i]
+    if ch in "\"'":
+        quote = ch
+        i += 1
+        out = []
+        while i < len(text) and text[i] != quote:
+            if text[i] == "\\" and i + 1 < len(text):
+                out.append(text[i + 1])
+                i += 2
+            else:
+                out.append(text[i])
+                i += 1
+        return "".join(out), i + 1
+    if ch == "[":
+        arr = []
+        i += 1
+        while True:
+            i = _skip_ws(text, i)
+            if text[i] == "]":
+                return arr, i + 1
+            value, i = _parse_js_value(text, i)
+            arr.append(value)
+            i = _skip_ws(text, i)
+            if text[i] == ",":
+                i += 1
+    if ch == "{":
+        obj = {}
+        i += 1
+        while True:
+            i = _skip_ws(text, i)
+            if text[i] == "}":
+                return obj, i + 1
+            bare = re.match(r"[A-Za-z_$][\w$]*", text[i:])
+            if bare and text[_skip_ws(text, i + len(bare.group(0)))] == ":":
+                key = bare.group(0)
+                i += len(key)
+            else:
+                key, i = _parse_js_value(text, i)
+            i = _skip_ws(text, i)
+            if text[i] != ":":
+                raise ValueError(f"expected ':' at {i}")
+            value, i = _parse_js_value(text, i + 1)
+            obj[key] = value
+            i = _skip_ws(text, i)
+            if text[i] == ",":
+                i += 1
+    match = re.match(r"-?\d+(?:\.\d+)?", text[i:])
+    if match:
+        number = match.group(0)
+        value = float(number) if "." in number else int(number)
+        return value, i + len(number)
+    for word, value in (("true", True), ("false", False), ("null", None)):
+        if text.startswith(word, i):
+            return value, i + len(word)
+    raise ValueError(f"cannot parse JS literal at {i}: {text[i:i + 30]!r}")
+
+
+# ---- additional source readers --------------------------------------------
+
+def read_afrotools(src):
+    """Ozaveshe/afrotools curated JAMB pools (AI source-checked, 1983+)."""
+    pool_dir = os.path.join(_dir(src, "afrotools"), "data", "jamb", "pools")
+    skip = {"index.json", "patterns.json", "practice-pool.json",
+            "original-practice.json", "original-practice-index.json"}
+    for path in sorted(glob.glob(os.path.join(pool_dir, "*.json"))):
+        name = os.path.basename(path)
+        if name in skip:
+            continue
+        subject = map_subject(name.replace(".json", ""))
+        if not subject:
+            continue
+        for item in iter_items(path):
+            if item.get("has_diagram"):
+                continue
+            options = trim_options(item.get("options"), item.get("answer"))
+            row = make_row(
+                exam="UTME", subject=subject, topic="General",
+                text=item.get("question"), options=options,
+                answer=item.get("answer"),
+                explanation=item.get("explanation") or item.get("ai_explanation"),
+                difficulty="Medium", year=to_year(item.get("year")), rank=1)
+            if row:
+                yield row
+
+
+def read_prepus(src):
+    """ADEYERINATH/PREPUS JAMB past questions (1978+, mostly Biology)."""
+    path = os.path.join(_dir(src, "PREPUS.2", "PREPUS"), "index.js")
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        text = fh.read()
+    marker = text.find("const quizDatabase")
+    if marker < 0:
+        return
+    start = text.find("{", marker)
+    try:
+        db, _ = _parse_js_value(text, start)
+    except ValueError:
+        return
+    for raw_subject, topics in db.items():
+        subject = map_subject(raw_subject)
+        if not subject or not isinstance(topics, dict):
+            continue
+        for items in topics.values():
+            if not isinstance(items, list):
+                continue
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
+                options = trim_options(item.get("options"), item.get("answer"))
+                row = make_row(
+                    exam="UTME", subject=subject, topic="General",
+                    text=item.get("question"), options=options,
+                    answer=item.get("answer"), explanation=None,
+                    difficulty="Medium", year=to_year(item.get("year")), rank=3.5)
+                if row:
+                    yield row
+
+
 READERS = [read_linuxf, read_utmehost, read_cbttest, read_groupxam,
-           read_mainrepo, read_base10, read_suntech]
+           read_mainrepo, read_base10, read_suntech,
+           read_afrotools, read_prepus]
 
 
 def main():
@@ -404,7 +585,7 @@ def main():
                 conflicts += 1
             continue
         seen[key] = row
-    rows = [r for r in seen.values() if r["year"] is None or YEAR_MIN <= r["year"] <= YEAR_MAX]
+    rows = list(seen.values())
     for row in rows:
         row["year"] = row.get("year") or 2024
         row.pop("_rank", None)
