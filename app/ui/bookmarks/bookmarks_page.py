@@ -6,6 +6,7 @@ from app.repositories.repo import BookmarkRepository
 from app.ui.components.cards import Card
 from app.ui.components.buttons import PrimaryButton, GhostButton
 from app.ui.components.empty_state import EmptyState
+from app.ui.components.math_label import MathLabel
 from app.ui.components.toast import show_toast
 from app.utils.helpers import format_date
 from app.utils.live_theme import c
@@ -66,8 +67,7 @@ class BookmarksPage(QWidget):
             top_row.addWidget(date_lbl)
             card.layout_().addLayout(top_row)
 
-            q_lbl = QLabel(q.question_text)
-            q_lbl.setWordWrap(True)
+            q_lbl = MathLabel(q.question_text)
             q_lbl.setStyleSheet(f"font-size: 13.5px; font-weight: 600; color: {c('text')};")
             card.layout_().addWidget(q_lbl)
 

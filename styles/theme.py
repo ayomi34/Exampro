@@ -321,7 +321,7 @@ QCheckBox::indicator:checked {{
 QRadioButton {{ color: {c['text']}; font-size: 13px; }}
 
 /* ---------- Answer options ---------- */
-QPushButton#OptionCard {{
+#OptionCard {{
     background-color: {c['surface']};
     border: 1.5px solid {c['border']};
     border-radius: 12px;
@@ -330,20 +330,22 @@ QPushButton#OptionCard {{
     font-size: 13.5px;
     color: {c['text']};
 }}
-QPushButton#OptionCard:hover {{ border: 1.5px solid {c['orange_light']}; background-color: rgba(249,115,22,0.05); }}
-QPushButton#OptionCard[selected="true"] {{
+#OptionCard:hover {{ border: 1.5px solid {c['orange_light']}; background-color: rgba(249,115,22,0.05); }}
+#OptionCard[selected="true"] {{
     border: 2px solid {c['orange']};
     background-color: rgba(249,115,22,0.10);
     font-weight: 600;
 }}
-QPushButton#OptionCard[correct="true"] {{
+#OptionCard[correct="true"] {{
     border: 2px solid {c['success']};
     background-color: {c['success_bg']};
 }}
-QPushButton#OptionCard[incorrect="true"] {{
+#OptionCard[incorrect="true"] {{
     border: 2px solid {c['danger']};
     background-color: {c['danger_bg']};
 }}
+#OptionCard:disabled {{ color: {c['muted']}; }}
+#OptionCard:disabled:hover {{ border: 1.5px solid {c['border']}; background-color: {c['surface']}; }}
 
 QPushButton#ThemeTile {{
     background-color: {c['surface']};

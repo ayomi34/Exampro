@@ -9,6 +9,7 @@ from app.config import APP_NAME
 from app.services import exam_service
 from app.ui.components.buttons import PrimaryButton, SecondaryButton
 from app.ui.components.calculator import CalculatorDialog
+from app.ui.components.math_label import MathLabel
 from app.ui.components.modal import ConfirmDialog
 from app.ui.components.toast import show_toast
 from app.ui.practice.practice_session_page import OptionButton
@@ -166,17 +167,14 @@ class MockExamPage(QWidget):
         self.subject_badge.setAlignment(Qt.AlignCenter)
         card_layout.addWidget(self.subject_badge, alignment=Qt.AlignLeft)
 
-        self.question_lbl = QLabel("Question text")
-        self.question_lbl.setWordWrap(True)
+        self.question_lbl = MathLabel("Question text")
         self.question_lbl.setObjectName("ExamQuestionText")
         card_layout.addWidget(self.question_lbl)
 
-        self.options_group = QButtonGroup(card)
         self.option_buttons = []
         for letter in "ABCD":
             btn = OptionButton(letter, "")
             btn.clicked.connect(lambda checked, l=letter: self._select_option(l))
-            self.options_group.addButton(btn)
             self.option_buttons.append(btn)
             card_layout.addWidget(btn)
 
@@ -392,7 +390,7 @@ class MockExamPage(QWidget):
 
         options = [("A", q.option_a), ("B", q.option_b), ("C", q.option_c), ("D", q.option_d)]
         for btn, (letter, text) in zip(self.option_buttons, options):
-            btn.setText(f"{letter}.   {text}")
+            btn.set_text(text)
             btn.setChecked(False)
             btn.set_selected(False)
 
