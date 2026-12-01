@@ -43,6 +43,7 @@ from app.services.supabase_client import (
     SupabaseError,
     is_already_registered,
     is_invalid_credentials,
+    is_transient_error,
 )
 
 logger = logging.getLogger("exampro.sync")
@@ -382,6 +383,12 @@ class SyncManager:
         self.batch_size = max(1, int(batch_size))
         self.last_upload_error: Optional[str] = None
         self.last_download_error: Optional[str] = None
+        # "Offline" must mean the network is unreachable; a definitive server
+        # rejection is a "Sync issue".  Track which flavour the last error was
+        # so the status label never claims the machine is offline when the
+        # cloud answered with a real (retryable-later, but present) error.
+        self.last_upload_transient = False
+        self.last_download_transient = False
 
     @property
     def configured(self) -> bool:
@@ -518,6 +525,7 @@ class SyncManager:
         uploaded = 0
         account_status = "active"
         self.last_download_error = None
+        self.last_download_transient = False
         try:
             if cloud_user_id:
                 try:
@@ -526,6 +534,7 @@ class SyncManager:
                     raise
                 except Exception as error:
                     self.last_download_error = str(error)
+                    self.last_download_transient = isinstance(error, SupabaseError) and is_transient_error(error)
                     logger.warning("Account profile pull failed: %s", error)
             # Notifications are user-facing and must not be blocked by an
             # unrelated catalogue problem. Pull them first, then continue
@@ -537,6 +546,7 @@ class SyncManager:
                     raise
                 except Exception as error:
                     self.last_download_error = str(error)
+                    self.last_download_transient = isinstance(error, SupabaseError) and is_transient_error(error)
                     logger.warning("Notification pull failed: %s", error)
             downloaded += self._pull_questions()
             downloaded += self._pull_mock_exams()
@@ -551,12 +561,20 @@ class SyncManager:
             finally:
                 db.close()
             sync_error = self.last_upload_error or self.last_download_error
+            sync_error_transient = (
+                self.last_upload_transient if self.last_upload_error
+                else self.last_download_transient
+            )
             if account_status == "suspended":
                 result_status = "account_suspended"
             elif account_status != "active":
                 result_status = "account_pending"
+            elif not sync_error:
+                result_status = "synced"
+            elif sync_error_transient:
+                result_status = "offline"
             else:
-                result_status = "offline" if sync_error else "synced"
+                result_status = "error"
             result = {"status": result_status, "account_status": account_status,
                       "uploaded": uploaded, "downloaded": downloaded,
                       "pending": self.pending_count()}
@@ -569,7 +587,10 @@ class SyncManager:
                     "downloaded": downloaded, "error": str(error)}
         except SupabaseError as error:
             self._record_error(str(error))
-            return {"status": "offline", "uploaded": uploaded,
+            # A refused/failed request is not "offline" — reserve that word
+            # for an unreachable network so the indicator stays trustworthy.
+            return {"status": "offline" if is_transient_error(error) else "error",
+                    "uploaded": uploaded,
                     "downloaded": downloaded, "error": str(error)}
         except Exception as error:  # keep a worker failure from killing retries
             logger.exception("Unexpected sync failure")
@@ -946,6 +967,7 @@ class SyncManager:
 
     def _upload_outbox(self) -> int:
         self.last_upload_error = None
+        self.last_upload_transient = False
         cloud_user_id = self._cloud_user_id() or getattr(self.client, "cloud_user_id", None)
         if not cloud_user_id:
             return 0
@@ -960,6 +982,7 @@ class SyncManager:
                 raise
             except SupabaseError as error:
                 self.last_upload_error = str(error)
+                self.last_upload_transient = is_transient_error(error)
                 self._finish_event(event["id"], False, str(error))
                 # A network failure should not prevent the next timer tick
                 # from trying other independent events, but retaining the
@@ -968,6 +991,7 @@ class SyncManager:
             except Exception as error:
                 logger.exception("Outbox event %s failed", event.get("event_id"))
                 self.last_upload_error = str(error)
+                self.last_upload_transient = False
                 self._finish_event(event["id"], False, str(error))
         return uploaded
 
