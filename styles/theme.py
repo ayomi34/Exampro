@@ -451,12 +451,50 @@ QSlider::handle:horizontal {{
    reapplied on every theme switch) rather than inline hex, which would
    otherwise freeze at whichever theme was active when the app started. */
 #ExamBody, #SessionBody {{ background-color: {c['bg']}; }}
-#ExamTopBar {{ background-color: {c['navy']}; border: none; }}
+#ExamTopBar {{ background-color: {c['navy']}; border: none; border-bottom: 2px solid {c['orange']}; }}
+#ExamHeaderTitle {{ color: {c['white']}; font-size: 15px; font-weight: 800; letter-spacing: 1px; }}
+#ExamHeaderCaption {{ color: {c['sidebar_text']}; font-size: 10.5px; font-weight: 600; letter-spacing: 0.6px; }}
+#ExamHeaderCounter {{ color: {c['white']}; font-size: 12.5px; font-weight: 700; }}
+QProgressBar#ExamProgress {{ background-color: rgba(255,255,255,0.16); border: none; border-radius: 3px; }}
+QProgressBar#ExamProgress::chunk {{ background-color: {c['orange']}; border-radius: 3px; }}
+QProgressBar#ExamPaletteProgress {{ background-color: {c['bg']}; border: none; border-radius: 3px; }}
+QProgressBar#ExamPaletteProgress::chunk {{ background-color: {c['orange']}; border-radius: 3px; }}
+#ExamTimerChip {{ background-color: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 13px; }}
+#ExamTimerChip[state="warn"] {{ background-color: rgba(249,115,22,0.18); border: 1px solid rgba(249,115,22,0.55); }}
+#ExamTimerChip[state="danger"] {{ background-color: rgba(220,38,38,0.22); border: 1px solid rgba(248,113,113,0.65); }}
+#ExamTimerCaption {{ color: {c['sidebar_text']}; font-size: 9px; font-weight: 700; letter-spacing: 1.4px; }}
+#ExamTimerValue {{ color: {c['orange_light']}; font-size: 20px; font-weight: 800; font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace; }}
+#ExamTimerValue[state="warn"] {{ color: #FFB020; }}
+#ExamTimerValue[state="danger"] {{ color: #FCA5A5; }}
+QPushButton#ExamQuitBtn {{
+    background-color: transparent; color: #FCA5A5;
+    border: 1px solid rgba(255,255,255,0.25); border-radius: 8px;
+    padding: 6px 14px; font-weight: 700; font-size: 11.5px;
+}}
+QPushButton#ExamQuitBtn:hover {{ background-color: rgba(220,38,38,0.18); border-color: rgba(248,113,113,0.6); }}
+#ExamQuestionCard {{ background-color: {c['surface']}; border: 1px solid {c['border']}; border-radius: 16px; }}
+#ExamQuestionChip {{
+    background-color: {c['navy']}; color: {c['white']};
+    border-radius: 10px; padding: 5px 13px;
+    font-size: 13px; font-weight: 800; letter-spacing: 0.5px;
+}}
+#ExamKeyboardHint {{ color: {c['muted']}; font-size: 11px; }}
+#ExamSavePill {{
+    background-color: {c['success_bg']}; border: 1px solid rgba(22,163,74,0.35);
+    border-radius: 10px;
+}}
+#ExamSaveLabel {{ color: {c['success']}; font-size: 11px; font-weight: 700; }}
+#ExamStatChip {{ background-color: {c['bg']}; border: 1px solid {c['border']}; border-radius: 12px; }}
+#ExamStatLabel {{ color: {c['muted']}; font-size: 8.5px; font-weight: 700; letter-spacing: 1px; }}
+QPushButton#SecondaryBtn[marked="true"] {{
+    background-color: rgba(249,115,22,0.12); color: {c['orange']};
+    border: 1.5px solid {c['orange']};
+}}
 #SessionTopBar {{ background-color: {c['surface']}; border-bottom: 1px solid {c['border']}; }}
 #ExamActionBar, #SessionActionBar {{ background-color: {c['surface']}; border-top: 1px solid {c['border']}; }}
 #ExamNavPanel {{ background-color: {c['surface']}; border-left: 1px solid {c['border']}; }}
-#ExamQuestionText, #SessionQuestionText {{ font-size: 15.5px; font-weight: 600; color: {c['text']}; }}
-#ExamNavTitle {{ font-weight: 800; font-size: 13.5px; color: {c['text']}; }}
+#ExamQuestionText, #SessionQuestionText {{ font-size: 16px; font-weight: 600; color: {c['text']}; }}
+#ExamNavTitle {{ font-weight: 800; font-size: 14px; color: {c['text']}; }}
 QPushButton#ExamToolBtn {{
     background-color: rgba(255,255,255,0.10);
     color: {c['white']};
@@ -487,7 +525,7 @@ QPushButton#ExamFilterBtn:checked {{
     border: 1px solid {c['orange']};
     border-radius: 14px;
 }}
-#ExamLegendLabel {{ font-size: 10px; color: {c['muted']}; }}
+#ExamLegendLabel {{ font-size: 10.5px; color: {c['muted']}; }}
 #ExamRulesLabel {{
     background-color: rgba(249,115,22,0.08);
     border: 1px solid rgba(249,115,22,0.22);
